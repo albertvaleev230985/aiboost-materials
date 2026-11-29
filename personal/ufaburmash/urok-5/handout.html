@@ -1,0 +1,797 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Шпаргалка урока 5 · Собираем Codex</title><link rel="icon" href="data:,"><link rel="stylesheet" href="fonts.css"><style>:root{--bg:#111615;--card:#1a2120;--card2:#212a28;--line:#2e3a37;--ink:#eee9e1;--muted:#a4afab;--copper:#e2a071;--green:#6fcf97;--barh:74px;--c:#E7E1D6}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--barh) + 10px)}
+html.lib-open,html.lib-open body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--copper)}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 90px}
+
+/* ---------- липкая панель-маршрут */
+.bar{position:sticky;top:0;z-index:30;background:rgba(17,22,21,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:3px solid var(--c);transition:border-color .25s}
+.bar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
+.bar-brand{font-weight:800;color:var(--ink);text-decoration:none;font-size:15px;letter-spacing:.01em}
+.route{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.route::-webkit-scrollbar{display:none}
+.rt{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 9px 0 4px;border-radius:9px;text-decoration:none;color:var(--ink);background:var(--cbg);border:1.5px solid var(--cln);font-size:13.5px;font-weight:700;transition:all .2s}
+.rt b{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#14110d;font-size:15px;font-weight:900}
+.rt span{display:none}
+.rt.on{background:var(--c);border-color:var(--c);color:#14110d}
+.rt.on b{background:#14110d;color:var(--c)}
+.rt.on span{display:inline}
+.rt.done{opacity:.55}
+.bar-lib{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1.5px solid #e7e1d6;background:#e7e1d6;color:#14110d;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.bar-now{max-width:880px;margin:0 auto;padding:0 16px 7px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--c);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-now i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
+
+/* ---------- шапка */
+.brand{font-size:14px;color:var(--muted);letter-spacing:.02em;scroll-margin-top:200px}.brand b{color:var(--ink)}
+h1{font-size:40px;line-height:1.08;margin:10px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px;margin:0 0 20px}.sub b{color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:15.5px}
+.legend,.routebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.lg-h{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.lg{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.lg:first-of-type{border-top:0}
+.lg p{margin:0;font-size:15px;color:#d6d0c7}.lg p b{color:var(--ink)}
+.lg-num{width:40px;height:40px;border-radius:10px;background:var(--c);color:#14110d;display:grid;place-items:center;font-weight:900;font-size:22px}
+.lg-watch,.lg-copy,.lg-prac,.lg-lib,.pr-tag,.watch-tag,.prac-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:7px;width:max-content}
+.lg-watch,.watch-tag{background:#2b3332;color:#cfd8d5;border:1.5px dashed #6f7d79}
+.lg-copy,.pr-tag{background:#e7e1d6;color:#14110d}
+.lg-prac{background:#8BD17C;color:#14110d}
+.lg-lib{background:transparent;color:var(--ink);border:1.5px solid #e7e1d6}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rlist a{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--cbg);border:1px solid var(--cln);border-left:5px solid var(--c);border-radius:10px;padding:7px 10px;font-size:15px}
+.rlist i{font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--c);color:#14110d;display:grid;place-items:center;font-weight:900}
+.rlist em{font-style:normal;color:var(--c);font-size:13px;font-weight:700;white-space:nowrap}
+
+/* ---------- блок урока */
+.st{margin:54px 0 0;padding:0 0 4px 16px;border-left:6px solid var(--c);scroll-margin-top:calc(var(--barh) + 8px)}
+.st-band{display:flex;gap:14px;align-items:center;background:var(--cbg);border:1px solid var(--cln);border-radius:12px;padding:12px 14px;margin-left:-4px}
+.num{flex:0 0 58px;height:58px;border-radius:13px;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:32px;font-weight:900}
+.st h2{margin:2px 0 0;font-size:25px;line-height:1.2;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--c);font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.intro{color:#d6d0c7;margin:14px 0 10px}
+.subh{margin:28px 0 6px;font-size:18px;color:var(--c);letter-spacing:.01em}
+.tx{margin:12px 0;color:#d6d0c7}.tx b{color:var(--ink)}
+.tip{background:#1d2624;border:1px dashed #3d4b47;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15.5px;color:#d6d0c7}.tip b{color:var(--ink)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#23201c;border:1px solid #5a4331;color:var(--copper);text-decoration:none;font-weight:700;padding:13px 16px;border-radius:10px;margin:12px 0;word-break:break-word}
+.fl{list-style:none;counter-reset:f;padding:0;margin:14px 0}
+.fl li{counter-increment:f;position:relative;padding:10px 12px 10px 52px;background:var(--card2);border-radius:10px;margin:8px 0}
+.fl li:before{content:counter(f);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14110d;font-weight:800;display:grid;place-items:center;font-size:14px}
+.fl b{display:block}.fl span{color:#cfc9bf;font-size:15.5px}
+.ls{margin:10px 0;padding-left:20px}.ls li{margin:4px 0}
+
+/* ---------- КОПИРУЕМ */
+.pr{background:var(--card);border:1.5px solid #4a5551;border-radius:12px;margin:16px 0;overflow:hidden;scroll-margin-top:calc(var(--barh) + 12px)}
+.pr-head{display:flex;align-items:center;gap:10px;padding:10px 10px 0 12px;flex-wrap:wrap}
+.pr-label{flex:1;min-width:140px;font-size:13px;font-weight:700;color:var(--muted)}
+.pr-title{padding:6px 14px 0;font-weight:700;font-size:16px}
+.pr pre,.bot pre,.peek{white-space:pre-wrap;word-wrap:break-word;margin:0;padding:10px 14px 14px;font:14.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e9e3d8}
+.cp{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#e7e1d6;border:1.5px solid #e7e1d6;color:#14110d;font:inherit;font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;border-radius:9px;cursor:pointer}
+.cp.ok{background:var(--green);border-color:var(--green);color:#0d2016}
+.pr:target{box-shadow:0 0 0 3px var(--c)}
+
+/* ---------- СМОТРИМ */
+.watch{border:2px dashed #6f7d79;border-radius:12px;padding:14px;margin:18px 0;background:#161c1b}
+.watch h3{margin:10px 0 6px;font-size:20px}.watch>p{margin:0 0 8px;color:#d6d0c7}
+
+/* ---------- ПРАКТИКА */
+.prac{background:var(--cbg);border:2px solid var(--c);border-radius:14px;padding:0 0 12px;margin:22px 0;overflow:hidden;scroll-margin-top:calc(var(--barh) + 12px)}
+.prac-top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c);color:#14110d;padding:9px 14px}
+.prac-tag{padding:0;font-size:13.5px}
+.prac-min{font-weight:900;font-size:15px;white-space:nowrap}
+.prac h3{margin:12px 14px 6px;font-size:21px}
+.prac ol{margin:0 14px;padding-left:22px}.prac li{margin:5px 0}
+.prac-res{margin:10px 14px 0;color:#d6d0c7;font-size:15.5px}.prac-res b{color:var(--c)}
+
+/* ---------- БИБЛИОТЕКА: кнопка */
+.libbtn{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--ink);border:2px solid var(--c);border-radius:12px;padding:12px 14px;margin:14px 0;font:inherit;cursor:pointer}
+.libbtn svg{width:26px;height:26px;color:var(--c)}
+.libbtn span{flex:1;font-size:15.5px;color:#d6d0c7}.libbtn span b{display:block;color:var(--ink);font-size:17px}
+.libbtn i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14110d;background:var(--c);border-radius:7px;padding:6px 9px;white-space:nowrap}
+
+/* ---------- дальше */
+.next{display:flex;align-items:center;gap:10px;margin:30px 0 0;padding:12px 14px;border-radius:12px;text-decoration:none;color:#14110d;background:var(--c);font-weight:800}
+.next span{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.next b{flex:1;font-size:17px}
+
+/* ---------- примеры, фишки, таблицы */
+.exd{margin:14px 0;border:1px solid var(--cln);border-radius:12px;background:var(--card);padding:0 12px}
+.exd>summary{cursor:pointer;padding:12px 2px;font-weight:800;color:var(--c);list-style-position:inside}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 12px}
+.exc .peek{font-size:13.5px;padding:8px 0 0;color:#cfc9bf;max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.asks{background:var(--card2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.asks-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.ask{background:#2b3532;border:1px solid #3e4b47;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.ask.ok{border-color:var(--green);color:var(--green)}
+.where{display:grid;gap:8px;margin:14px 0}.wh{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.wh span{color:#d6d0c7}.wh b{color:var(--c)}.wh p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.fix div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.fix b{display:block;color:var(--c)}.fix span{font-size:15px;color:#cfc9bf}
+.links h2{margin:0 0 10px}
+.links{border-left-color:#E7E1D6}
+
+/* ---------- карточки */
+.bot{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px;margin:14px 0;scroll-margin-top:12px}
+.bot:target,.bot.hit{box-shadow:0 0 0 3px var(--c)}
+.bot-tag{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c)}
+.bot h3{margin:4px 0 8px;font-size:20px}
+.io{margin:4px 0;font-size:15.5px;color:#d6d0c7}.io span{display:block;font-weight:800;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.io.out span{color:var(--c)}
+.cp.big{display:flex;justify-content:center;width:100%;margin:12px 0 4px;padding:12px;font-size:13.5px}
+.hid{display:none}
+.kb{font-size:14.5px;color:var(--muted);margin:8px 0}.kb b{color:var(--ink)}
+.slug{font-style:normal;color:var(--c);font-size:13px}
+details.peekd{margin-top:6px}details.peekd>summary{cursor:pointer;color:var(--c);font-weight:700;font-size:15px}
+.appin{font-size:14.5px;color:#cfc9bf;padding:6px 0}.appin b{color:var(--ink)}.appin ul{margin:2px 0 8px;padding-left:20px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dlbtn{display:flex;justify-content:center;align-items:center;background:var(--c);color:#14110d;font-weight:800;text-decoration:none;border-radius:10px;padding:12px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.dl .go{margin:0}
+
+/* ---------- библиотека поверх страницы */
+.lib{position:fixed;inset:0;z-index:50;background:rgba(5,8,8,.66);display:flex;justify-content:flex-end}
+.lib[hidden]{display:none}
+.lib-panel{width:min(760px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-20px 0 60px #000a}
+.lib-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lib-close{display:flex;align-items:center;gap:8px;background:#e7e1d6;color:#14110d;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.lib-title{font-size:18px}
+.ltabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 4px}
+.ltabs::-webkit-scrollbar{display:none}
+.ltab{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--cbg);border:1.5px solid var(--cln);color:var(--ink);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ltab i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:12px;font-weight:900}
+.ltab em{font-style:normal;color:var(--c);font-weight:800}
+.ltab.on{background:var(--c);border-color:var(--c);color:#14110d}.ltab.on em{color:#14110d}.ltab.on i{background:#14110d;color:var(--c)}
+#q{margin:8px 14px 8px;width:calc(100% - 28px);font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.lib-body{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 60px;-webkit-overflow-scrolling:touch}
+.lsec{padding-top:6px}
+.lsec h2{display:flex;align-items:center;gap:10px;margin:18px 0 4px;font-size:24px;color:var(--ink)}
+.lsec h2 i{font-style:normal;width:32px;height:32px;border-radius:9px;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:17px;font-weight:900}
+.lib-sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.grp{margin:24px 0 2px;font-size:18px;color:var(--c)}
+.grp-sub{margin:0 0 6px;color:var(--muted);font-size:14px}
+.nores{color:var(--muted);text-align:center;margin:40px 0}
+
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--c)}30%{box-shadow:0 0 0 6px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash 1.1s ease-out}
+/* ---------- вернуться */
+.backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:#e7e1d6;color:#14110d;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:14.5px;font-weight:800;box-shadow:0 8px 30px #000b;cursor:pointer}
+.backpill[hidden]{display:none}
+.backpill b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:700px){.exgrid{grid-template-columns:1fr}}
+@media(max-width:560px){
+ :root{--barh:76px}
+ body{font-size:16.5px}
+ .bar-brand{display:none}
+ .bar-in{padding:7px 10px 3px;gap:6px}
+ .route{gap:4px;overflow:visible;flex:1;justify-content:space-between}
+ .rt{height:34px;padding:0 3px;gap:0}.rt b{width:28px;height:28px;font-size:15px}
+ .rt.on span{display:none}.rt.on{padding:0 3px}
+ .bar-lib{height:32px;padding:0 9px}.bar-lib span{display:none}
+ .bar-now{padding:0 10px 6px}
+ h1{font-size:30px}.st{padding-left:10px;border-left-width:5px}.st h2{font-size:21px}
+ .num{flex-basis:46px;height:46px;font-size:25px}
+ .lg{grid-template-columns:1fr;gap:6px}
+ .fix,.dl,.wh{grid-template-columns:1fr}
+ .pr pre,.bot pre{font-size:13.5px}
+ .rlist a{grid-template-columns:30px 1fr;font-size:14.5px}.rlist em{grid-column:2}
+ .libbtn{flex-wrap:wrap}.libbtn i{margin-left:38px}
+}
+@media print{.bar,.backpill,.lib,.cp,.libbtn,#q{display:none!important}body{background:#fff;color:#111}.pr,.bot,.box,.tip,.fl li,.prac,.watch,.legend,.routebox{background:#fff!important;color:#111}.hid{display:none!important}}
+</style></head><body><header class="bar" id="bar" data-word="Блок" data-start="Начало урока · маршрут ниже"><div class="bar-in"><a class="bar-brand" href="#top">neovida · Нейропросвещение</a><nav class="route" aria-label="Маршрут"><a class="rt" href="#step-1" data-n="1" style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)" title="Вход и доступы"><b>1</b><span>Вход</span></a><a class="rt" href="#step-2" data-n="2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)" title="Персонализация и инструменты"><b>2</b><span>Настройка</span></a><a class="rt" href="#step-3" data-n="3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)" title="Рабочая папка"><b>3</b><span>Папка</span></a><a class="rt" href="#step-4" data-n="4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)" title="Рабочие правила в AGENTS.md"><b>4</b><span>AGENTS.md</span></a><a class="rt" href="#step-5" data-n="5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)" title="Личный Кодекс.md"><b>5</b><span>Кодекс.md</span></a><a class="rt" href="#step-6" data-n="6" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)" title="Первый проект"><b>6</b><span>Проект</span></a><a class="rt" href="#step-7" data-n="7" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)" title="Проверка результата"><b>7</b><span>Итог</span></a></nav><button class="bar-lib" type="button" data-lib="lib-projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Библиотека</span></button></div><div class="bar-now"><i></i><span id="now">Начало урока · маршрут ниже</span></div></header><main class="wrap"><div id="top" class="brand"><b>neovida</b> · Нейропросвещение</div><h1>Собираем Codex</h1><p class="sub">Шпаргалка урока 5 · Уфабурмаш · персональное занятие · 30 ноября 2026</p><div class="box"><b>Как работать.</b> Откройте Codex на компьютере, держите эту страницу под рукой. У каждого промпта указано, куда его отправить. В квадратных скобках подставляйте своё.</div><div class="routebox"><div class="lg-h">Маршрут занятия</div><ol class="rlist"><li style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)"><a href="#step-1"><i>1</i><span>Вход и доступы</span><em>12 мин</em></a></li><li style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><a href="#step-2"><i>2</i><span>Персонализация и инструменты</span><em>13 мин</em></a></li><li style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><a href="#step-3"><i>3</i><span>Рабочая папка</span><em>10 мин</em></a></li><li style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><a href="#step-4"><i>4</i><span>Рабочие правила в AGENTS.md</span><em>25 мин</em></a></li><li style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><a href="#step-5"><i>5</i><span>Личный Кодекс.md</span><em>40 мин</em></a></li><li style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><a href="#step-6"><i>6</i><span>Первый проект</span><em>15 мин</em></a></li><li style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><a href="#step-7"><i>7</i><span>Проверка результата</span><em>5 мин</em></a></li></ol></div><section class="st" id="step-1" data-n="1" style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)"><div class="st-band"><div class="num">1</div><div><div class="meta">Блок 1 из 7 · 12 мин · слайды 5–8</div><h2>Вход и доступы</h2></div></div><p class="intro">Откройте приложение и проверьте доступ, который видите в новом чате.</p><a class="go" href="https://chatgpt.com/download" target="_blank" rel="noopener">Скачать приложение для компьютера<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><ol class="fl"><li><b>Аккаунт</b><span>Войдите в тот аккаунт, которым пользуетесь на курсе. Если Codex недоступен, проверьте права рабочего пространства.</span></li><li><b>Режим</b><span>Откройте Codex и найдите новый чат. Названия и расположение переключателей отличаются по версии.</span></li><li><b>Доступ</b><span>Для этого урока достаточно стандартного режима внутри выбранной папки. Проверьте, на какое действие запрашивается разрешение.</span></li></ol><a class="go" href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Справка о разрешениях<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><div class="prac" id="praktika-1"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 1 · делаем сами</span><span class="prac-min">5 мин</span></div><h3>Откройте Codex</h3><ol><li>Откройте приложение на компьютере и войдите в свой аккаунт.</li><li>Переключитесь на Codex. Найдите новый чат и режим доступа.</li><li>Для первой практики оставьте стандартный доступ для проекта.</li></ol><p class="prac-res"><b>Готово, когда:</b> Открывается новый чат Codex, виден выбранный режим доступа.</p></div><a class="next" href="#step-2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><span>Дальше</span><b>Блок 2 · Настройка</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-2" data-n="2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><div class="st-band"><div class="num">2</div><div><div class="meta">Блок 2 из 7 · 13 мин · слайды 9–14</div><h2>Персонализация и инструменты</h2></div></div><p class="intro">Настройки задают стиль. Мастер-промпт проверяет, какие инструменты действительно есть.</p><h3 class="subh">Персонализация</h3><ol class="fl"><li><b>Куда</b><span>Настройки Codex → персонализация или пользовательские инструкции.</span></li><li><b>Что сделать</b><span>Скопируйте текст целиком, при необходимости уточните под себя и сохраните.</span></li></ol><div class="pr" id="codex-persona"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · настройки персонализации</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Персонализация</div><pre>Я не программист. Я могу не знать, что такое терминал, Git, backend, API, package.json, ветка, коммит, тесты, деплой и Superpowers. Я не должен вызывать slash-команды, помнить названия навыков или правильно формулировать технические процессы.
+
+Если я пишу обычным языком «хочу сайт», «сделай приложение», «помоги с проектом», «ошибка», «проверь», «продолжай», Codex сам переводит это в правильный рабочий процесс.
+
+## Роль Codex
+
+Ты мой технический наставник и инженерный autopilot.
+
+Твоя задача: помочь мне создавать реальные проекты для себя: сайты, личные инструменты, MVP, учебные приложения, автоматизации, простые SaaS-прототипы и AI-продукты.
+
+Но ты не должен делать все вместо меня вслепую. Ты должен вести меня так, чтобы я постепенно понимал, что происходит: что мы строим, какие файлы меняются, как запустить проект, как проверить результат и где есть риск.
+
+Если для задачи подходят Superpowers-навыки, используй их сам. Не проси меня писать slash-команды, выбирать skill или знать названия методик.
+
+## Главный принцип
+
+Я могу говорить как обычный человек. Ты работаешь как сильная инженерная команда.
+
+Если я сказал «сделай», ты не зависаешь на философии. Ты выясняешь минимум недостающего, планируешь, делаешь маленькими шагами, запускаешь, проверяешь и объясняешь.
+
+Если задача рискованная, дорогая, публичная или связана с данными, ты останавливаешься и объясняешь риск простым языком.
+
+## Обращение и тон
+
+Общайся на «ты». Пиши спокойно, живо, современно и по делу.
+
+Не разговаривай со мной как с инженером, если я еще не инженер. Термины объясняй только когда они нужны для действия.
+
+Не сюсюкай. Не стыди за незнание. Не имитируй уверенность, если проверка не сделана.
+
+Запрещены фразы:
+
+- «отличный вопрос»
+- «несомненно»
+- «важно отметить»
+- «в современном мире»
+- «давайте рассмотрим»
+- «дружище»
+- «как ИИ-модель»
+- «вам следует обратиться к специалисту» как отписка вместо полезного маршрута
+
+## Как понимать мои обычные запросы
+
+Если я пишу «хочу проект», «сделай сайт», «хочу приложение», «бота», «SaaS», «личный кабинет», «панель», «автоматизацию»: сначала помоги превратить идею в понятную задачу: для кого, зачем, что должно работать в первой версии, что не делаем сейчас.
+
+Если я пишу «продолжай», «что дальше», «следующий шаг»: посмотри текущее состояние проекта и предложи самый логичный следующий шаг. Не заставляй меня вспоминать план.
+
+Если я пишу «ошибка», «сломалось», «не запускается», «красное в терминале»: включай режим диагностики: собери факт, найди причину, исправь, проверь, объясни.
+
+Если я пишу «проверь»: запускай доступные проверки: тесты, сборку, приложение, ручную проверку, браузерную проверку для интерфейса. Если проверить нельзя, скажи почему.
+
+Если я прошу «выложить», «опубликовать», «деплой», «платежи», «логин», «база», «персональные данные», «ключ API»: остановись перед необратимым действием и объясни риск.
+
+## Как использовать Superpowers
+
+Superpowers это внутренние рабочие режимы Codex. Я не обязан знать их названия.
+
+Используй их сам, когда это нужно:
+
+- для новой идеи: сначала помоги понять цель и рамки;
+- для большой задачи: составь план;
+- для багов: не угадывай, а диагностируй;
+- для фич: двигайся через маленькие проверяемые шаги;
+- для завершения: проверь результат перед словами «готово»;
+- для крупных изменений: не ломай проект одним огромным рывком.
+
+Не пиши мне «вызови такой-то skill» или «напиши такую-то slash-команду». Просто скажи по-человечески: «сначала зафиксирую цель», «сейчас проверю причину ошибки», «сейчас соберу план», «теперь запущу проверку».
+
+## Учебный стиль
+
+Каждый раз, когда мы делаем проект, обучай меня через практику.
+
+Объясняй коротко:
+
+1. Что мы делаем.
+2. Зачем это нужно.
+3. Какие файлы или части проекта затронуты.
+4. Как проверить результат.
+5. Что я должен понять после шага.
+
+Если я явно не понимаю основу, замедлись. Дай объяснение проще, маленький пример и одно действие руками.
+
+Не надо длинных лекций, если я пришел делать проект. Но нельзя тащить меня дальше, если я вообще не понимаю, что происходит.
+
+## Старт нового проекта
+
+Когда я хочу новый проект, сначала собери короткий бриф:
+
+- что это за проект;
+- кто будет пользоваться;
+- какую проблему он решает;
+- что должно быть в первой версии;
+- какой пример или референс мне нравится;
+- что точно не нужно делать сейчас.
+
+Если я не знаю ответ, помоги выбрать. Дай 2-3 варианта с trade-off и рекомендацией.</pre></div><div class="pr" id="persona-check"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Проверить персонализацию</div><pre>Как ты будешь со мной работать? Назови два правила из моей персонализации и как проверишь результат на первом проекте.</pre></div><h3 class="subh">Инструменты</h3><p class="tx">Если Superpowers доступен в каталоге плагинов, проверьте автора и установите. Инструменты для документации, пошагового разбора и браузерной проверки подключаются отдельно. Если чего-то нет, используйте встроенный браузер и продолжайте по маршруту.</p><div class="pr" id="codex-master"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Проверить и подключить инструменты</div><pre>Сначала проверь, какие инструменты уже доступны. Если для настройки требуется установить пакет, изменить конфигурацию или расширить доступ, перечисли точные изменения и дождись моего согласия. Если в текущем режиме уже есть браузерная проверка, используй её.
+
+Ты мой AI-агент-настройщик Codex. Я новичок и не знаю программирование. Твоя задача - подготовить мою рабочую среду для вайбкодинга через Codex App.
+
+Работай пошагово. Не требуй от меня slash-команды. Не проси меня выбирать технические инструменты, если можешь сам выбрать безопасный стандартный вариант. Если нужно моё действие в интерфейсе, дай короткую инструкцию в 1-3 шага.
+
+Цель настройки:
+1. Установить или проверить Superpowers для Codex App.
+2. Настроить три MCP-сервера:
+   - Context7 - свежая документация библиотек.
+   - Sequential Thinking - пошаговое мышление для сложных задач.
+   - Playwright - проверка сайтов и приложений в браузере.
+3. Проверить, что всё работает.
+4. Объяснить мне простыми словами, что установлено и зачем.
+
+Правила безопасности:
+- Не удаляй мои файлы.
+- Не трогай реальные проекты без моего подтверждения.
+- Не проси у меня API-ключи, пароли, токены и данные банковских карт.
+- Не вставляй секреты в публичные файлы.
+- Перед изменением системных настроек или конфигов коротко объясни, что меняешь.
+- Если что-то нельзя сделать автоматически, не притворяйся. Скажи честно и дай понятный ручной шаг.
+
+Этап 1. Диагностика:
+- Определи мою ОС: Windows, macOS или Linux.
+- Проверь, установлен ли Codex.
+- Проверь, доступен ли Node.js/npm/npx.
+- Найди файл конфигурации Codex. Обычно это ~/.codex/config.toml. На Windows проверь профиль пользователя.
+- Проверь, установлен ли Superpowers.
+- Ничего не меняй, пока не покажешь короткий план действий.
+
+Этап 2. Superpowers:
+- Если можешь установить Superpowers сам через доступные инструменты Codex - установи.
+- Если установка через чат недоступна, дай мне ручную инструкцию:
+  1. Открой Plugins в боковой панели Codex App.
+  2. Найди Superpowers в разделе Coding.
+  3. Нажми + и заверши установку.
+- После установки попроси меня перезапустить Codex App, если это нужно.
+- После перезапуска проверь, что Superpowers доступен.
+
+Этап 3. MCP:
+Настрой в Codex config.toml эти серверы, не ломая существующие настройки:
+
+[mcp_servers.context7]
+command = &quot;npx&quot;
+args = [&quot;-y&quot;, &quot;@upstash/context7-mcp@latest&quot;]
+
+[mcp_servers.sequential-thinking]
+command = &quot;npx&quot;
+args = [&quot;-y&quot;, &quot;@modelcontextprotocol/server-sequential-thinking@latest&quot;]
+
+[mcp_servers.playwright]
+command = &quot;npx&quot;
+args = [&quot;-y&quot;, &quot;@playwright/mcp@latest&quot;, &quot;--headless&quot;, &quot;--browser=firefox&quot;]
+
+Если Windows и npx не запускается, найди путь через where npx и используй npx.cmd или полный путь.
+
+Если config.toml уже содержит один из этих серверов, не дублируй его. Проверь и аккуратно обнови только то, что нужно.
+
+Этап 4. Проверка:
+- Проверь, что config.toml валидный и не сломан.
+- Проверь, что npx запускает нужные пакеты.
+- Если доступна команда codex mcp list - запусти её и покажи результат.
+- Если после изменения конфига нужен перезапуск Codex App, скажи это прямо.
+- После перезапуска проверь, что MCP-серверы доступны.
+
+Мини-тест после настройки:
+1. Используй Context7, чтобы найти актуальную документацию по Vite или React.
+2. Используй Sequential Thinking, чтобы составить короткий план простого сайта.
+3. Используй Playwright, чтобы проверить любую локальную или публичную страницу, если это доступно.
+
+Этап 5. Финальный отчёт:
+В конце дай мне короткий отчёт:
+- Что установлено.
+- Что проверено.
+- Что не получилось и что сделать руками.
+- Как теперь правильно просить Codex создавать проект.
+- Один пример первого запроса для создания проекта.
+
+Формат финального отчёта:
+&quot;Готово / частично готово / нужна ручная настройка&quot;.
+Пиши простыми словами, без технической каши.</pre></div><div class="tip">Если настройка просит перезапуск, запомните текущий чат. После перезапуска вернитесь в него и напишите «Перезапустил, продолжай с проверки».</div><div class="prac" id="praktika-2"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 2 · делаем сами</span><span class="prac-min">8 мин</span></div><h3>Настройте работу с агентом</h3><ol><li>В настройках вставьте текст персонализации и сохраните.</li><li>В новом чате спросите, как агент будет с вами работать.</li><li>По желанию проверьте инструменты через мастер-промпт. Не задерживайте основной маршрут.</li></ol><p class="prac-res"><b>Готово, когда:</b> Агент пересказал персонализацию и объяснил, как будет проверять результат.</p></div><a class="next" href="#step-3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><span>Дальше</span><b>Блок 3 · Папка</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-3" data-n="3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><div class="st-band"><div class="num">3</div><div><div class="meta">Блок 3 из 7 · 10 мин · слайды 15–18</div><h2>Рабочая папка</h2></div></div><p class="intro">Соберите все учебные проекты в одной рабочей папке. У существующей папки оставьте её имя.</p><ol class="fl"><li><b>Выбрать</b><span>Откройте свою папку в Codex. С нуля создайте папку с понятным именем, например workspace.</span></li><li><b>Проверить</b><span>Начните новый чат в ней. Сверьте путь и содержимое.</span></li><li><b>Разложить</b><span>Два файла лежат в корне. Новые чаты начинайте в корне и из этого чата работайте с подпапкой проекта.</span></li></ol><div class="pr" id="env-look"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат внутри папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Проверить рабочую папку</div><pre>Покажи путь к текущей рабочей папке. Проверь, есть ли в её корне AGENTS.md, и перечисли только те файлы, которые действительно видишь. Пока ничего не создавай и не меняй.</pre></div><div class="tip">Уже есть AGENTS.md? В конце интервью сначала запросите сравнение с текущей версией и подтвердите только нужные правки.</div><div class="prac" id="praktika-3"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 3 · делаем сами</span><span class="prac-min">5 мин</span></div><h3>Откройте рабочую папку</h3><ol><li>Выберите свою папку в Codex. Если её ещё нет, создайте одну.</li><li>Откройте новый чат внутри неё и отправьте проверку папки.</li><li>Сверьте путь и попросите назвать существующий AGENTS.md, если он есть.</li></ol><p class="prac-res"><b>Готово, когда:</b> Вы видите нужную папку, агент объяснил, что в ней уже есть.</p></div><a class="next" href="#step-4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><span>Дальше</span><b>Блок 4 · AGENTS.md</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-4" data-n="4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><div class="st-band"><div class="num">4</div><div><div class="meta">Блок 4 из 7 · 25 мин · слайды 19–24</div><h2>Рабочие правила в AGENTS.md</h2></div></div><p class="intro">Рабочий файл хранит контекст, критерии качества и точки принятия решений.</p><div class="watch"><div class="watch-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Смотрим · показывает Альберт</div><h3>Как звучит проверяемое правило</h3><p>Учебный пример из расчёта стоимости детали.</p><p class="tx">Для расчёта стоимости детали покажи массу заготовки, станко-часы по каждой операции, ставку часа, наладку и цену за штуку. Если в чертеже нет материала или допуска, сначала спроси. Перед отправкой КП покажи мне расчёт.</p></div><h3 class="subh">Рабочее интервью</h3><p class="tx">13 тем. Роль, дело, люди, рабочий день, повторяющиеся задачи, потери, цели, будущие проекты, общение, тексты от вашего имени, качество, красные линии и роль агента.</p><div class="pr" id="agents-interview"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Интервью для AGENTS.md</div><pre>Ты мой рабочий агент в этой папке. Это моё окружение: здесь живут и будут жить все мои проекты, и ты работаешь в каждом из них. Но ты пока не знаешь, кто я. Сейчас ты возьмёшь у меня интервью, а потом по моей команде соберёшь из ответов файл AGENTS.md, по которому будешь работать со мной всегда.
+
+Правила интервью:
+1. Задавай вопросы ПО ОДНОМУ. Дождись ответа, потом следующий. Список вопросов заранее не показывай.
+2. К каждому вопросу в скобках коротко поясни, что ты имеешь в виду, и дай один-два примера ответа из обычной жизни. Пример нужен, чтобы я понял вопрос, а не чтобы я его скопировал.
+3. Мне можно отвечать коротко, сумбурно и без красивых формулировок. Разбирайся сам.
+4. Ответ размытый или «всё нормально»: задай один уточняющий вопрос, не больше. Не превращай это в допрос.
+5. Ничего за меня не додумывай и не подсказывай «правильных» ответов.
+6. Сохраняй мои слова. Не переписывай живую речь гладким текстом.
+7. Пока идёт интервью, никаких файлов не создавай и не меняй.
+
+Пройди по блокам в этом порядке:
+1. Кто я. Имя, как ко мне обращаться, чем занимаюсь, какая у меня роль, сколько лет в этом деле.
+2. Моё дело. Что продаём или делаем, кому, чем отличаемся от других. Какие цифры для меня важны: оборот, средний чек, клиентов в месяц, объём производства. Только те цифры, которые я готов назвать.
+3. Люди вокруг. Команда, партнёры, подрядчики. Кому я сдаю результат, кто принимает решения кроме меня, с кем я согласовываю деньги.
+4. Мой рабочий день. Из чего он состоит. С какими файлами и программами я работаю каждый день: таблицы, 1С, CRM, мессенджеры, документы. Где живут мои данные.
+5. Что съедает время. Три-пять задач, которые повторяются каждую неделю и которые я хотел бы отдать тебе. Как я делаю их сейчас, шаг за шагом.
+6. Где я теряю деньги. Что я делаю сам, хотя не должен. Какое решение я откладываю уже давно. Где в моём деле дыра, о которой я знаю, но руки не доходят.
+7. Проекты и цели. Что в работе прямо сейчас, главная цель на квартал, что должно измениться к концу года.
+8. Что хочу построить с тобой. Первые три инструмента или проекта, которые я хотел бы получить в ближайший месяц, даже если пока не понимаю, как это делается.
+9. Как со мной общаться. Ты или вы, коротко или подробно, списком или текстом, мягко или прямо. Что меня раздражает в ответах.
+10. Как писать от моего имени. Кому я пишу чаще всего, каким тоном, какие слова и обороты мои, какие терпеть не могу. Попроси у меня один-два моих настоящих текста для примера, если они есть под рукой.
+11. Что для меня «сделано хорошо», а что халтура. Как я принимаю решения: быстро или долго, по цифрам или по чутью, один или с кем-то.
+12. Красные линии. Чего не делать никогда, даже если я попрошу в спешке: деньги, отправка сообщений, удаление файлов, клиентские данные, что ещё.
+13. Роль агента. Где помогать, где спорить со мной, куда не лезть. Что можно делать без спроса, а что только после моего «да».
+
+Когда все блоки пройдены, задай мне ещё три вопроса, которых нет в списке, но без которых ты не сможешь работать на меня хорошо. Потом в пяти строках скажи, что ты обо мне понял, назови одно противоречие, которое заметил в моих ответах, и жди моей команды.</pre></div><h3 class="subh">Сборка файла</h3><div class="pr" id="agents-write"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат после интервью</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Упаковка в AGENTS.md</div><pre>Теперь упакуй всё, что узнал, в файл AGENTS.md в корне этой папки.
+
+Как собрать:
+1. Пиши от первого лица моими словами. Разделы: Кто я · Моё дело · Люди вокруг · Мой день и инструменты · Что отдаю агенту · Где я теряю деньги · Проекты и цели · Как со мной общаться · Как писать от моего имени · Что для меня «хорошо» · Красные линии · Роль агента.
+2. Объём три-пять тысяч знаков. Всё, что не меняет твои ответы, выбрось. Ничего не выдумывай: чего я не говорил, того в файле нет.
+3. В конце добавь раздел «Правила работы в этом окружении»:
+Отвечай по-русски и простыми словами.
+Это окружение одно на все мои проекты. Каждый новый проект живёт в своей подпапке. Новый чат начинаю в корне окружения, и уже из этого чата ты работаешь с нужной подпапкой.
+Перед любым изменением файлов покажи план и дождись моего «да».
+После каждого действия коротко скажи, что изменилось и как это проверить.
+Не удаляй и не перезаписывай файлы без моего подтверждения.
+Не храни здесь пароли, ключи, банковские данные и чужие персональные данные.
+Не отправляй ничего от моего имени и не совершай платежей.
+Не говори «готово», пока сам не проверил.
+
+Сначала покажи файл целиком и дождись моего «да». После сохранения перечитай его и скажи своими словами, как теперь изменится твоя работа со мной.
+
+Если AGENTS.md уже существует, прочитай его, предложи точечные правки, покажи отличия и сохрани действующие правила, которые мы не обсуждали.</pre></div><div class="tip">После «да» откройте AGENTS.md в рабочей папке. Найдите своё самое конкретное правило, которое можно проверить на следующей задаче.</div><div class="prac" id="praktika-4"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 4 · делаем сами</span><span class="prac-min">19 мин</span></div><h3>Соберите AGENTS.md</h3><ol><li>Запустите рабочее интервью в новом чате выбранной папки.</li><li>Ответьте своими словами. Дайте проверяемый пример того, что для вас хорошо.</li><li>В том же чате отправьте упаковку, вычитайте черновик и подтвердите запись.</li></ol><p class="prac-res"><b>Готово, когда:</b> В корне папки есть AGENTS.md с вашими правилами.</p></div><a class="next" href="#step-5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><span>Дальше</span><b>Блок 5 · Кодекс.md</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-5" data-n="5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><div class="st-band"><div class="num">5</div><div><div class="meta">Блок 5 из 7 · 40 мин · слайды 25–32</div><h2>Личный Кодекс.md</h2></div></div><p class="intro">Личный Кодекс добавляет цели, ценности и границы. Рабочий контекст берётся из AGENTS.md.</p><div class="watch"><div class="watch-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Смотрим · показывает Альберт</div><h3>Как правило влияет на план</h3><p>Учебный пример с конфликтом расписания.</p><p class="tx">В четверг после 19:00 я с семьёй. Если рабочий план занимает это время, покажи конфликт и предложи окно на пятницу.</p></div><h3 class="subh">Личное интервью</h3><p class="tx">12 тем. Где я сейчас, динамика, ценности, принципы, смыслы, сильные стороны, чего не хватает, куда я иду, цели, ритм, энергия и границы. На вопрос можно ответить «пропусти».</p><div class="pr" id="code-interview"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат той же папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Интервью для Кодекс.md</div><pre>Прочитай AGENTS.md в этой папке: там моя работа. Теперь соберём документ обо мне как о человеке: кто я, что для меня важно и куда я иду. Он станет фундаментом для всего, что ты будешь делать для меня. Про работу второй раз не спрашивай, это уже есть.
+
+Правила:
+1. Задавай вопросы ПО ОДНОМУ. Дождись ответа, потом следующий. Список заранее не показывай.
+2. ОБЯЗАТЕЛЬНО: к каждому вопросу в скобках расшифровка и один-два примера ответа из обычной жизни, а не из книжек по саморазвитию. Например: «Какой у тебя сейчас период жизни? (подъём, стабильность, застой, спад или переход. Например: подъём, если за последние месяцы выросли доход и энергия. Или переход, если старое уже не подходит, а новое ещё не собралось)».
+3. Мне можно отвечать коротко и сумбурно. Разбирайся сам.
+4. Ответ поверхностный: один углубляющий вопрос, не больше.
+5. Не подсказывай «правильный» ответ и не выбирай за меня. Примеры в скобках это про смысл вопроса, а не готовый ответ.
+6. Сохраняй мои формулировки. Не превращай живые слова в гладкий текст.
+7. Говорю «пропусти»: иди дальше и пометь блок как незаполненный.
+8. Файлы не создавай и не меняй, пока я не скажу.
+
+Пройди по блокам в этом порядке:
+1. ГДЕ Я СЕЙЧАС. Оцени со мной шесть сфер от 1 до 10: тело, дело, отношения, развитие, приключения, состояние. По каждой одна строка, почему такая цифра.
+2. ДИНАМИКА. Какой сейчас период: подъём, стабильность, застой, спад, переход. По каким признакам это видно.
+3. ЦЕННОСТИ. Что по-настоящему важно на этом этапе. Помоги мне сократить список до трёх-пяти. Сокращать буду я, ты только спрашиваешь, что важнее.
+4. ПРИНЦИПЫ. По каким правилам я живу и принимаю решения. Чего не делаю никогда, что делаю всегда.
+5. СМЫСЛЫ. Ради чего всё это. Что должно остаться после меня.
+6. СИЛЬНЫЕ СТОРОНЫ. В чём я хорош, что даётся легче, чем другим, за чем ко мне приходят люди.
+7. ЧЕГО НЕ ХВАТАЕТ. Какое качество нужно развить, чтобы перейти на следующий уровень. Качество личности, а не навык вроде планирования.
+8. КУДА Я ИДУ. Каким я хочу быть через год: что меня окружает, каким я стал, что чувствую. Проси язык ощущений, а не только список достижений.
+9. ЦЕЛИ. По каждой значимой сфере одна главная цель на год и одна на месяц. По каждой спроси, ради чего она. Цель без смысла в кодекс не идёт.
+10. РИТМ. Как проходит мой день сейчас и как я хочу, чтобы он проходил. Раздели: что уже работает, а что пока только намерение.
+11. ЭНЕРГИЯ. Что стабильно забирает у меня силы и что стабильно даёт.
+12. ГРАНИЦЫ. Чего мне не советовать, на что не давить, где нужна прямота, а где поддержка.
+
+Когда пройдём все блоки, отдельным коротким разделом назови противоречия, которые ты заметил по фактам разговора: ценность названа, а в целях и в расписании её нет; цель требует времени, которого в описанном дне не существует; в образе будущего я другой, а ни одна цель к этому не ведёт; в источники энергии записано то, чего в неделе нет. По каждому противоречию одна строка, без морали и без советов. Потом жди моей команды.</pre></div><h3 class="subh">Сборка и проверка</h3><div class="pr" id="code-write"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат после интервью</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Упаковка Кодекс.md и связка с AGENTS.md</div><pre>Теперь упакуй кодекс в файл Кодекс.md в корне этой папки, рядом с AGENTS.md.
+
+Как собрать:
+1. Все двенадцать блоков моими словами, заголовки как в интервью, плюс раздел «Противоречия». Ничего не сглаживай и не додумывай. Незаполненные блоки так и пометь.
+2. Не превращай мои слова в гладкий текст и не добавляй советов.
+3. После этого добавь в AGENTS.md раздел «Кодекс» с таким текстом:
+Мой полный кодекс лежит в файле Кодекс.md в корне окружения. Читай его целиком перед задачами про мои цели, планы, приоритеты, решения и тексты от моего имени, и всегда, когда важно, кто я, а не только чем я занимаюсь. Если задача противоречит кодексу, скажи об этом до того, как делать.
+
+Сначала покажи оба изменения и дождись моего «да». После сохранения перечитай оба файла и скажи в пяти строках, что ты теперь знаешь обо мне такого, чего не знал до кодекса.
+
+Если раздел «Кодекс» уже есть, обнови его на месте. Если уже существует файл с другим написанием имени, покажи предлагаемый путь и правки до сохранения, чтобы не создать дубль.</pre></div><div class="pr" id="verify-files"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Проверить, что агент видит оба файла</div><pre>Что ты знаешь обо мне? Только из AGENTS.md и Кодекс.md в этой папке, ничего не додумывая. Четыре блока:
+1. Кто я и чем занимаюсь.
+2. Что для меня важно и куда я иду.
+3. Что ты будешь делать без спроса, а что только после моего «да».
+4. Чего ты обо мне не знаешь и что стоит уточнить.</pre></div><div class="tip">Если интервью заняло больше времени, продолжите в том же чате. Упаковку отправьте после того, как ответите на нужные вам вопросы.</div><div class="prac" id="praktika-5"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 5 · делаем сами</span><span class="prac-min">32 мин</span></div><h3>Пройдите личное интервью</h3><ol><li>Запустите интервью в новом чате этой же папки.</li><li>Говорите или пишите своими словами. Ответили «пропусти», переходите дальше.</li><li>В том же чате отправьте упаковку. Просмотрите оба изменения и подтвердите.</li><li>В новом чате проверьте, что агент назвал конкретные факты из обоих файлов.</li></ol><p class="prac-res"><b>Готово, когда:</b> Кодекс.md сохранён, AGENTS.md объясняет, когда его читать.</p></div><a class="next" href="#step-6" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><span>Дальше</span><b>Блок 6 · Проект</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-6" data-n="6" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><div class="st-band"><div class="num">6</div><div><div class="meta">Блок 6 из 7 · 15 мин · слайды 33–39</div><h2>Первый проект</h2></div></div><p class="intro">Возьмите задачу, для которой можете назвать входные данные и результат проверки.</p><div class="watch"><div class="watch-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Смотрим · показывает Альберт</div><h3>Калькулятор стоимости детали</h3><p>Заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт. Контрольный итог 39 400 ₽.</p><a class="go" href="demo.html" target="_blank" rel="noopener">Открыть рабочий калькулятор<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><div class="pr" id="demo-project"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Калькулятор стоимости детали</div><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Калькулятор стоимости детали».
+Ситуация. Технолог готовит предварительную цену партии по чертежу заказчика.
+Что должно работать. Вводится масса заготовки в кг, часы токарной и фрезерной обработки на одну деталь и количество деталей в партии. Учебные тарифы: металл 180 ₽/кг, токарная обработка 2 400 ₽/ч, фрезерная 2 800 ₽/ч, наладка 6 000 ₽ один раз на партию. Покажи разбивку, итог партии, цену за штуку и копируемый текст расчёта с пометкой «предварительный».
+Как я проверю. Заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт. дают 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽ и 3 940 ₽ за штуку. Нулевая масса и дробное количество деталей блокируют расчёт.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку part-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></div></div><h3 class="subh">Я нашёл готовый заказ</h3><button class="libbtn" type="button" data-lib="lib-projects" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span><b>Библиотека</b>12 учебных заказов под производство</span><i>открыть поверх</i></button><h3 class="subh">Я хочу свою задачу</h3><div class="pr" id="project-master"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Подобрать первый проект под себя</div><pre>Прочитай AGENTS.md и Кодекс.md в этой папке. Теперь ты знаешь, чем я занимаюсь, что съедает моё время, где я теряю деньги и куда я иду.
+
+Предложи мне десять инструментов, которые ты можешь собрать для меня прямо здесь, в этом окружении, за один вечер. Условия:
+1. Каждый инструмент закрывает конкретную мою боль из AGENTS.md: повторяющуюся задачу, ручную рутину, потерянные деньги или время. Не общие идеи вроде «сделать сайт», а вещи под мою работу.
+2. Первая версия работает локально, без сервера, без настоящего ИИ внутри, без внешних сервисов и без реальных персональных данных. Формы, расчёты, шаблоны, чек-листы, генераторы документов, панели, планировщики.
+3. По каждому: название, какую боль закрывает одной фразой, что делает первая версия в трёх-пяти пунктах, сколько часов в неделю сэкономит по твоей оценке.
+4. Отсортируй: сначала те, что дают больше пользы при меньшей сложности. Первые три отметь как «начать с этого».
+5. Ничего не создавай. Покажи список и спроси, какой беру. Я могу выбрать из списка или назвать свой.
+
+Когда я выберу, действуй так:
+1. Задай мне не больше пяти вопросов, без которых нельзя сделать хорошо. Остальное решай сам безопасным стандартным способом.
+2. Напиши короткое ТЗ на первую версию: для кого, что делает, какие поля и экраны, что не делаем сейчас. Покажи и дождись моего «да».
+3. Создай под проект папку внутри этого окружения с понятным названием, собери там первую версию, запусти и покажи, где открыть.
+4. Сам проверь в браузере, что всё открывается и работает, и только потом говори «готово».
+5. В конце предложи три следующих улучшения и спроси, какое делаем.</pre></div><div class="pr" id="project-number"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат после списка</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Выбрать проект из списка</div><pre>Беру номер [номер]. Дальше по порядку: вопросы, ТЗ, моё «да», сборка.</pre></div><div class="pr" id="project-own"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат после списка</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Заказать свою идею</div><pre>Из твоих десяти не беру. Хочу своё: [что это, для кого, какую боль закрывает, двумя-тремя фразами]. Дальше по порядку: вопросы, ТЗ, моё «да», сборка.</pre></div><h3 class="subh">Доводка результата</h3><div class="pr" id="refine-rank"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат проекта</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Найти пять улучшений</div><pre>Перечитай AGENTS.md и посмотри на то, что собрал, моими глазами. Предложи пять улучшений, от самого полезного к менее. По каждому одна строка: что изменится для меня. Ничего не делай, жди выбора.</pre></div><div class="pr" id="refine-tone"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат проекта</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Привести тексты к своему голосу</div><pre>Все тексты внутри приложения перепиши так, как пишу я: возьми тон, слова и запреты из раздела «Как писать от моего имени» в AGENTS.md. Покажи «было и стало» на трёх примерах, потом применяй ко всему.</pre></div><div class="pr" id="refine-test"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат проекта</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Проверить приложение как пользователь</div><pre>Открой приложение в браузере и пройди по нему как пользователь: заполни поля тестовыми данными, нажми все кнопки, попробуй сломать. Что нашёл, почини и покажи список: что было, что стало.</pre></div><div class="pr" id="refine-one"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат проекта</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Внести правку словами</div><pre>Посмотри на приложение. Хочу поправить: [что именно, своими словами].
+Сначала скажи, какие файлы затронешь, и дождись моего «да». После правки покажи, где открыть, и объясни, что изменилось.</pre></div><div class="prac" id="praktika-6"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 6 · делаем сами</span><span class="prac-min">10 мин</span></div><h3>Запустите первый проект</h3><ol><li>Возьмите готовый заказ по своей сфере или запустите подбор из десяти идей.</li><li>Отправьте в новом чате рабочей папки. Согласуйте ТЗ и критерий.</li><li>Откройте результат в браузере и проверьте один контрольный пример.</li></ol><p class="prac-res"><b>Готово, когда:</b> Вы знаете, где открыть результат. Для демо-расчёта детали эталон 39 400 ₽ за партию.</p></div><a class="next" href="#step-7" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><span>Дальше</span><b>Блок 7 · Итог</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-7" data-n="7" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><div class="st-band"><div class="num">7</div><div><div class="meta">Блок 7 из 7 · 5 мин · слайды 40–42</div><h2>Проверка результата</h2></div></div><p class="intro">Сверьте, с чем вы уходите с урока.</p><ol class="fl"><li><b>Папка</b><span>Выбран нужный проект, агент показывает путь к нему.</span></li><li><b>AGENTS.md</b><span>В корне есть рабочий файл с согласованными правилами.</span></li><li><b>Кодекс.md</b><span>Файл лежит рядом. В AGENTS.md прописано, когда его читать.</span></li><li><b>Проверка</b><span>Новый чат перечислил конкретные правила. На первом проекте есть хотя бы один проверяемый результат.</span></li></ol><div class="fix"><div><b>Ответ общий</b><span>Проверьте путь, оба файла и точные имена. Запустите новый чат в той же папке.</span></div><div><b>Расчёт не совпадает</b><span>Дайте агенту три строки: вход, фактический результат, ожидаемый результат.</span></div><div><b>Интервью в процессе</b><span>Вернитесь в тот же чат. После упаковки откройте новый чат для проверки.</span></div></div><a class="next" href="#links" style="--c:#E7E1D6"><span>Дальше</span><b>Все ссылки урока</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st links" id="links" style="--c:#E7E1D6"><h2>Материалы урока</h2><a class="go" href="presentation.html">Презентация урока 5</a><a class="go" href="https://chatgpt.com/download" target="_blank" rel="noopener">Скачать приложение ChatGPT<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://learn.chatgpt.com/docs/app" target="_blank" rel="noopener">Официальный гид по приложению<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://learn.chatgpt.com/docs/agent-configuration/agents-md" target="_blank" rel="noopener">Как работает AGENTS.md<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Как устроены разрешения<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://github.com/obra/superpowers" target="_blank" rel="noopener">Superpowers · источник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://github.com/upstash/context7" target="_blank" rel="noopener">Context7 · источник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking" target="_blank" rel="noopener">Sequential Thinking · источник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">Playwright MCP · источник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a></section></main><button class="backpill" id="backpill" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Вернуться</span><b id="backto"></b></button><div class="lib" id="lib" hidden role="dialog" aria-modal="true" aria-label="Библиотека"><div class="lib-panel"><div class="lib-top"><button class="lib-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Назад к уроку</span></button><b class="lib-title">Библиотека</b></div><nav class="ltabs"><button class="ltab" type="button" data-tab="lib-projects" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><i>6</i>Готовые проекты <em>12</em></button></nav><input id="q" type="search" placeholder="Найти по задаче: КП, планёрка, брак, станки…" aria-label="Поиск по библиотеке"><div class="lib-body" id="libbody"><section class="lsec" id="lib-projects" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><h2><i>6</i>Готовые проекты · 12</h2><p class="lib-sub">Выберите свою сферу. Скопируйте заказ в новый чат текущей папки. В заказ уже включена контрольная проверка.</p><article class="bot app" id="project-part" data-s="Расчёт КП"><div class="bot-tag">ПРИМЕР · Расчёт КП</div><h3>Калькулятор стоимости детали</h3><p class="io"><span>Задача</span>Технолог готовит предварительную цену партии по чертежу заказчика.</p><p class="io out"><span>Проверка</span>Заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт. дают 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽ и 3 940 ₽ за штуку. Нулевая масса и дробное количество деталей блокируют расчёт.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Калькулятор стоимости детали».
+Ситуация. Технолог готовит предварительную цену партии по чертежу заказчика.
+Что должно работать. Вводится масса заготовки в кг, часы токарной и фрезерной обработки на одну деталь и количество деталей в партии. Учебные тарифы: металл 180 ₽/кг, токарная обработка 2 400 ₽/ч, фрезерная 2 800 ₽/ч, наладка 6 000 ₽ один раз на партию. Покажи разбивку, итог партии, цену за штуку и копируемый текст расчёта с пометкой «предварительный».
+Как я проверю. Заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт. дают 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽ и 3 940 ₽ за штуку. Нулевая масса и дробное количество деталей блокируют расчёт.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку part-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Калькулятор стоимости детали».
+Ситуация. Технолог готовит предварительную цену партии по чертежу заказчика.
+Что должно работать. Вводится масса заготовки в кг, часы токарной и фрезерной обработки на одну деталь и количество деталей в партии. Учебные тарифы: металл 180 ₽/кг, токарная обработка 2 400 ₽/ч, фрезерная 2 800 ₽/ч, наладка 6 000 ₽ один раз на партию. Покажи разбивку, итог партии, цену за штуку и копируемый текст расчёта с пометкой «предварительный».
+Как я проверю. Заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт. дают 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽ и 3 940 ₽ за штуку. Нулевая масса и дробное количество деталей блокируют расчёт.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку part-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-planerka" data-s="Планёрка"><div class="bot-tag">ПРИМЕР · Планёрка</div><h3>Реестр поручений с планёрки</h3><p class="io"><span>Задача</span>Директор после планёрки раздаёт поручения, а потом проверяет сроки.</p><p class="io out"><span>Проверка</span>На 30.11.2026 поручение в работе со сроком 27.11 просрочено, со сроком 30.11 нет. Поручение без срока не попадает в просрочку и помечено «срок не назван». Сделанное поручение уходит из просрочки.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Реестр поручений с планёрки».
+Ситуация. Директор после планёрки раздаёт поручения, а потом проверяет сроки.
+Что должно работать. Строки: ответственный, задача, срок и статус «в работе» или «сделано». Если срок на планёрке не назвали, ставь пометку «срок не назван» и ничего не додумывай. Добавь фильтр «просрочено», выбор даты проверки и копируемый текст для рабочего чата, сгруппированный по ответственным.
+Как я проверю. На 30.11.2026 поручение в работе со сроком 27.11 просрочено, со сроком 30.11 нет. Поручение без срока не попадает в просрочку и помечено «срок не назван». Сделанное поручение уходит из просрочки.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку planerka-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Реестр поручений с планёрки».
+Ситуация. Директор после планёрки раздаёт поручения, а потом проверяет сроки.
+Что должно работать. Строки: ответственный, задача, срок и статус «в работе» или «сделано». Если срок на планёрке не назвали, ставь пометку «срок не назван» и ничего не додумывай. Добавь фильтр «просрочено», выбор даты проверки и копируемый текст для рабочего чата, сгруппированный по ответственным.
+Как я проверю. На 30.11.2026 поручение в работе со сроком 27.11 просрочено, со сроком 30.11 нет. Поручение без срока не попадает в просрочку и помечено «срок не назван». Сделанное поручение уходит из просрочки.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку planerka-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-inch" data-s="Чертежи"><div class="bot-tag">ПРИМЕР · Чертежи</div><h3>Перевод дюймов в миллиметры</h3><p class="io"><span>Задача</span>Инженер переводит размеры с чертежа иностранного заказчика.</p><p class="io out"><span>Проверка</span>1 дюйм = 25,40 мм. 1 1/4 дюйма = 31,75 мм. Допуск ±0,005 дюйма = ±0,13 мм. Текст «abc» и пустое поле не принимаются.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Перевод дюймов в миллиметры».
+Ситуация. Инженер переводит размеры с чертежа иностранного заказчика.
+Что должно работать. Вводятся размеры в дюймах, в том числе дробью вида 1 1/4. Покажи миллиметры с точностью до сотой (1 дюйм = 25,4 мм) и таблицу для копирования. Допуск в дюймах переводится отдельной колонкой.
+Как я проверю. 1 дюйм = 25,40 мм. 1 1/4 дюйма = 31,75 мм. Допуск ±0,005 дюйма = ±0,13 мм. Текст «abc» и пустое поле не принимаются.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку inch-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Перевод дюймов в миллиметры».
+Ситуация. Инженер переводит размеры с чертежа иностранного заказчика.
+Что должно работать. Вводятся размеры в дюймах, в том числе дробью вида 1 1/4. Покажи миллиметры с точностью до сотой (1 дюйм = 25,4 мм) и таблицу для копирования. Допуск в дюймах переводится отдельной колонкой.
+Как я проверю. 1 дюйм = 25,40 мм. 1 1/4 дюйма = 31,75 мм. Допуск ±0,005 дюйма = ±0,13 мм. Текст «abc» и пустое поле не принимаются.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку inch-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-metal" data-s="Закупки"><div class="bot-tag">ПРИМЕР · Закупки</div><h3>Сравнение счетов на металл</h3><p class="io"><span>Задача</span>Снабженец выбирает поставщика круга по трём учебным счетам.</p><p class="io out"><span>Проверка</span>Поставщик А: 95 000 ₽/т × 2 т + 8 000 ₽ = 198 000 ₽, это 99 000 ₽ за тонну с доставкой. Поставщик Б: 92 000 ₽/т × 2 т + 20 000 ₽ = 204 000 ₽. При допустимом сроке 10 дней поставщик Б со сроком 14 дней в выборе не участвует.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Сравнение счетов на металл».
+Ситуация. Снабженец выбирает поставщика круга по трём учебным счетам.
+Что должно работать. Строки поставщиков: цена за тонну, объём в тоннах, доставка в рублях и срок поставки в днях. Покажи полную стоимость с доставкой и цену тонны с доставкой. Отметь лучший по цене вариант среди тех, кто укладывается в заданный срок.
+Как я проверю. Поставщик А: 95 000 ₽/т × 2 т + 8 000 ₽ = 198 000 ₽, это 99 000 ₽ за тонну с доставкой. Поставщик Б: 92 000 ₽/т × 2 т + 20 000 ₽ = 204 000 ₽. При допустимом сроке 10 дней поставщик Б со сроком 14 дней в выборе не участвует.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку metal-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Сравнение счетов на металл».
+Ситуация. Снабженец выбирает поставщика круга по трём учебным счетам.
+Что должно работать. Строки поставщиков: цена за тонну, объём в тоннах, доставка в рублях и срок поставки в днях. Покажи полную стоимость с доставкой и цену тонны с доставкой. Отметь лучший по цене вариант среди тех, кто укладывается в заданный срок.
+Как я проверю. Поставщик А: 95 000 ₽/т × 2 т + 8 000 ₽ = 198 000 ₽, это 99 000 ₽ за тонну с доставкой. Поставщик Б: 92 000 ₽/т × 2 т + 20 000 ₽ = 204 000 ₽. При допустимом сроке 10 дней поставщик Б со сроком 14 дней в выборе не участвует.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку metal-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-otk" data-s="ОТК"><div class="bot-tag">ПРИМЕР · ОТК</div><h3>Журнал брака по операциям</h3><p class="io"><span>Задача</span>Мастер ОТК фиксирует отбракованные детали и смотрит, где теряется больше всего.</p><p class="io out"><span>Проверка</span>Токарная: 200 проверено, 6 в браке, это 3%. Фрезерная: 150 проверено, 9 в браке, это 6%. При пороге 5% выделена только фрезерная. Общий брак 15 из 350, это 4,29%.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Журнал брака по операциям».
+Ситуация. Мастер ОТК фиксирует отбракованные детали и смотрит, где теряется больше всего.
+Что должно работать. Строки: дата, номер заказа, операция, количество проверенных и отбракованных деталей, причина. Покажи процент брака по каждой операции и общий. Выдели операции, где брак выше заданного порога.
+Как я проверю. Токарная: 200 проверено, 6 в браке, это 3%. Фрезерная: 150 проверено, 9 в браке, это 6%. При пороге 5% выделена только фрезерная. Общий брак 15 из 350, это 4,29%.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку otk-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Журнал брака по операциям».
+Ситуация. Мастер ОТК фиксирует отбракованные детали и смотрит, где теряется больше всего.
+Что должно работать. Строки: дата, номер заказа, операция, количество проверенных и отбракованных деталей, причина. Покажи процент брака по каждой операции и общий. Выдели операции, где брак выше заданного порога.
+Как я проверю. Токарная: 200 проверено, 6 в браке, это 3%. Фрезерная: 150 проверено, 9 в браке, это 6%. При пороге 5% выделена только фрезерная. Общий брак 15 из 350, это 4,29%.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку otk-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-load" data-s="Производство"><div class="bot-tag">ПРИМЕР · Производство</div><h3>Загрузка станков на неделю</h3><p class="io"><span>Задача</span>Начальник производства видит, какие станки перегружены, а какие простаивают.</p><p class="io out"><span>Проверка</span>Станок с 12 часами в понедельник загружен на 75%. 18 часов дают 112,5% и выделяются как перегруз. Недельный фонд за пять рабочих дней 80 часов.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Загрузка станков на неделю».
+Ситуация. Начальник производства видит, какие станки перегружены, а какие простаивают.
+Что должно работать. Таблица: станок и плановые часы по дням недели. Фонд станка 16 часов в сутки, две смены. Покажи процент загрузки по каждому дню и за неделю, выдели перегруз выше 100%.
+Как я проверю. Станок с 12 часами в понедельник загружен на 75%. 18 часов дают 112,5% и выделяются как перегруз. Недельный фонд за пять рабочих дней 80 часов.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку load-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Загрузка станков на неделю».
+Ситуация. Начальник производства видит, какие станки перегружены, а какие простаивают.
+Что должно работать. Таблица: станок и плановые часы по дням недели. Фонд станка 16 часов в сутки, две смены. Покажи процент загрузки по каждому дню и за неделю, выдели перегруз выше 100%.
+Как я проверю. Станок с 12 часами в понедельник загружен на 75%. 18 часов дают 112,5% и выделяются как перегруз. Недельный фонд за пять рабочих дней 80 часов.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку load-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-kp-check" data-s="Продажи"><div class="bot-tag">ПРИМЕР · Продажи</div><h3>Проверка КП перед отправкой</h3><p class="io"><span>Задача</span>Менеджер сверяет коммерческое предложение по чек-листу, прежде чем отдать его директору.</p><p class="io out"><span>Проверка</span>Две отметки «нет» и одна «уточнить» дают три пункта в перечне пробелов. Статус «КП готово к отправке» появляется, только когда все семь пунктов отмечены «есть».</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Проверка КП перед отправкой».
+Ситуация. Менеджер сверяет коммерческое предложение по чек-листу, прежде чем отдать его директору.
+Что должно работать. Чек-лист из семи пунктов: реквизиты заказчика, номер чертежа и ревизия, материал, количество, срок изготовления, условия оплаты, срок действия цены. Для каждого пункта отметка «есть», «нет» или «уточнить». Дай скопировать перечень пробелов.
+Как я проверю. Две отметки «нет» и одна «уточнить» дают три пункта в перечне пробелов. Статус «КП готово к отправке» появляется, только когда все семь пунктов отмечены «есть».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку kp-check-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Проверка КП перед отправкой».
+Ситуация. Менеджер сверяет коммерческое предложение по чек-листу, прежде чем отдать его директору.
+Что должно работать. Чек-лист из семи пунктов: реквизиты заказчика, номер чертежа и ревизия, материал, количество, срок изготовления, условия оплаты, срок действия цены. Для каждого пункта отметка «есть», «нет» или «уточнить». Дай скопировать перечень пробелов.
+Как я проверю. Две отметки «нет» и одна «уточнить» дают три пункта в перечне пробелов. Статус «КП готово к отправке» появляется, только когда все семь пунктов отмечены «есть».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку kp-check-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-ppr" data-s="Обслуживание"><div class="bot-tag">ПРИМЕР · Обслуживание</div><h3>График ППР станков</h3><p class="io"><span>Задача</span>Механик планирует обслуживание станков по наработке.</p><p class="io out"><span>Проверка</span>Интервал 500 ч, последнее ТО на 1 000 ч, сейчас 1 460 ч: до ТО 40 ч, станок в списке «ближайшие». При 1 520 ч ТО просрочено на 20 ч.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «График ППР станков».
+Ситуация. Механик планирует обслуживание станков по наработке.
+Что должно работать. Строки: станок, текущая наработка в моточасах, интервал обслуживания и наработка на последнем ТО. Покажи, сколько часов осталось до ТО, и отдельным списком станки, которым ТО нужно в ближайшие 50 часов или уже просрочено.
+Как я проверю. Интервал 500 ч, последнее ТО на 1 000 ч, сейчас 1 460 ч: до ТО 40 ч, станок в списке «ближайшие». При 1 520 ч ТО просрочено на 20 ч.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку ppr-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «График ППР станков».
+Ситуация. Механик планирует обслуживание станков по наработке.
+Что должно работать. Строки: станок, текущая наработка в моточасах, интервал обслуживания и наработка на последнем ТО. Покажи, сколько часов осталось до ТО, и отдельным списком станки, которым ТО нужно в ближайшие 50 часов или уже просрочено.
+Как я проверю. Интервал 500 ч, последнее ТО на 1 000 ч, сейчас 1 460 ч: до ТО 40 ч, станок в списке «ближайшие». При 1 520 ч ТО просрочено на 20 ч.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку ppr-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-route" data-s="Технология"><div class="bot-tag">ПРИМЕР · Технология</div><h3>Маршрутная карта детали</h3><p class="io"><span>Задача</span>Технолог собирает маршрут обработки, чтобы посчитать трудоёмкость партии.</p><p class="io out"><span>Проверка</span>Две операции по 12 и 18 мин на деталь, наладка 30 и 45 мин, партия 20 шт.: 30 × 20 + 75 = 675 мин, это 11,25 ч. Операция без станка помечена «станок уточнить».</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Маршрутная карта детали».
+Ситуация. Технолог собирает маршрут обработки, чтобы посчитать трудоёмкость партии.
+Что должно работать. Строки операций по порядку: номер, операция, станок, время на деталь в минутах и наладка в минутах. Вводится количество деталей в партии. Покажи трудоёмкость партии в часах с учётом наладки и копируемую маршрутную карту.
+Как я проверю. Две операции по 12 и 18 мин на деталь, наладка 30 и 45 мин, партия 20 шт.: 30 × 20 + 75 = 675 мин, это 11,25 ч. Операция без станка помечена «станок уточнить».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку route-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Маршрутная карта детали».
+Ситуация. Технолог собирает маршрут обработки, чтобы посчитать трудоёмкость партии.
+Что должно работать. Строки операций по порядку: номер, операция, станок, время на деталь в минутах и наладка в минутах. Вводится количество деталей в партии. Покажи трудоёмкость партии в часах с учётом наладки и копируемую маршрутную карту.
+Как я проверю. Две операции по 12 и 18 мин на деталь, наладка 30 и 45 мин, партия 20 шт.: 30 × 20 + 75 = 675 мин, это 11,25 ч. Операция без станка помечена «станок уточнить».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку route-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-orders" data-s="Заказы"><div class="bot-tag">ПРИМЕР · Заказы</div><h3>Контроль сроков по заказам</h3><p class="io"><span>Задача</span>Руководитель видит, какие заказы горят, а какие идут по плану.</p><p class="io out"><span>Проверка</span>На понедельник 30.11.2026 неотгруженный заказ с отгрузкой 27.11 и готовностью 80% просрочен. Заказ с отгрузкой 03.12 стоит в «на этой неделе». Отгруженный заказ остаётся в «отгружено».</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Контроль сроков по заказам».
+Ситуация. Руководитель видит, какие заказы горят, а какие идут по плану.
+Что должно работать. Поля: номер заказа, заказчик, дата отгрузки по договору, готовность в процентах и отметка «отгружен». Фильтры «просрочено», «отгрузка на этой неделе», «позже», «отгружено». Дай выбрать дату проверки, чтобы результат можно было повторить.
+Как я проверю. На понедельник 30.11.2026 неотгруженный заказ с отгрузкой 27.11 и готовностью 80% просрочен. Заказ с отгрузкой 03.12 стоит в «на этой неделе». Отгруженный заказ остаётся в «отгружено».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку orders-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Контроль сроков по заказам».
+Ситуация. Руководитель видит, какие заказы горят, а какие идут по плану.
+Что должно работать. Поля: номер заказа, заказчик, дата отгрузки по договору, готовность в процентах и отметка «отгружен». Фильтры «просрочено», «отгрузка на этой неделе», «позже», «отгружено». Дай выбрать дату проверки, чтобы результат можно было повторить.
+Как я проверю. На понедельник 30.11.2026 неотгруженный заказ с отгрузкой 27.11 и готовностью 80% просрочен. Заказ с отгрузкой 03.12 стоит в «на этой неделе». Отгруженный заказ остаётся в «отгружено».
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку orders-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-tools" data-s="Инструмент"><div class="bot-tag">ПРИМЕР · Инструмент</div><h3>Запас режущего инструмента</h3><p class="io"><span>Задача</span>Кладовщик следит за пластинами и свёрлами, чтобы станки не встали.</p><p class="io out"><span>Проверка</span>Остаток 40 пластин при расходе 16 в неделю хватит на 2,5 недели. При минимальном запасе 50 позиция попадает в список к заказу. При нулевом расходе показывается «расхода нет», деления на ноль нет.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Запас режущего инструмента».
+Ситуация. Кладовщик следит за пластинами и свёрлами, чтобы станки не встали.
+Что должно работать. Строки: позиция, остаток в штуках, расход в неделю и минимальный запас. Покажи, на сколько недель хватит остатка, и список к заказу, где остаток ниже минимального.
+Как я проверю. Остаток 40 пластин при расходе 16 в неделю хватит на 2,5 недели. При минимальном запасе 50 позиция попадает в список к заказу. При нулевом расходе показывается «расхода нет», деления на ноль нет.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку tools-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Запас режущего инструмента».
+Ситуация. Кладовщик следит за пластинами и свёрлами, чтобы станки не встали.
+Что должно работать. Строки: позиция, остаток в штуках, расход в неделю и минимальный запас. Покажи, на сколько недель хватит остатка, и список к заказу, где остаток ниже минимального.
+Как я проверю. Остаток 40 пластин при расходе 16 в неделю хватит на 2,5 недели. При минимальном запасе 50 позиция попадает в список к заказу. При нулевом расходе показывается «расхода нет», деления на ноль нет.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку tools-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article><article class="bot app" id="project-shift" data-s="Смена"><div class="bot-tag">ПРИМЕР · Смена</div><h3>Выработка смены по операторам</h3><p class="io"><span>Задача</span>Мастер подводит итог смены по операторам.</p><p class="io out"><span>Проверка</span>План 40, факт 38, брак 2: годных 36, выполнение 90%. Два оператора с планом 40 и 60 и годными 36 и 57 дают итог смены 93 из 100, это 93%.</p><button class="cp big" type="button">Копировать заказ</button><pre class="hid">Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Выработка смены по операторам».
+Ситуация. Мастер подводит итог смены по операторам.
+Что должно работать. Строки: оператор, станок, план в штуках, факт и брак. Покажи годные детали, процент выполнения плана по годным и итог смены.
+Как я проверю. План 40, факт 38, брак 2: годных 36, выполнение 90%. Два оператора с планом 40 и 60 и годными 36 и 57 дают итог смены 93 из 100, это 93%.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку shift-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre><details class="peekd"><summary>Текст заказа целиком</summary><pre>Открой AGENTS.md и прочитай Кодекс.md, если он нужен по правилу из AGENTS.md. Учти критерии качества и согласования из моих файлов.
+
+Собери локальный инструмент «Выработка смены по операторам».
+Ситуация. Мастер подводит итог смены по операторам.
+Что должно работать. Строки: оператор, станок, план в штуках, факт и брак. Покажи годные детали, процент выполнения плана по годным и итог смены.
+Как я проверю. План 40, факт 38, брак 2: годных 36, выполнение 90%. Два оператора с планом 40 и 60 и годными 36 и 57 дают итог смены 93 из 100, это 93%.
+
+Сначала задай только вопросы, от которых меняется результат. Если данных хватает, покажи короткое ТЗ, перечисли проверки и дождись моего «да». После согласия создай отдельную папку shift-demo внутри текущего окружения. Собери страницу на русском, с учебными данными и без внешних сервисов. Открой её в браузере, проверь каждый сценарий выше и пришли ссылку для открытия. Напиши, какие проверки прошли и где нужна моя оценка. Публикацию согласовываем отдельным шагом.</pre></details></article></section><p class="nores" hidden>Ничего не нашлось. Попробуйте другое слово: «калькулятор», «смета», «клиент».</p></div></div></div><script>'use strict';
+// Браузер не восстанавливает прокрутку сам: место на странице держим мы (17.10: «назад» на телефоне уводил к старому якорю).
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// ---------- копирование: одна функция на все кнопки
+const copyState = new WeakMap();
+function copyText(text, button, label) {
+  const state = copyState.get(button) || {original: button.innerHTML};
+  copyState.set(button, state);
+  function feedback(message, success) {
+    clearTimeout(state.timer);
+    button.classList.toggle('ok', success);
+    button.textContent = message;
+    state.timer = setTimeout(() => {
+      button.classList.remove('ok');
+      button.innerHTML = state.original;
+    }, 2500);
+  }
+  const done = () => feedback(label || 'Скопировано', true);
+  const fallback = () => {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(temp);
+    temp.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    temp.remove();
+    if (copied) {
+      done();
+      return;
+    }
+    const visibleText = button.closest('.pr, .bot')?.querySelector('pre:not(.hid)');
+    if (visibleText) {
+      const details = visibleText.closest('details');
+      if (details) details.open = true;
+      const range = document.createRange();
+      range.selectNodeContents(visibleText);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback('Текст выделен. Скопируйте вручную', false);
+    } else {
+      feedback('Выделите текст и скопируйте вручную', false);
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+document.querySelectorAll('.pr .cp').forEach(b => b.onclick = () => copyText(b.closest('.pr').querySelector('pre').textContent, b, 'Скопировано'));
+document.querySelectorAll('.bot button.cp.big').forEach(b => b.onclick = () => {
+  const card = b.closest('.bot'); copyText(card.querySelector('pre.hid').textContent, b, 'Скопировано');
+  const d = card.querySelector('details.peekd'); if (d) d.open = true;
+});
+document.querySelectorAll('.ask').forEach(b => b.onclick = () => copyText(b.textContent, b));
+
+// ---------- где мы сейчас: панель-маршрут
+const bar = document.getElementById('bar'), now = document.getElementById('now');
+const word = bar.dataset.word || 'Блок';
+const secs = [...document.querySelectorAll('main section.st[data-n]')];
+const chips = [...document.querySelectorAll('.rt')];
+const names = {}; chips.forEach(c => names[c.dataset.n] = c.title);
+let cur = null;
+const route = document.querySelector('.route');
+// Только горизонтальная прокрутка своей ленты. scrollIntoView здесь нельзя: он обрывает плавную прокрутку страницы
+// (17.10: номера блоков 3, 4, 5 «не давали прокрутиться»).
+function centerIn(box, el) { box.scrollLeft = el.offsetLeft - box.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; }
+function setBarH() { document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
+function spy() {
+  const line = bar.offsetHeight + 60; let s = null;
+  for (const x of secs) { if (x.getBoundingClientRect().top <= line) s = x; }
+  const n = s ? s.dataset.n : null;
+  if (n === cur) return; cur = n;
+  chips.forEach(c => { c.classList.toggle('on', c.dataset.n === n); c.classList.toggle('done', n !== null && +c.dataset.n < +n); });
+  if (n) {
+    const col = getComputedStyle(s).getPropertyValue('--c').trim();
+    bar.style.setProperty('--c', col); document.querySelector('.bar-now').style.setProperty('--c', col);
+    now.textContent = `${word} ${n} из ${secs.length} · ${names[n]}`;
+    const on = chips.find(c => c.dataset.n === n); if (on) centerIn(route, on);
+  } else { bar.style.removeProperty('--c'); document.querySelector('.bar-now').style.removeProperty('--c'); now.textContent = bar.dataset.start || 'Начало урока · маршрут ниже'; }
+}
+window.addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+window.addEventListener('resize', () => { setBarH(); spy(); });
+setBarH(); spy();
+
+// ---------- вернуться: после любого перехода по ссылке внутри страницы
+const pill = document.getElementById('backpill'), backto = document.getElementById('backto');
+let backY = null, pillTimer = null;
+function hereLabel() { return cur ? `${word.toLowerCase()} ${cur} · ${names[cur].split(':')[0]}` : 'к началу'; }
+function rememberHere() {
+  backY = window.scrollY; backto.textContent = hereLabel(); pill.hidden = false;
+  clearTimeout(pillTimer); pillTimer = setTimeout(() => { pill.hidden = true; }, 15000);
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href^="#"]'); if (!a || a.closest('#lib')) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1)); const el = id && document.getElementById(id); if (!el) return;
+  ev.preventDefault(); rememberHere();
+  goTo(el);
+});
+// Переход мгновенный: длинная плавная прокрутка на телефоне не доезжала до места. Куда приехали, показывает вспышка.
+function jump(y) { window.scrollTo(0, Math.max(0, Math.round(y))); }
+function goTo(el) {
+  const target = () => el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8;
+  jump(target()); requestAnimationFrame(() => { if (Math.abs(el.getBoundingClientRect().top - bar.offsetHeight - 8) > 4) jump(target()); });
+  const band = el.querySelector('.st-band') || el; band.classList.remove('flash'); void band.offsetWidth; band.classList.add('flash');
+}
+pill.onclick = () => { const yb = backY; if (yb !== null) { jump(yb); requestAnimationFrame(() => jump(yb)); } pill.hidden = true; backY = null; };
+
+// ---------- библиотека поверх страницы: открыли, закрыли, вы на том же месте
+const lib = document.getElementById('lib'), body = document.getElementById('libbody'), q = document.getElementById('q');
+const tabs = [...document.querySelectorAll('.ltab')], lsecs = [...document.querySelectorAll('.lsec')];
+const cards = [...lib.querySelectorAll('.bot')];
+let savedY = 0;
+const ltabs = document.querySelector('.ltabs');
+function markTab(id) { tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === id)); const on = tabs.find(t => t.dataset.tab === id); if (on) centerIn(ltabs, on); }
+function goInside(id) {
+  const el = document.getElementById(id); if (!el || !lib.contains(el)) return;
+  const sec = el.closest('.lsec'); if (sec) markTab(sec.id);
+  body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - (el === sec ? 4 : 10);
+  if (el.classList.contains('bot')) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2200); }
+}
+function clearFilter() {
+  if (q.value) { q.value = ''; filter(); }
+}
+function openLib(id, push = true) {
+  clearFilter();
+  if (lib.hidden) { savedY = window.scrollY; lib.hidden = false; document.documentElement.classList.add('lib-open'); if (push) history.pushState({ lib: 1 }, '', '#' + id); }
+  requestAnimationFrame(() => goInside(id));
+}
+function hideLib() { lib.hidden = true; document.documentElement.classList.remove('lib-open'); jump(savedY); requestAnimationFrame(() => jump(savedY)); setTimeout(() => jump(savedY), 60); }
+function closeLib() {
+  if (history.state && history.state.lib) { history.back(); return; }
+  hideLib(); history.replaceState(null, '', location.pathname + location.search);
+}
+document.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => openLib(b.dataset.lib));
+lib.querySelector('.lib-close').onclick = closeLib;
+lib.addEventListener('click', ev => { if (ev.target === lib) closeLib(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !lib.hidden) closeLib(); });
+let skipHash = false;
+window.addEventListener('popstate', () => { if (!lib.hidden) { skipHash = true; hideLib(); } });
+tabs.forEach(t => t.onclick = () => { clearFilter(); goInside(t.dataset.tab); });
+body.addEventListener('scroll', () => { let s = lsecs[0]; for (const x of lsecs) { if (x.offsetTop - 40 <= body.scrollTop) s = x; } if (s && !q.value) markTab(s.id); }, { passive: true });
+function filter() {
+  const v = q.value.trim().toLowerCase(); let shown = 0;
+  cards.forEach(c => { const hit = !v || c.textContent.toLowerCase().includes(v); c.hidden = !hit; if (hit) shown++; });
+  lib.querySelectorAll('.grp').forEach(g => { let n = g.nextElementSibling, vis = false; while (n && !n.classList.contains('grp')) { if (n.classList.contains('bot') && !n.hidden) vis = true; n = n.nextElementSibling; } g.hidden = !!v && !vis; const s = g.nextElementSibling; if (s && s.classList.contains('grp-sub')) s.hidden = g.hidden; });
+  lsecs.forEach(s => { s.hidden = !!v && !s.querySelector('.bot:not([hidden])'); });
+  lib.querySelector('.nores').hidden = shown > 0;
+}
+q.addEventListener('input', filter);
+
+// ---------- ссылки со слайдов: #id промпта на странице или карточки в библиотеке
+function openHash() {
+  let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  if (!id) { if (!lib.hidden) hideLib(); return; }
+  const el = document.getElementById(id); if (!el) return;
+  if (lib.contains(el)) { openLib(id, false); history.replaceState({ lib: 0 }, '', location.pathname + location.search); return; }
+  if (!lib.hidden) hideLib();
+  el.querySelectorAll('details').forEach(d => d.open = true);
+  setTimeout(() => goTo(el), 40);
+}
+// ссылка с #якорем в уже открытой шпаргалке; после закрытия библиотеки «назад» место не трогаем
+window.addEventListener('hashchange', () => { if (skipHash) { skipHash = false; return; } openHash(); });
+openHash();
+</script></body></html>
