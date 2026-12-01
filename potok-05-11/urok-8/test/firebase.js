@@ -55,7 +55,7 @@ const TS = { '.sv': 'timestamp' };
 function poll(fn) { fn(); return setInterval(() => { if (!wsUp) fn(); }, 2000); }
 
 export const DEFAULT_SESSION = {
-  phase: 'lobby', currentQuestion: -1, timerStartedAt: null, timerDurationSec: 30, showCorrect: false, epoch: 0,
+  phase: 'lobby', currentQuestion: -1, timerStartedAt: null, timerDurationSec: 40, showCorrect: false, epoch: 0,
 };
 
 export function subscribeConnected(cb) {
