@@ -47,7 +47,7 @@ let fb = null;                 // модуль firebase.js (null, пока не 
 let connected = false;
 let everConnected = false;
 let offlineSuspected = false;
-let session = { phase: 'lobby', currentQuestion: -1, timerStartedAt: null, timerDurationSec: 30, showCorrect: false, epoch: 0 };
+let session = { phase: 'lobby', currentQuestion: -1, timerStartedAt: null, timerDurationSec: 40, showCorrect: false, epoch: 0 };
 let sessionLoaded = false;
 let me = getMe();
 let answers = {};
@@ -165,7 +165,7 @@ function renderRegister(prefill = '') {
       </div>
       <button id="enter-btn" class="btn btn-primary btn-big btn-wide mt-2" disabled>Войти <i class="ph ph-arrow-right"></i></button>
     </div>
-    <div class="muted small ta-c">Тест начнётся по команде Альберта, экран обновится сам. Дальше каждый идёт в своём темпе: на вопрос 30 секунд.</div>
+    <div class="muted small ta-c">Тест начнётся по команде Альберта, экран обновится сам. Дальше каждый идёт в своём темпе: на вопрос 40 секунд.</div>
   `;
   const input = document.getElementById('full-name');
   const btn = document.getElementById('enter-btn');
@@ -251,7 +251,7 @@ function renderLobby() {
     <div class="card accent ta-c" style="padding:34px 22px">
       <div class="big-icon"><i class="ph ph-hourglass-medium"></i></div>
       <div class="card-title">${escapeHtml(me.name.split(' ')[0])}, вы в списке</div>
-      <div class="card-body">Альберт скоро запустит тест. Экран не закрывайте: первый вопрос появится сам. На каждый вопрос 30 секунд, время пошло, тест сам переходит дальше.</div>
+      <div class="card-body">Альберт скоро запустит тест. Экран не закрывайте: первый вопрос появится сам. На каждый вопрос 40 секунд, время пошло, тест сам переходит дальше.</div>
       <div class="muted small mt-4">28 вопросов, по четыре на каждое из семи занятий: от ИИ-мышления и промптов до Codex, визуала и глубокого исследования. 30 секунд на вопрос.</div>
     </div>
     ${offlineSuspected && !(fb && connected) ? `
@@ -331,7 +331,7 @@ function renderHostQuestion() {
       <div class="card accent ta-c" style="padding:34px 22px">
         <div class="big-icon"><i class="ph ph-target"></i></div>
         <div class="card-title">Тест начинается</div>
-        <div class="card-body">Альберт вот-вот покажет первый вопрос. На каждый 30 секунд, ответ можно выбрать один раз.</div>
+        <div class="card-body">Альберт вот-вот покажет первый вопрос. На каждый 40 секунд, ответ можно выбрать один раз.</div>
       </div>`;
     return;
   }
@@ -341,7 +341,7 @@ function renderHostQuestion() {
   const locked = my != null || reveal;
   content.innerHTML = `
     <div class="progress-row">${dotsHtml(idx)}</div>
-    ${session.timerStartedAt && !reveal ? `<div class="timer-text"><span>Время на ответ</span><span class="left" id="timer-left">${session.timerDurationSec || 30} сек</span></div>
+    ${session.timerStartedAt && !reveal ? `<div class="timer-text"><span>Время на ответ</span><span class="left" id="timer-left">${session.timerDurationSec || 40} сек</span></div>
     <div class="timer-bar"><div class="fill" id="timer-fill"></div></div>` : ''}
     <div class="q-counter">${qMeta(q, idx)}</div>
     <div class="q-text">${escapeHtml(q.text)}</div>
@@ -364,7 +364,7 @@ function renderHostQuestion() {
   if (session.timerStartedAt && !reveal) {
     const fill = document.getElementById('timer-fill');
     const left = document.getElementById('timer-left');
-    stopTimer = runTimer(session.timerStartedAt, session.timerDurationSec || 30, (rem, frac) => {
+    stopTimer = runTimer(session.timerStartedAt, session.timerDurationSec || 40, (rem, frac) => {
       fill.style.width = (frac * 100) + '%';
       left.textContent = Math.ceil(rem) + ' сек';
       fill.className = 'fill' + (rem < 5 ? ' danger' : rem < 10 ? ' warn' : '');
@@ -386,8 +386,8 @@ function answer(idx, opt) {
   render();
 }
 
-// ===== Тест: каждый идёт сам после команды Альберта, 30 секунд на вопрос =====
-const Q_SEC = 30;
+// ===== Тест: каждый идёт сам после команды Альберта, 40 секунд на вопрос =====
+const Q_SEC = 40;
 const AUTO_NEXT_SEC = 8;
 let autoNext = null;
 function qStartKey(idx) { return 'qstart:' + me.slug + ':' + idx; }
@@ -405,13 +405,13 @@ function renderSelf() {
     <div class="progress-row">${dotsHtml(idx)}</div>
     ${!done ? `<div class="timer-text"><span>Время на ответ</span><span class="left" id="timer-left">${Q_SEC} сек</span></div>
     <div class="timer-bar"><div class="fill" id="timer-fill"></div></div>` : ''}
-    <div class="q-counter">${qMeta(q, idx)}<span class="pill">30 сек на вопрос</span></div>
+    <div class="q-counter">${qMeta(q, idx)}<span class="pill">40 сек на вопрос</span></div>
     <div class="q-text">${escapeHtml(q.text)}</div>
     <div id="opts"></div>
     ${done ? `<div class="feedback ${my === q.correct ? 'ok' : 'no'}"><b>${my === q.correct ? 'Верно' : (timedOut ? 'Время вышло. Правильный ответ: ' + letter(q.correct) : 'Не совсем. Правильный ответ: ' + letter(q.correct))}</b>${escapeHtml(q.explanation)}</div>
       <button class="btn btn-primary btn-big btn-wide" id="next-btn">${firstUnanswered() < 0 ? 'Посмотреть результат' : 'Следующий вопрос'} <i class="ph ph-arrow-right"></i></button>
       <div class="muted small ta-c" id="auto-next">Дальше сам через ${AUTO_NEXT_SEC} сек</div>`
-      : `<div class="status-line"><i class="ph ph-hand-pointing"></i> Выберите один вариант. На вопрос 30 секунд, потом тест сам пойдёт дальше.</div>`}
+      : `<div class="status-line"><i class="ph ph-hand-pointing"></i> Выберите один вариант. На вопрос 40 секунд, потом тест сам пойдёт дальше.</div>`}
   `;
   const opts = document.getElementById('opts');
   q.options.forEach((opt, i) => {

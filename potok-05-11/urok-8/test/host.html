@@ -159,7 +159,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document
 // ===== Урок =====
 const PHASES = [
   ['lobby', 'ph-hourglass-medium', 'Лобби: вход по QR'],
-  ['test-self', 'ph-timer', 'Тест: 30 сек на вопрос'],
+  ['test-self', 'ph-timer', 'Тест: 40 сек на вопрос'],
   ['discussion', 'ph-chat-circle-dots', 'Разбор: тепловая карта'],
   ['card', 'ph-pen-nib', 'Манифест'],
   ['certificate', 'ph-certificate', 'Сертификаты'],
@@ -219,7 +219,7 @@ function render() {
   if (stopTimer) { stopTimer(); stopTimer = null; }
   const timerEl = document.getElementById('big-timer');
   if (session.timerStartedAt && (session.phase === 'test' || session.phase === 'card') && !(session.phase === 'test' && session.showCorrect)) {
-    const dur = session.timerDurationSec || 30;
+    const dur = session.timerDurationSec || 40;
     stopTimer = runTimer(session.timerStartedAt, dur, (rem) => {
       timerEl.textContent = session.phase === 'card' ? `${Math.floor(rem / 60)}:${String(Math.floor(rem % 60)).padStart(2, '0')}` : String(Math.ceil(rem));
       timerEl.className = 'host-timer' + (rem <= 5 ? ' danger' : rem <= 10 ? ' warn' : '');
@@ -235,7 +235,7 @@ function selfProgress(L) {
 function actionsBlock() {
   const p = session.phase;
   const B = (act, icon, text, cls = 'btn-primary btn-big') => `<button class="btn ${cls}" data-act="${act}"><i class="ph ${icon}"></i> ${text}</button>`;
-  if (p === 'lobby') return `<div class="muted small ta-c">Когда все вошли по QR, нажмите кнопку: у всех сразу откроется первый вопрос, дальше каждый идёт сам, 30 секунд на вопрос.</div>` + B('start-self', 'ph-play', 'Начать тест');
+  if (p === 'lobby') return `<div class="muted small ta-c">Когда все вошли по QR, нажмите кнопку: у всех сразу откроется первый вопрос, дальше каждый идёт сам, 40 секунд на вопрос.</div>` + B('start-self', 'ph-play', 'Начать тест');
   if (p === 'test') {
     const cq = session.currentQuestion;
     const out = [];
@@ -266,7 +266,7 @@ async function doAction(act) {
       case 'next-q': {
         const next = (session.currentQuestion ?? -1) + 1;
         if (next >= QUESTIONS.length) await restSetSession({ phase: 'discussion', timerStartedAt: null, showCorrect: false });
-        else await restSetSession({ currentQuestion: next, timerStartedAt: Date.now(), timerDurationSec: 30, showCorrect: false });
+        else await restSetSession({ currentQuestion: next, timerStartedAt: Date.now(), timerDurationSec: 40, showCorrect: false });
         break;
       }
       case 'reveal': await restSetSession({ showCorrect: true, timerStartedAt: null }); break;
@@ -343,7 +343,7 @@ function heatmapBlock(L) {
     ${L.map(u => `<tr><td class="name">${escapeHtml(u.name)}</td>${QUESTIONS.map((q, i) => {
       const a = u.answers[i];
       if (a == null) return '<td class="pending">·</td>';
-      if (a === -1) return '<td class="bad" title="не успел за 30 сек">нет</td>';
+      if (a === -1) return '<td class="bad" title="не успел за 40 сек">нет</td>';
       return a === q.correct ? '<td class="ok"><i class="ph ph-check"></i></td>' : `<td class="bad">${letter(a)}</td>`;
     }).join('')}<td><b>${scoreOf(u, QUESTIONS)}</b></td></tr>`).join('')}</table>`;
 }
@@ -368,7 +368,7 @@ function showQuestion(i, L) {
     <div class="q-text">${escapeHtml(q.text)}</div>
     ${q.options.map((o, k) => `<div class="opt-stat ${k === q.correct ? 'correct' : ''}"><div class="head"><div><b>${letter(k)}${k === q.correct ? ' <i class="ph ph-check-circle"></i>' : ''}</b> ${escapeHtml(o)}</div><b>${counts[k]}/${total}</b></div>
       ${who[k] ? `<div class="muted small mt-2">${who[k].map(escapeHtml).join(', ')}</div>` : ''}</div>`).join('')}
-    ${who[-1] ? `<div class="opt-stat"><div class="head"><div><b>Не успели за 30 секунд</b></div><b>${who[-1].length}/${total}</b></div><div class="muted small mt-2">${who[-1].map(escapeHtml).join(', ')}</div></div>` : ''}
+    ${who[-1] ? `<div class="opt-stat"><div class="head"><div><b>Не успели за 40 секунд</b></div><b>${who[-1].length}/${total}</b></div><div class="muted small mt-2">${who[-1].map(escapeHtml).join(', ')}</div></div>` : ''}
     <div class="card sage mt-4"><div class="card-tag sage">Объяснение</div><div class="card-body">${escapeHtml(q.explanation)}</div>
     <div class="muted small mt-2"><b>Подсказка ведущему:</b> ${escapeHtml(q.hostNote || '')}</div></div>`;
   document.getElementById('modal').classList.add('open');
