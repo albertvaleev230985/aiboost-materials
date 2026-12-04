@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;background:#1d2321;color:#f4efe6;border-radius:10px;pad
 
   <div class="kpis" id="kpis"></div>
   <div class="tw"><table id="tbl"></table></div>
-  <p class="legend">Подсвечено изменение больше 5% к тому же дню прошлой недели. Средний чек сети считается как общая выручка, делённая на общие чеки.</p>
+  <p class="legend">Подсвечено изменение больше 5% к тому же дню прошлой недели и отклонение от плана больше 5%. Средний чек сети считается как общая выручка, делённая на общие чеки.</p>
 
   <h2>Текст для чата управляющих</h2>
   <pre id="txt"></pre>
@@ -88,6 +88,7 @@ function parse(text) {
   return { head, rows };
 }
 function col(head, words) { return head.findIndex(h => words.some(w => h.startsWith(w))); }
+function normDate(s) { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; }
 function num(s) { return parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); }
 function shiftDate(s, days) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
 function fail(msg) { $('err').textContent = msg; $('err').style.display = 'block'; }
@@ -101,20 +102,20 @@ function render() {
   if (missing.length) { fail(`В файле продаж нет колонки ${missing.join(', ')}. Нужны колонки: Дата; Точка; Выручка, ₽; Чеки.`); return; }
   const data = {};
   for (const r of s.rows) {
-    const d = r.cells[idx['дата']], p = r.cells[idx['точка']];
+    const d = normDate(r.cells[idx['дата']]), p = r.cells[idx['точка']];
     const rev = num(r.cells[idx['выручка']]), chk = num(r.cells[idx['чеки']]);
     if (!d || !p || isNaN(rev) || isNaN(chk)) continue;
     (data[d] ||= {})[p] = { rev, chk, line: r.line };
   }
   const dates = Object.keys(data).sort();
-  if (!dates.length) { fail('В файле продаж нет строк с датой, точкой, выручкой и чеками.'); return; }
+  if (!dates.length) { fail('В файле продаж нет строк с датой (2026-11-18 или 18.11.2026), точкой, выручкой и чеками.'); return; }
   const day = dates[dates.length - 1], prevDay = shiftDate(day, -7);
   const prev = data[prevDay] || {};
   const plan = {};
   if (planText) {
     const pl = parse(planText);
     const pd = col(pl.head, ['дата']), pp = col(pl.head, ['точка']), pv = col(pl.head, ['план']);
-    if (pd >= 0 && pp >= 0 && pv >= 0) for (const r of pl.rows) if (r.cells[pd] === day) plan[r.cells[pp]] = num(r.cells[pv]);
+    if (pd >= 0 && pp >= 0 && pv >= 0) for (const r of pl.rows) if (normDate(r.cells[pd]) === day) plan[r.cells[pp]] = num(r.cells[pv]);
   }
   const points = Object.keys(data[day]).sort();
   const rows = []; const tot = { rev: 0, chk: 0, prev: 0, prevChk: 0, plan: 0 };
@@ -136,7 +137,7 @@ function render() {
     ['Выручка сети', rub(tot.rev), net.dRev], ['Чеки сети', tot.chk.toLocaleString('ru-RU'), net.dChk],
     ['Средний чек сети', rub(nAvg), net.dAvg], ['План сети', net.fact == null ? 'нет плана' : net.fact.toFixed(1).replace('.', ',') + '%', null]
   ].map(([a, b, d]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${d == null ? '' : `<i style="color:${d < 0 ? 'var(--red)' : 'var(--grn)'}">${pct(d)} к прошлой неделе</i>`}</div>`).join('');
-  const tr = (r, total) => `<tr class="${total ? 'total' : ''}"><td>${r.p}</td><td>${rub(r.c.rev)}</td>${cell(r.dRev)}<td>${r.c.chk}</td>${cell(r.dChk)}<td>${rub(r.avg)}</td><td>${r.oAvg == null ? 'нет данных' : rub(r.oAvg)}</td>${cell(r.dAvg)}<td>${r.plan ? rub(r.plan) : 'нет плана'}</td><td>${r.fact == null ? '' : r.fact.toFixed(1).replace('.', ',') + '%'}</td></tr>`;
+  const tr = (r, total) => `<tr class="${total ? 'total' : ''}"><td>${r.p}</td><td>${rub(r.c.rev)}</td>${cell(r.dRev)}<td>${r.c.chk}</td>${cell(r.dChk)}<td>${rub(r.avg)}</td><td>${r.oAvg == null ? 'нет данных' : rub(r.oAvg)}</td>${cell(r.dAvg)}<td>${r.plan ? rub(r.plan) : 'нет плана'}</td>${r.fact == null ? '<td></td>' : `<td class="${cls(r.fact - 100)}">${r.fact.toFixed(1).replace('.', ',')}%</td>`}</tr>`;
   $('tbl').innerHTML = '<tr><th>Точка</th><th>Выручка</th><th>к неделе</th><th>Чеки</th><th>к неделе</th><th>Средний чек</th><th>неделю назад</th><th>к неделе</th><th>План</th><th>Выполнение</th></tr>'
     + rows.map(r => tr(r)).join('') + tr(net, true);
   const line = r => `${r.p}: ${rub(r.c.rev)}${r.dRev == null ? '' : ' (' + pct(r.dRev) + ')'}, ${r.c.chk} чеков${r.dChk == null || Math.abs(r.dChk) < 5 ? '' : ' (' + pct(r.dChk) + ')'}, средний чек ${rub(r.avg)}${r.fact == null ? '' : ', план ' + r.fact.toFixed(1).replace('.', ',') + '%'}.`;
