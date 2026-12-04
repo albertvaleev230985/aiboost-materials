@@ -16,11 +16,14 @@ const DEPARTMENTS = [
   ['Управляющая компания', '']
 ];
 const READINESS = ['Сами просят', 'Готовы', 'Нейтрально', 'Сомневаются', 'Пока не знаю'];
+// Шаг «Продажи» появляется только у тех, кто выбрал этот департамент.
+const SALES_DEPT = 'Департамент продаж';
 
 const ROLES = {
   company: {
     title: 'За компанию в целом',
-    who: 'Офис собственника: цели, приоритеты, структура, что уже сделано',
+    fills: 'Одна анкета на всю компанию. Заполняют Алина и Розалия вместе, приоритеты сверяют с Антоном Игоревичем.',
+    asks: 'цели и приоритеты, структура компании, что уже сделано по ИИ, как организовать обучение.',
     minutes: 'около 20 минут',
     steps: [
       {name: 'Кто заполняет', title: 'Кто заполняет анкету', intro: 'Ответы за компанию лучше собрать вместе: приоритеты согласовать с собственником, а структуру и цифры уточнить у руководителей.',
@@ -93,16 +96,17 @@ const ROLES = {
     ]
   },
   head: {
-    title: 'Руководитель департамента',
-    who: 'Задачи отдела, где теряется время, люди и ожидания',
-    minutes: 'около 15 минут',
+    title: 'Руководитель департамента или отдела',
+    fills: 'Каждый директор департамента и руководитель отдела, за своё подразделение. В продажах: директор по продажам и каждый РОП за свою группу.',
+    asks: 'задачи отдела, на что уходит время, программы и данные, кто в отделе сильнее всех с ИИ. У продаж отдельный шаг про заявки, звонки и сделки.',
+    minutes: 'около 15 минут, продажам около 25',
     steps: [
-      {name: 'О вас', title: 'О вас и вашем отделе', intro: 'Каждый руководитель заполняет за свой отдел. Отвечать можно голосом: микрофон на клавиатуре телефона.',
+      {name: 'О вас', title: 'О вас и вашем отделе', intro: 'Каждый руководитель заполняет за своё подразделение. Если подразделений несколько, после отправки нажмите «Заполнить ещё одну анкету». Отвечать можно голосом: микрофон на клавиатуре телефона.',
         fields: [
           {key: 'name', type: 'text', label: 'Ваше имя и фамилия'},
-          {key: 'department', type: 'select', other: true, label: 'Департамент или отдел', options: DEPARTMENTS.map(d => d[0])},
+          {key: 'department', type: 'select', other: true, label: 'Департамент или отдел', hint: 'РОПы и руководители групп выбирают свой департамент, например «Департамент продаж».', options: DEPARTMENTS.map(d => d[0])},
           {key: 'position', type: 'text', label: 'Должность'},
-          {key: 'staff', type: 'number', min: 1, max: 500, label: 'Сколько человек в отделе'},
+          {key: 'staff', type: 'number', min: 1, max: 500, label: 'Сколько человек в вашем отделе или группе'},
           {key: 'field_staff', type: 'number', min: 0, max: 500, label: 'Из них работают на объектах или в разъездах', hint: 'Если таких нет, поставьте 0.'},
           {key: 'contact', type: 'text', optional: true, label: 'Телефон или Telegram'}
         ]},
@@ -115,6 +119,29 @@ const ROLES = {
             'Договоры и документы по шаблону', 'Согласования и подписи', 'Совещания и протоколы', 'Поиск информации в старых файлах и чатах',
             'Ответы клиентам, подрядчикам, коллегам', 'Презентации и визуалы', 'Контроль сроков и поручений', 'Обучение новичков',
             'Перенос данных из одной программы в другую']}
+        ]},
+      {name: 'Продажи', when: 'sales', title: 'Продажи: путь клиента от заявки до сделки', intro: 'Программу планируем начинать с продаж, поэтому здесь вопросов больше. Директор отвечает за весь департамент, РОП за свою группу. Цифры можно примерно.',
+        fields: [
+          {key: 'sales_structure', type: 'textarea', label: 'Как устроены продажи: группы, люди, кто чем занимается', hint: 'Например: колл-центр принимает заявки, четыре группы менеджеров ведут сделки, отдельно ипотека и работа с агентствами. РОП пишет про свою группу.'},
+          {key: 'lead_sources', type: 'multi', other: true, label: 'Откуда приходят заявки', options: [
+            'Сайт и формы заявок', 'Входящие звонки', 'Мессенджеры и соцсети', 'Площадки: ЦИАН, Авито, Домклик и другие',
+            'Агентства недвижимости и партнёры', 'Клиент сам пришёл в офис продаж', 'Повторные покупки и рекомендации']},
+          {key: 'funnel', type: 'textarea', rows: 2, optional: true, label: 'Цифры за обычный месяц, если готовы поделиться', hint: 'Сколько заявок, сколько встреч и показов, сколько сделок, сколько в среднем проходит от заявки до сделки. Можно примерно.'},
+          {key: 'lead_losses', type: 'multi', other: true, label: 'Где чаще всего теряются клиенты', options: [
+            'Заявку обрабатывают не сразу', 'Не дозвонились или не перезвонили', 'Заявки вечером и в выходные ждут до утра',
+            'Клиент ушёл подумать и пропал', 'Не договорились на встрече или показе', 'Долго готовим подбор квартир и расчёты',
+            'Срывается ипотека или одобрение банка', 'Сделка застревает на документах', 'В CRM не видно, где клиент и что с ним', 'Пока не знаем точно']},
+          {key: 'call_control', type: 'textarea', label: 'Как сейчас проверяете звонки и встречи менеджеров', hint: 'Кто слушает, по каким чек-листам, какую часть звонков проверяете, что потом происходит с результатами.'},
+          {key: 'sales_services', type: 'textarea', label: 'Какие сервисы и подрядчики работают на продажи и чего в них не хватает', hint: 'CRM, телефония, анализ звонков, путь лида, сквозная аналитика, чат-боты. Что делает каждый. Стоимость по желанию.'},
+          {key: 'meeting_app', type: 'radio', label: 'Приложение от ИТ, которое записывает встречу с клиентом на петличку и переносит текст в CRM', options: ['Пользуемся', 'Пробовали, пока решаем', 'Не пробовали', 'Не знаю о таком']},
+          {key: 'scripts', type: 'radio', label: 'Есть ли у менеджеров скрипты и стандарты разговора', options: ['Есть, ими пользуются', 'Есть, но пользуются не все', 'Пишем сейчас', 'Нет']},
+          {key: 'manual_work', type: 'multi', other: true, label: 'Что менеджеры делают вручную и на что уходит время', options: [
+            'Заполняют CRM после звонка или встречи', 'Подбирают квартиры под запрос клиента', 'Считают ипотеку, рассрочку, платежи',
+            'Готовят предложения и презентации клиенту', 'Отвечают в мессенджерах', 'Напоминают о себе и перезванивают',
+            'Готовят отчёты для РОПа и директора', 'Собирают документы по сделке']},
+          {key: 'ai_help', type: 'multi', other: true, label: 'Где менеджеру больше всего пригодилась бы помощь ИИ', options: [
+            'Подготовка к звонку или встрече', 'Подсказка во время разговора', 'Ответы на возражения', 'Сообщение клиенту после встречи',
+            'Ответ на заявку ночью и в выходные', 'Обзвон старой базы', 'Разбор своих звонков и ошибок', 'Обучение новичков']}
         ]},
       {name: 'Документы и данные', title: 'Документы, системы, данные', intro: 'Чтобы понять, на чём отдел работает и что можно доверить ИИ.',
         fields: [
@@ -150,7 +177,8 @@ const ROLES = {
   },
   it: {
     title: 'ИТ',
-    who: 'Системы, серверы, данные и безопасность',
+    fills: 'Тот, кто отвечает за серверы, CRM, телефонию и доступы. Достаточно одной анкеты на ИТ.',
+    asks: 'системы компании, серверы и локальная модель, безопасность данных, что ИТ готов взять на себя.',
     minutes: 'около 15 минут',
     steps: [
       {name: 'О вас', title: 'О вас', intro: 'Без ИТ внедрение не работает. Ваши ответы определят, где и как всё будет устроено.',
@@ -214,7 +242,8 @@ const endpointReady = ENDPOINT.startsWith('https://script.google.com/macros/s/')
 
 function role() { return ROLES[state.role]; }
 function answers() { return state.answers[state.role]; }
-function steps() { return role().steps; }
+function isSales() { return state.role === 'head' && answers().department === SALES_DEPT; }
+function steps() { return role().steps.filter(s => s.when !== 'sales' || isSales()); }
 
 /* ---------- Отрисовка ---------- */
 
@@ -306,9 +335,12 @@ function tasksHTML(f) {
 
 function rolePickerHTML() {
   return `<p class="eyebrow">Начнём</p><h2 id="stepTitle" tabindex="-1">Кто заполняет анкету?</h2>
-  <p class="section-intro">Анкета одна на три роли. Выберите свою. Черновик сохраняется на устройстве: можно прерваться и вернуться по этой же ссылке.</p>
-  <div class="roles">${Object.entries(ROLES).map(([key, r]) => `<button type="button" class="role${state.role === key ? ' active' : ''}" data-role="${key}">
-    <span class="role-title">${esc(r.title)}</span><span class="role-who">${esc(r.who)}</span><span class="role-time">${esc(r.minutes)}</span></button>`).join('')}</div>
+  <p class="section-intro">Анкета одна на три роли, выберите свою. <strong>Если вы руководите департаментом или отделом, ваша роль вторая.</strong> Черновик сохраняется на устройстве: можно прерваться и вернуться по этой же ссылке.</p>
+  <div class="roles">${Object.entries(ROLES).map(([key, r], i) => `<button type="button" class="role${state.role === key ? ' active' : ''}" data-role="${key}">
+    <span class="role-title"><span class="role-num">${i + 1}</span>${esc(r.title)}</span>
+    <span class="role-line"><b>Кто заполняет.</b> ${esc(r.fills)}</span>
+    <span class="role-line"><b>Что спросим:</b> ${esc(r.asks)}</span>
+    <span class="role-time">${esc(r.minutes)}</span></button>`).join('')}</div>
   <div class="voice-tip"><strong>Можно голосом.</strong> На телефоне нажмите микрофон на клавиатуре и надиктуйте ответ, так быстрее.</div>`;
 }
 
@@ -326,12 +358,9 @@ function render(moveFocus = false) {
     const st = steps()[state.step];
     $('fields').innerHTML = `<p class="eyebrow">${esc(role().title)} · ${esc(st.name)}</p><h2 id="stepTitle" tabindex="-1">${esc(st.title)}</h2><p class="section-intro">${esc(st.intro)}</p>` +
       st.fields.map(controlHTML).join('') + (state.step === steps().length - 1 ? '<details class="review" id="review"><summary>Проверить все ответы перед отправкой</summary><div class="review-content" id="reviewContent"></div></details>' : '');
-    $('stepCount').textContent = `Шаг ${state.step + 1} из ${steps().length}`;
-    $('progress').style.width = `${(state.step + 1) / steps().length * 100}%`;
     $('backBtn').hidden = false;
     $('nextBtn').hidden = false;
-    $('nextBtn').innerHTML = state.step === steps().length - 1 ? 'Отправить анкету <span aria-hidden="true">↗</span>' : 'Продолжить <span aria-hidden="true">→</span>';
-    nav.innerHTML = steps().map((s, i) => `<button type="button" class="step-link${i < state.step ? ' passed' : ''}" data-step="${i}"${i > state.furthest ? ' disabled' : ''}${i === state.step ? ' aria-current="step"' : ''}><span class="step-number">${i + 1}</span>${esc(s.name)}</button>`).join('');
+    renderChrome();
     $('roleBadge').hidden = false;
     $('roleBadgeText').textContent = role().title;
     if (state.step === steps().length - 1) renderReview();
@@ -342,6 +371,19 @@ function render(moveFocus = false) {
     $('stepTitle').focus({preventScroll: true});
     $('questionnaire').scrollIntoView({behavior: 'auto', block: 'start'});
   }
+}
+
+// Счётчик, полоса, кнопка и список шагов: число шагов меняется, когда руководитель выбирает или убирает департамент продаж.
+function renderChrome() {
+  const total = steps().length;
+  $('stepCount').textContent = `Шаг ${state.step + 1} из ${total}`;
+  $('progress').style.width = `${(state.step + 1) / total * 100}%`;
+  $('nextBtn').innerHTML = state.step === total - 1 ? 'Отправить анкету <span aria-hidden="true">↗</span>' : 'Продолжить <span aria-hidden="true">→</span>';
+  const nav = $('stepNav');
+  nav.innerHTML = steps().map((s, i) => `<button type="button" class="step-link${i < state.step ? ' passed' : ''}" data-step="${i}"${i > state.furthest ? ' disabled' : ''}${i === state.step ? ' aria-current="step"' : ''}><span class="step-number">${i + 1}</span>${esc(s.name)}</button>`).join('');
+  // На телефоне шаги идут лентой: прокручиваем её к текущему шагу, чтобы он был виден.
+  const current = nav.querySelector('[aria-current]');
+  if (current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += current.getBoundingClientRect().left - nav.getBoundingClientRect().left - 12;
 }
 
 /* ---------- Значения и проверка ---------- */
@@ -632,7 +674,13 @@ function onValue(event) {
       if (on && t.dataset.choice === 'Другое') other.querySelector('input').focus();
     }
   } else if (t.dataset.key) {
+    const wasSales = isSales();
     a[t.dataset.key] = t.value;
+    if (isSales() !== wasSales) {
+      // Шаг «Продажи» появился или исчез: дальше идём по шагам заново, чтобы ничего не проскочить.
+      state.furthest = state.step;
+      renderChrome();
+    }
     if (t.tagName === 'SELECT') {
       const other = t.parentElement.querySelector('.other-wrap');
       if (other) { other.hidden = t.value !== 'Другое'; if (t.value === 'Другое') other.querySelector('input').focus(); }
