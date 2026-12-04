@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Утренняя сводка трёх кофеен · пример Codex</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#f4efe6;--ink:#1d2321;--muted:#5d6763;--line:#d9d0c1;--panel:#fffaf2;--acc:#c25a47;--sage:#3f7a5a;--red:#b23a2a;--redbg:#f6ddd6;--grn:#2f6b4c;--grnbg:#dcebe0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+.brand{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:34px;line-height:1.1;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 20px}
+.note{background:#ece4d6;border-left:4px solid var(--acc);padding:12px 16px;border-radius:6px;font-size:15px;color:#3b4340;margin-bottom:22px}
+.files{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:22px}
+.files label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+.files input{position:absolute;width:1px;height:1px;opacity:0}
+.pick{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer;font-weight:500;color:var(--ink)}
+.pick b{background:var(--ink);color:#fff;border-radius:6px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.pick em{font-style:normal;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--ink);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.err{display:none;background:var(--redbg);color:var(--red);padding:12px 16px;border-radius:8px;margin-bottom:18px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-size:28px;margin-top:4px;letter-spacing:-.01em}
+.kpi i{font-style:normal;font-size:14px;font-weight:700}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:700;background:#f8f2e8}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:800;background:#f3ecdf}
+td.dn{background:var(--redbg);color:var(--red);font-weight:700}
+td.up{background:var(--grnbg);color:var(--grn);font-weight:700}
+.legend{font-size:14px;color:var(--muted);margin:10px 2px 24px}
+h2{font-size:22px;margin:26px 0 10px}
+pre{white-space:pre-wrap;background:#1d2321;color:#f4efe6;border-radius:10px;padding:16px 18px;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0 0 12px}
+.qs{margin:0;padding-left:22px}.qs li{margin:6px 0}
+.src{font-size:13px;color:var(--muted);margin-top:22px}
+@media (max-width:720px){.files{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">neovida · Нейропросвещение · пример инструмента из Codex</div>
+  <h1>Утренняя сводка трёх кофеен</h1>
+  <p class="sub" id="period">Учебные данные</p>
+  <div class="note">Так выглядит первая версия, которую Codex собирает по заказу из шпаргалки. Страница работает на этом компьютере: файлы никуда не отправляются, ИИ внутри нет. Пока файлы не выбраны, показаны учебные цифры встречи 3.</div>
+
+  <div class="files">
+    <label>Выгрузка продаж (CSV: Дата; Точка; Выручка, ₽; Чеки)<input type="file" id="fSales" accept=".csv,text/csv"><span class="pick"><b>Выбрать файл</b><em id="nSales">учебные данные</em></span></label>
+    <label>План (CSV: Дата; Точка; План выручки, ₽)<input type="file" id="fPlan" accept=".csv,text/csv"><span class="pick"><b>Выбрать файл</b><em id="nPlan">учебные данные</em></span></label>
+    <button class="ghost" type="button" id="reset">Учебные данные</button>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="tw"><table id="tbl"></table></div>
+  <p class="legend">Подсвечено изменение больше 5% к тому же дню прошлой недели. Средний чек сети считается как общая выручка, делённая на общие чеки.</p>
+
+  <h2>Текст для чата управляющих</h2>
+  <pre id="txt"></pre>
+  <button type="button" id="copy">Копировать текст</button>
+
+  <h2>Вопросы управляющим</h2>
+  <ol class="qs" id="qs"></ol>
+  <p class="src" id="src"></p>
+</main>
+<script>
+const SAMPLE_SALES = "Дата;Точка;Выручка, ₽;Чеки\n2026-11-11;А;40000;125\n2026-11-11;Б;27000;75\n2026-11-11;В;20000;64\n2026-11-18;А;36000;120\n2026-11-18;Б;28800;80\n2026-11-18;В;19200;60";
+const SAMPLE_PLAN = "Дата;Точка;План выручки, ₽\n2026-11-18;А;38000\n2026-11-18;Б;28000\n2026-11-18;В;20000";
+let salesText = SAMPLE_SALES, planText = SAMPLE_PLAN, salesName = 'учебные-продажи.csv', planName = 'учебный-план.csv';
+const $ = id => document.getElementById(id);
+const rub = v => Math.round(v).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₽';
+const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',') + '%';
+const fmtDate = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+function parse(text) {
+  const lines = text.replace(/^﻿/, '').trim().split(/\r?\n/).filter(Boolean);
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const head = lines[0].split(sep).map(h => h.trim().toLowerCase());
+  const rows = lines.slice(1).map((l, i) => ({ cells: l.split(sep).map(c => c.trim()), line: i + 2 }));
+  return { head, rows };
+}
+function col(head, words) { return head.findIndex(h => words.some(w => h.startsWith(w))); }
+function num(s) { return parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); }
+function shiftDate(s, days) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+function fail(msg) { $('err').textContent = msg; $('err').style.display = 'block'; }
+function render() {
+  $('err').style.display = 'none';
+  const s = parse(salesText);
+  const need = [['дата', ['дата']], ['точка', ['точка']], ['выручка', ['выручка']], ['чеки', ['чеки', 'чек']]];
+  const idx = {};
+  for (const [k, words] of need) { idx[k] = col(s.head, words); }
+  const missing = need.filter(([k]) => idx[k] < 0).map(([k]) => `«${k[0].toUpperCase() + k.slice(1)}»`);
+  if (missing.length) { fail(`В файле продаж нет колонки ${missing.join(', ')}. Нужны колонки: Дата; Точка; Выручка, ₽; Чеки.`); return; }
+  const data = {};
+  for (const r of s.rows) {
+    const d = r.cells[idx['дата']], p = r.cells[idx['точка']];
+    const rev = num(r.cells[idx['выручка']]), chk = num(r.cells[idx['чеки']]);
+    if (!d || !p || isNaN(rev) || isNaN(chk)) continue;
+    (data[d] ||= {})[p] = { rev, chk, line: r.line };
+  }
+  const dates = Object.keys(data).sort();
+  if (!dates.length) { fail('В файле продаж нет строк с датой, точкой, выручкой и чеками.'); return; }
+  const day = dates[dates.length - 1], prevDay = shiftDate(day, -7);
+  const prev = data[prevDay] || {};
+  const plan = {};
+  if (planText) {
+    const pl = parse(planText);
+    const pd = col(pl.head, ['дата']), pp = col(pl.head, ['точка']), pv = col(pl.head, ['план']);
+    if (pd >= 0 && pp >= 0 && pv >= 0) for (const r of pl.rows) if (r.cells[pd] === day) plan[r.cells[pp]] = num(r.cells[pv]);
+  }
+  const points = Object.keys(data[day]).sort();
+  const rows = []; const tot = { rev: 0, chk: 0, prev: 0, prevChk: 0, plan: 0 };
+  for (const p of points) {
+    const c = data[day][p], o = prev[p];
+    const avg = c.rev / c.chk, oAvg = o ? o.rev / o.chk : null;
+    rows.push({ p, c, o, avg, oAvg, dRev: o ? (c.rev / o.rev - 1) * 100 : null, dChk: o ? (c.chk / o.chk - 1) * 100 : null,
+      dAvg: o ? (avg / oAvg - 1) * 100 : null, plan: plan[p], fact: plan[p] ? c.rev / plan[p] * 100 : null });
+    tot.rev += c.rev; tot.chk += c.chk; if (o) { tot.prev += o.rev; tot.prevChk += o.chk; } if (plan[p]) tot.plan += plan[p];
+  }
+  const nAvg = tot.rev / tot.chk, nPrevAvg = tot.prevChk ? tot.prev / tot.prevChk : null;
+  const net = { p: 'Сеть', c: { rev: tot.rev, chk: tot.chk }, avg: nAvg, oAvg: nPrevAvg,
+    dRev: tot.prev ? (tot.rev / tot.prev - 1) * 100 : null, dChk: tot.prevChk ? (tot.chk / tot.prevChk - 1) * 100 : null,
+    dAvg: nPrevAvg ? (nAvg / nPrevAvg - 1) * 100 : null, plan: tot.plan || null, fact: tot.plan ? tot.rev / tot.plan * 100 : null };
+  const cls = v => v == null ? '' : v <= -5 ? 'dn' : v >= 5 ? 'up' : '';
+  const cell = v => `<td class="${cls(v)}">${v == null ? 'нет данных' : pct(v)}</td>`;
+  $('period').textContent = `${fmtDate(day)} против ${fmtDate(prevDay)} · точки: ${points.join(', ')}`;
+  $('kpis').innerHTML = [
+    ['Выручка сети', rub(tot.rev), net.dRev], ['Чеки сети', tot.chk.toLocaleString('ru-RU'), net.dChk],
+    ['Средний чек сети', rub(nAvg), net.dAvg], ['План сети', net.fact == null ? 'нет плана' : net.fact.toFixed(1).replace('.', ',') + '%', null]
+  ].map(([a, b, d]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${d == null ? '' : `<i style="color:${d < 0 ? 'var(--red)' : 'var(--grn)'}">${pct(d)} к прошлой неделе</i>`}</div>`).join('');
+  const tr = (r, total) => `<tr class="${total ? 'total' : ''}"><td>${r.p}</td><td>${rub(r.c.rev)}</td>${cell(r.dRev)}<td>${r.c.chk}</td>${cell(r.dChk)}<td>${rub(r.avg)}</td><td>${r.oAvg == null ? 'нет данных' : rub(r.oAvg)}</td>${cell(r.dAvg)}<td>${r.plan ? rub(r.plan) : 'нет плана'}</td><td>${r.fact == null ? '' : r.fact.toFixed(1).replace('.', ',') + '%'}</td></tr>`;
+  $('tbl').innerHTML = '<tr><th>Точка</th><th>Выручка</th><th>к неделе</th><th>Чеки</th><th>к неделе</th><th>Средний чек</th><th>неделю назад</th><th>к неделе</th><th>План</th><th>Выполнение</th></tr>'
+    + rows.map(r => tr(r)).join('') + tr(net, true);
+  const line = r => `${r.p}: ${rub(r.c.rev)}${r.dRev == null ? '' : ' (' + pct(r.dRev) + ')'}, ${r.c.chk} чеков${r.dChk == null || Math.abs(r.dChk) < 5 ? '' : ' (' + pct(r.dChk) + ')'}, средний чек ${rub(r.avg)}${r.fact == null ? '' : ', план ' + r.fact.toFixed(1).replace('.', ',') + '%'}.`;
+  $('txt').textContent = `Сводка за ${fmtDate(day)} против ${fmtDate(prevDay)}\n` + rows.map(line).join('\n') + '\n' + line(net);
+  const qs = [];
+  for (const r of rows) {
+    if (r.dRev != null && r.dRev <= -5) qs.push(`Точка ${r.p}: выручка ${pct(r.dRev)} к ${fmtDate(prevDay)}. Что в этот день было иначе: смена, поставка, погода, событие рядом?`);
+    else if (r.dRev != null && r.dRev >= 5) qs.push(`Точка ${r.p}: выручка ${pct(r.dRev)} к ${fmtDate(prevDay)}. Что сработало: акция, смена, событие рядом? Можно ли повторить на других точках?`);
+    else if (r.dChk != null && Math.abs(r.dChk) >= 5) qs.push(`Точка ${r.p}: чеков ${pct(r.dChk)} к ${fmtDate(prevDay)}. В какие часы гостей стало меньше?`);
+  }
+  $('qs').innerHTML = qs.length ? qs.map(q => `<li>${q}</li>`).join('') : '<li>Отклонений больше 5% нет.</li>';
+  $('src').textContent = `Источник: ${salesName}, строки ${points.map(p => data[day][p].line).join(', ')} за ${fmtDate(day)}${Object.keys(prev).length ? ' и ' + points.filter(p => prev[p]).map(p => prev[p].line).join(', ') + ' за ' + fmtDate(prevDay) : ''}; план: ${planText ? planName : 'не загружен'}. Причины в сводке не указываются: это вопросы управляющим.`;
+}
+function readFile(input, cb) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { let t = r.result; if (t.includes('�')) { const r2 = new FileReader(); r2.onload = () => cb(r2.result, f.name); r2.readAsText(f, 'windows-1251'); } else cb(t, f.name); };
+  r.readAsText(f, 'utf-8');
+}
+$('fSales').addEventListener('change', e => readFile(e.target, (t, n) => { salesText = t; salesName = n; $('nSales').textContent = n; render(); }));
+$('fPlan').addEventListener('change', e => readFile(e.target, (t, n) => { planText = t; planName = n; $('nPlan').textContent = n; render(); }));
+$('reset').addEventListener('click', () => { salesText = SAMPLE_SALES; planText = SAMPLE_PLAN; salesName = 'учебные-продажи.csv'; planName = 'учебный-план.csv'; $('fSales').value = ''; $('fPlan').value = ''; $('nSales').textContent = $('nPlan').textContent = 'учебные данные'; render(); });
+$('copy').addEventListener('click', async () => {
+  const t = $('txt').textContent;
+  try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  $('copy').textContent = 'Скопировано'; setTimeout(() => $('copy').textContent = 'Копировать текст', 1600);
+});
+render();
+</script>
+</body>
+</html>
