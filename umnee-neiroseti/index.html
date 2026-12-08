@@ -276,6 +276,9 @@ section{position:relative}
 .slot-pick input:checked+span b{color:var(--paper)}
 .slot-pick input:checked+span small{color:rgba(243,238,230,.7)}
 .slot-pick input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.slot-pick label.off{cursor:default}
+.slot-pick label.off span{background:transparent;border-color:rgba(28,27,25,.14)}
+.slot-pick label.off b,.slot-pick label.off small{color:var(--muted-l)}
 .age-slot{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(224,116,97,.09);font-size:14.5px;line-height:1.5;color:var(--ink)}
 .age-slot b{font-weight:500}
 .seats p{margin-top:16px;font-size:14.5px;color:rgba(243,238,230,.62);line-height:1.5}
@@ -686,7 +689,7 @@ section{position:relative}
   <div class="reg-side">
     <div class="eyebrow">Запись</div>
     <h2>Записать ребёнка</h2>
-    <p class="lead">Бесплатно. Три группы по 20 мест: ребятам 11–14 лет можно выбрать 12 или 19 декабря, ребята 15–17 лет занимаются 19 декабря вечером. Если места в группе закончатся, запишем в лист ожидания.</p>
+    <p class="lead">Бесплатно. Три группы по 20 мест: ребятам 11–14 лет можно выбрать 12 или 19 декабря, ребята 15–17 лет занимаются 19 декабря вечером. Когда места на 12 декабря закончатся, младших будем записывать на 19 декабря. Лист ожидания откроем, только если заполнятся все группы.</p>
     <div class="seats" id="seatsBox">
       <div class="grp" id="g1212"><div class="gh"><b>11–14 лет</b><span>суббота, 12 декабря, 15:00–17:00</span></div><div class="gl">20 мест</div><div class="bar"><i></i></div></div>
       <div class="grp" id="g191215"><div class="gh"><b>11–14 лет</b><span>суббота, 19 декабря, 15:00–17:00</span></div><div class="gl">20 мест</div><div class="bar"><i></i></div></div>
@@ -787,11 +790,14 @@ section{position:relative}
   /* места */
   var SCRIPT_URL='https://script.google.com/macros/s/AKfycbybNxodSevTQSglBBlaVjYvirKwrpW35wNM9HibQ0qh03idmXnKYedlETx65ajw7yRE/exec';
   var META={course_id:'kids-mk',cohort_id:'kids-mk-2026-12-12',source:'aiboost-materials/umnee-neiroseti/index.html'};
-  /* 08.12: три группы по 20 мест. 11–14 лет выбирают 12 или 19 декабря (15:00), 15–17 лет 19 декабря в 18:00 */
+  /* 08.12: три группы по 20 мест. 11–14 лет выбирают 12 или 19 декабря (15:00), 15–17 лет 19 декабря в 18:00.
+     Полную дату выбрать нельзя: младших ведём на следующую дату с местами. Лист ожидания, только когда полны все группы возраста.
+     Окончательно группу решает таблица в момент записи (приёмник v76), страница показывает то, что ответила таблица.
+     start: начало занятия по Уфе (UTC+5), после него дата закрыта. */
   var SHOW_FROM=5,slotKey='';
-  var GROUPS=[{key:'12.12',id:'g1212',max:14,ages:'11–14',day:'суббота, 12 декабря',dayIn:'субботу, 12 декабря',short:'12 декабря',time:'15:00–17:00',at:'15:00',total:20,taken:null},
-              {key:'19.12-15',id:'g191215',max:14,ages:'11–14',day:'суббота, 19 декабря',dayIn:'субботу, 19 декабря',short:'19 декабря',time:'15:00–17:00',at:'15:00',total:20,taken:null},
-              {key:'19.12-18',id:'g191218',max:17,ages:'15–17',day:'суббота, 19 декабря',dayIn:'субботу, 19 декабря',short:'19 декабря',time:'18:00–20:00',at:'18:00',total:20,taken:null}];
+  var GROUPS=[{key:'12.12',id:'g1212',max:14,ages:'11–14',day:'суббота, 12 декабря',dayIn:'субботу, 12 декабря',short:'12 декабря',time:'15:00–17:00',at:'15:00',total:20,taken:null,start:Date.UTC(2026,11,12,10,0)},
+              {key:'19.12-15',id:'g191215',max:14,ages:'11–14',day:'суббота, 19 декабря',dayIn:'субботу, 19 декабря',short:'19 декабря',time:'15:00–17:00',at:'15:00',total:20,taken:null,start:Date.UTC(2026,11,19,10,0)},
+              {key:'19.12-18',id:'g191218',max:17,ages:'15–17',day:'суббота, 19 декабря',dayIn:'субботу, 19 декабря',short:'19 декабря',time:'18:00–20:00',at:'18:00',total:20,taken:null,start:Date.UTC(2026,11,19,13,0)}];
   function plural(n,a,b,c){var m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<12||h>14))return b;return c}
   function groupsFor(age){age=Number(age);var lim=age<=14?14:17;return GROUPS.filter(function(g){return g.max===lim})}
   function groupByKey(k){for(var i=0;i<GROUPS.length;i++){if(GROUPS[i].key===k)return GROUPS[i]}return null}
@@ -799,17 +805,22 @@ section{position:relative}
   function isFull(g){return g.taken!==null&&leftOf(g)===0}
   function shows(g){return g.taken!==null&&g.taken>=SHOW_FROM}
   function leftWord(g){var l=leftOf(g);return 'осталось '+l+' '+plural(l,'место','места','мест')}
-  function seatsText(g){if(isFull(g))return 'Мест нет, открыт лист ожидания';if(shows(g))return 'Осталось '+leftOf(g)+' '+plural(leftOf(g),'место','места','мест')+' из '+g.total;return g.total+' мест'}
-  function current(){var a=radio('age');if(!a)return null;var gs=groupsFor(a),g=groupByKey(slotKey);
-    if(!g||gs.indexOf(g)<0){g=null;for(var i=0;i<gs.length;i++){if(!isFull(gs[i])){g=gs[i];break}}g=g||gs[0];slotKey=g.key}
+  function closed(g){return Date.now()>=g.start}
+  function avail(g){return !closed(g)&&!isFull(g)}
+  function openFor(age){var gs=groupsFor(age),o=gs.filter(function(g){return !closed(g)});return o.length?o:gs}
+  function nextOpen(g){var gs=GROUPS.filter(function(x){return x.max===g.max&&x!==g&&avail(x)});return gs[0]||null}
+  function seatsText(g){if(closed(g))return 'Мастер-класс прошёл';if(isFull(g)){var n=nextOpen(g);return n?'Мест нет, дальше записываем на '+n.short:'Мест нет, открыт лист ожидания'}
+    if(shows(g))return 'Осталось '+leftOf(g)+' '+plural(leftOf(g),'место','места','мест')+' из '+g.total;return g.total+' мест'}
+  function current(){var a=radio('age');if(!a)return null;var gs=openFor(a),g=groupByKey(slotKey),anyFree=gs.some(avail);
+    if(!g||gs.indexOf(g)<0||(anyFree&&!avail(g))){g=null;for(var i=0;i<gs.length;i++){if(avail(gs[i])){g=gs[i];break}}g=g||gs[0];slotKey=g.key}
     return g}
   function paintSeats(){
     var hs=$('heroSeats'),parts=[];
     GROUPS.forEach(function(g){
       var el=$(g.id);el.querySelector('.gl').textContent=seatsText(g);
       el.querySelector('.bar i').style.width=((shows(g)||isFull(g))?Math.min(100,Math.round(g.taken/g.total*100)):0)+'%';
-      el.classList.toggle('full',isFull(g));
-      if(shows(g)||isFull(g))parts.push(g.short+', '+g.at+': '+(isFull(g)?'лист ожидания':'осталось '+leftOf(g)));
+      el.classList.toggle('full',isFull(g)&&!closed(g));
+      if(!closed(g)&&(shows(g)||isFull(g)))parts.push(g.short+', '+g.at+': '+(isFull(g)?(nextOpen(g)?'мест нет':'лист ожидания'):'осталось '+leftOf(g)));
     });
     if(parts.length){hs.hidden=false;hs.lastChild.textContent=parts.join(' · ')}else hs.hidden=true;
     paintAge();
@@ -819,14 +830,16 @@ section{position:relative}
     var g=a?current():null;
     GROUPS.forEach(function(x){$(x.id).classList.toggle('on',x===g)});
     if(!g){f.hidden=true}else{
-      f.hidden=false;var gs=groupsFor(a);
+      f.hidden=false;var gs=openFor(a),anyFree=gs.some(avail),fullOne=null;
       if(gs.length>1){$('slotLab').textContent='Дата';pick.hidden=false;
-        pick.innerHTML=gs.map(function(x){return '<label><input type="radio" name="slot" value="'+x.key+'"'+(x===g?' checked':'')+'><span><b>'+x.short+', '+x.at+'</b><small>'+(isFull(x)?'мест нет, лист ожидания':(shows(x)?leftWord(x):x.total+' мест'))+'</small></span></label>'}).join('')}
+        pick.innerHTML=gs.map(function(x){var off=anyFree&&!avail(x);if(off)fullOne=fullOne||x;
+          return '<label class="'+(off?'off':'')+'"><input type="radio" name="slot" value="'+x.key+'"'+(x===g?' checked':'')+(off?' disabled':'')+'><span><b>'+x.short+', '+x.at+'</b><small>'+(isFull(x)?(off?'мест нет':'мест нет, лист ожидания'):(shows(x)?leftWord(x):x.total+' мест'))+'</small></span></label>'}).join('')}
       else{$('slotLab').textContent='Когда';pick.hidden=true;pick.innerHTML=''}
-      box.innerHTML='<b>Группа '+g.ages+' лет: '+g.day+', '+g.time+'.</b> '+(isFull(g)?'Основные места заняты, запишем в лист ожидания.':(shows(g)?'Осталось '+leftOf(g)+' '+plural(leftOf(g),'место','места','мест')+'.':''))}
+      box.innerHTML='<b>Группа '+g.ages+' лет: '+g.day+', '+g.time+'.</b> '+(!avail(g)?'Основные места заняты, запишем в лист ожидания.':
+        (fullOne?'На '+fullOne.short+' мест уже нет. ':'')+(shows(g)?'Осталось '+leftOf(g)+' '+plural(leftOf(g),'место','места','мест')+'.':''))}
     if(btn&&!btn.disabled)btn.textContent=btnText();
   }
-  function btnText(){var g=current();if(!g)return 'Записать ребёнка';return isFull(g)?'Записать в лист ожидания':'Записать на '+g.short+', '+g.at}
+  function btnText(){var g=current();if(!g)return 'Записать ребёнка';return !avail(g)?'Записать в лист ожидания':'Записать на '+g.short+', '+g.at}
   function loadSeats(){
     if(!window.fetch)return;
     fetch(SCRIPT_URL+'?course_id='+META.course_id+'&seats=1&cohort_id='+META.cohort_id+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){
@@ -839,6 +852,8 @@ section{position:relative}
   var fChild=$('f-child'),fName=$('f-name'),fPhone=$('f-phone'),fTg=$('f-tg'),fComment=$('f-comment'),fPd=$('f-pd');
   var rid=null;
   paintSeats();loadSeats();
+  /* вернулись на страницу через время: освежить места */
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadSeats()});
   function radio(name){var r=form.querySelector('input[name="'+name+'"]:checked');return r?r.value:''}
   function setRadio(name,v){[].slice.call(form.querySelectorAll('input[name="'+name+'"]')).forEach(function(r){r.checked=(r.value===v)})}
   function uid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
@@ -860,11 +875,12 @@ section{position:relative}
     return true;
   }
   function showDone(info){form.hidden=true;done.hidden=false;
-    var child=(info&&info.child)||'';var wait=info&&info.wait;var g=info&&info.date?groupByKey(info.date):null;
+    var child=(info&&info.child)||'';var wait=info&&info.wait;var g=info&&info.date?groupByKey(info.date):null;var from=info&&info.moved&&info.from?groupByKey(info.from):null;
     var addr=' Уфа, Верхнеторговая площадь, 4, подъезд 1, 14 этаж, помещение 1408. Если планы изменятся, напишите Альберту в Telegram, отдадим место другому ребёнку.';
     $('doneTitle').textContent=wait?'Записали в лист ожидания':(child?'Готово, '+child+' в списке!':'Готово, записали!');
-    $('doneText').textContent=wait?('Основные места'+(g?' на '+g.short:'')+' уже заняты. Если кто-то не сможет прийти, напишем вам. Вопросы можно задать Альберту в Telegram.'):
-      (g?'Группа '+g.ages+' лет. Ждём в '+g.dayIn+', в '+g.at+'.'+addr:'Младшие (11–14 лет) занимаются в субботу, 12 или 19 декабря, в 15:00, старшие (15–17 лет) в субботу, 19 декабря, в 18:00.'+addr);
+    $('doneText').textContent=wait?('Все места'+(g?' в группе '+g.ages+' лет':'')+' уже заняты. Если кто-то не сможет прийти, напишем вам. Вопросы можно задать Альберту в Telegram.'):
+      (g&&from?'Пока вы заполняли форму, места на '+from.short+' закончились. Записали в группу '+g.ages+' лет на '+g.dayIn+', в '+g.at+'.'+addr:
+      g?'Группа '+g.ages+' лет. Ждём в '+g.dayIn+', в '+g.at+'.'+addr:'Младшие (11–14 лет) занимаются в субботу, 12 или 19 декабря, в 15:00, старшие (15–17 лет) в субботу, 19 декабря, в 18:00.'+addr);
   }
   function resetBtn(){btn.disabled=false;btn.textContent=btnText()}
   function errText(code){
@@ -888,17 +904,19 @@ section{position:relative}
     e.preventDefault();msg.textContent='';
     if(!validate())return;
     if(!rid){rid=uid();save()}
-    var grp=current(),wait=isFull(grp);
+    var grp=current(),wait=!avail(grp);
     btn.disabled=true;btn.textContent='Отправляем…';
-    var payload={child_name:fChild.value.trim(),child_age:radio('age'),name:fName.value.trim(),phone:fPhone.value.trim(),telegram:normTg(fTg.value),comment:(wait?'[лист ожидания] ':'')+fComment.value.trim(),pd_consent:'да',slot:grp.key,response_id:rid,course_id:META.course_id,cohort_id:META.cohort_id,source:META.source,client_submitted_at:new Date().toISOString()};
+    var payload={child_name:fChild.value.trim(),child_age:radio('age'),name:fName.value.trim(),phone:fPhone.value.trim(),telegram:normTg(fTg.value),comment:fComment.value.trim(),pd_consent:'да',slot:grp.key,response_id:rid,course_id:META.course_id,cohort_id:META.cohort_id,source:META.source,client_submitted_at:new Date().toISOString()};
     var body=JSON.stringify(payload);
-    function finish(){var info={child:payload.child_name,wait:wait,date:grp.key};try{localStorage.setItem(KEY,JSON.stringify({done:info,parent:{name:payload.name,phone:payload.phone,tg:fTg.value}}))}catch(e){}rid=null;showDone(info);setTimeout(loadSeats,1500)}
-    function blind(){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(finish).catch(function(){resetBtn();msg.textContent='Не удалось отправить. Проверьте интернет и попробуйте ещё раз'})}
+    /* r: ответ таблицы. В нём фактическая группа: таблица могла перенести на следующую дату или в лист ожидания */
+    function finish(r){var real=r&&r.slot?groupByKey(r.slot):null;
+      var info={child:payload.child_name,wait:(r&&typeof r.wait==='boolean')?r.wait:wait,date:(real||grp).key,moved:!!(r&&r.moved&&real&&real!==grp),from:grp.key};try{localStorage.setItem(KEY,JSON.stringify({done:info,parent:{name:payload.name,phone:payload.phone,tg:fTg.value}}))}catch(e){}rid=null;showDone(info);setTimeout(loadSeats,1500)}
+    function blind(){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(){finish(null)}).catch(function(){resetBtn();msg.textContent='Не удалось отправить. Проверьте интернет и попробуйте ещё раз'})}
     var timer=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},15000)});
     Promise.race([fetch(SCRIPT_URL,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}),timer])
       .then(function(res){return res.json().catch(function(){return null})})
       .then(function(r){
-        if(r&&r.status==='ok'){finish();return}
+        if(r&&r.status==='ok'){finish(r);return}
         if(r&&r.status==='error'){resetBtn();msg.textContent=errText(r.error);return}
         return blind();
       }).catch(function(){return blind()});
