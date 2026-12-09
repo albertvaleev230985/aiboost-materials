@@ -1,38 +1,1579 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Урок 4 · Кодер-агент и харнес · мозгИИ</title><link rel="stylesheet" href="css/neovida.css"><link rel="stylesheet" href="css/deck.css"><style>
-.slide.orbitl main{grid-template-columns:520px 1fr;gap:30px}
-.orbit{position:relative;height:720px;width:100%}
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>мозгИИ · Занятие 4. Кодер-агент и харнес · FOUNDER</title>
+<meta name="description" content="Занятие 4 из 8. Что такое кодер-агент и харнес, из чего собрана машина вокруг модели. Ставим Codex целиком: папка окружения, ключи в .env, AGENTS.md, Кодекс.md, первый проект. Альберт Валеев, neovida.ai">
+<meta property="og:title" content="мозгИИ · Занятие 4. Кодер-агент и харнес · FOUNDER">
+<meta property="og:description" content="Занятие 4 из 8. Что такое кодер-агент и харнес, из чего собрана машина вокруг модели. Ставим Codex целиком: папка окружения, ключи в .env, AGENTS.md, Кодекс.md, первый проект. Альберт Валеев, neovida.ai">
+<meta name="theme-color" content="#14191a">
+<style>
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-cyrillic-300.woff2) format('woff2');font-weight:300;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-latin-300.woff2) format('woff2');font-weight:300;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-cyrillic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-latin-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-cyrillic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-latin-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-cyrillic-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Plex';src:url(assets/fonts/plex-sans-latin-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'PlexMono';src:url(assets/fonts/plex-mono-cyrillic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'PlexMono';src:url(assets/fonts/plex-mono-latin-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'PlexMono';src:url(assets/fonts/plex-mono-cyrillic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'PlexMono';src:url(assets/fonts/plex-mono-latin-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --ink:#121516; --ink2:#1a1e1f; --paper:#f3efe7; --paper2:#e9e3d7;
+  --mut:rgba(243,239,231,.76); --mut2:rgba(243,239,231,.52); --line:rgba(243,239,231,.2);
+  --acc:#e07461; --sage:#b7c3b4;
+  --font:'Plex',-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif;
+  --mono:'PlexMono','SF Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--paper);font-family:var(--font);overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--ink)}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s;background:var(--ink)}
+.slide.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+[data-step]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+[data-step].shown{opacity:1;transform:none}
+.nw,nw{white-space:nowrap}
+h1,h2,h3,.punch,q,.lead,.q,.line1,.line2,.next,.proof,.flow{text-wrap:balance}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade-l{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,21,22,.93) 0%,rgba(18,21,22,.8) 40%,rgba(18,21,22,.2) 72%,rgba(18,21,22,0) 100%)}
+.shade-all{position:absolute;inset:0;background:rgba(18,21,22,.8)}
+/* бегущая строка и сноска */
+.rh{position:absolute;left:112px;right:112px;top:44px;display:flex;justify-content:space-between;font:400 16px/1 var(--mono);letter-spacing:.06em;color:var(--mut2);z-index:5;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.light .rh{text-shadow:none}
+.foot{position:absolute;left:112px;right:112px;bottom:0;height:64px;border-top:1px solid var(--line);
+  display:flex;align-items:center;font:400 15px/1.3 var(--mono);color:var(--mut2);z-index:5}
+.foot .src{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* типографика */
+.lab{font:500 17px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.lab .acc,.lab.acc{color:var(--acc)}
+h1{font-size:100px;line-height:1.0;font-weight:500;letter-spacing:-.03em}
+h2{font-size:60px;line-height:1.08;font-weight:500;letter-spacing:-.022em}
+h3{font-size:34px;line-height:1.18;font-weight:500;letter-spacing:-.01em}
+.lead{font-size:30px;line-height:1.42;font-weight:300;color:var(--mut)}
+.acc{color:var(--acc)}
+.num{font-weight:300;letter-spacing:-.045em;line-height:.9}
+/* светлые слайды */
+.light{background:var(--paper);color:var(--ink)}
+.light .lead{color:#4a5254}
+.light .lab{color:#6b7173}
+.light .rh{color:rgba(18,21,22,.42)}
+.light .foot{border-top-color:rgba(18,21,22,.16);color:rgba(18,21,22,.5)}
+/* служебный слой */
+#hud{position:fixed;right:22px;bottom:16px;font:600 14px/1 var(--font);color:rgba(242,237,227,.7);
+  background:rgba(20,25,26,.55);padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20}
+#hud.vis{opacity:1}
+#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font:500 14px/1.3 var(--font);color:rgba(242,237,227,.75);
+  background:rgba(20,25,26,.6);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:20;white-space:nowrap}
+#hint.vis{opacity:1}
+#grid,#notes{position:fixed;inset:0;z-index:30;background:rgba(14,18,19,.97);display:none;overflow:auto}
+#grid.open,#notes.open{display:block}
+#grid .gwrap{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:28px}
+#grid button{all:unset;cursor:pointer;display:block;border-radius:8px;overflow:hidden;outline:1px solid rgba(242,237,227,.12);background:#1a1e1f}
+#grid button:focus-visible,#grid button:hover{outline:3px solid var(--acc)}
+#grid .gthumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+#grid .gthumb .slide{opacity:1;visibility:visible;transform-origin:0 0;width:1920px;height:1080px}
+#grid .gthumb [data-step]{opacity:1;transform:none}
+#grid .gcap{font:600 15px/1.3 var(--font);color:var(--paper);padding:10px 12px}
+#notes .nwrap{max-width:980px;margin:0 auto;padding:48px 32px;font:400 26px/1.5 var(--font);color:var(--paper)}
+#notes h4{font:700 18px/1 var(--font);color:var(--acc);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.closebtn{position:fixed;top:14px;right:18px;z-index:31;font:600 16px/1 var(--font);color:var(--paper);background:#2a3133;border:0;border-radius:8px;padding:12px 16px;cursor:pointer}
+.notes-src{display:none}
+#rot{display:none;position:sticky;top:0;z-index:40;background:#e07461;color:#121516;font:500 14px/1.35 var(--font);padding:10px 14px;text-align:center}
+/* телефон вертикально: лента */
+@media (orientation:portrait) and (max-width:900px){
+  html,body{overflow:auto;height:auto}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;width:100%;height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;width:1920px;height:1080px;transform-origin:0 0;margin-bottom:0}
+  .slot{position:relative;overflow:hidden;border-bottom:1px solid rgba(242,237,227,.1)}
+  [data-step]{opacity:1;transform:none}
+  #hud,#hint{display:none}
+  #rot{display:block}
+}
+
+/* ---------- общие раскладки ---------- */
+.std .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.std h2{margin-top:18px;max-width:1560px}
+.std .lead{margin-top:20px;max-width:1380px}
+.grid{margin-top:56px;display:grid}
+.grid.g2{grid-template-columns:1fr 1fr}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g4{grid-template-columns:repeat(4,1fr)}
+.grid.fill{flex:1}
+.grid .c{border-top:1px solid var(--line);padding:26px 44px 0 0;display:flex;flex-direction:column}
+.grid .c + .c{padding-left:44px;border-left:1px solid var(--line)}
+.light .grid .c{border-top-color:rgba(18,21,22,.24)}
+.light .grid .c + .c{border-left-color:rgba(18,21,22,.12)}
+.grid .c i{font:500 16px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mut2)}
+.light .grid .c i{color:#6b7173}
+.grid .c i.a,.grid .c.hot i{color:var(--acc)}
+.grid .c b{font-size:40px;line-height:1.12;font-weight:500;letter-spacing:-.015em;margin-top:16px}
+.grid .c span{font-size:26px;line-height:1.42;color:var(--mut);margin-top:12px}
+.light .grid .c span{color:#4a5254}
+.grid .c em{font-style:normal;font-size:21px;line-height:1.45;color:var(--mut2);margin-top:14px}
+.light .grid .c em{color:#7a8082}
+.grid .c span.big,.grid.mid .c span.big{display:block;font-size:150px;font-weight:300;letter-spacing:-.05em;line-height:.9;margin-top:18px}
+.grid .c.hot b,.grid .c.hot .big{color:var(--acc)}
+.grid .c.good{border-top-color:var(--sage)}
+.light .grid .c.hot{border-top-color:var(--acc)}
+.punch2{margin-top:auto;padding-top:24px;border-top:1px solid var(--acc);font-size:38px;line-height:1.24;font-weight:500;letter-spacing:-.012em;max-width:1640px}
+.punch2 .s{font-weight:300}
+.mono{font-family:var(--mono)}
+.grid.mid{margin-top:auto;margin-bottom:auto}
+.grid.mid .c b{font-size:44px}
+.grid.mid .c span{font-size:28px}
+.grid .c i img.lg{height:24px;width:24px;vertical-align:-6px;margin-right:12px}
+
+/* ---------- обложка ---------- */
+.cover .box{position:absolute;left:112px;top:170px;bottom:110px;width:1040px;display:flex;flex-direction:column}
+.cover h1{font-size:104px}
+.cover .sub{font-size:34px;font-weight:300;line-height:1.32;color:var(--paper);margin-top:34px;max-width:900px}
+.cover .who{margin-top:auto;display:grid;grid-template-columns:auto 1fr;gap:0 40px;align-items:end;border-top:1px solid var(--line);padding-top:28px;width:980px}
+.cover .who b{font-size:32px;font-weight:500;letter-spacing:-.01em}
+.cover .who span{font-size:21px;line-height:1.4;color:var(--mut)}
+.cover .meta{position:absolute;left:112px;right:112px;top:44px;display:flex;justify-content:space-between;align-items:center;font:400 16px/1 var(--mono);letter-spacing:.06em;color:var(--mut)}
+.cover .meta .club{display:flex;align-items:center;gap:16px}
+.cover .meta img{width:52px;height:52px;border-radius:6px;object-fit:cover}
+
+/* ---------- кто я ---------- */
+.about .photo{position:absolute;right:0;top:0;bottom:0;width:690px;overflow:hidden}
+.about .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.07);transform-origin:35% 15%}
+.about .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,rgba(18,21,22,0) 18%)}
+.about .box{position:absolute;left:112px;top:118px;bottom:96px;width:1020px;display:flex;flex-direction:column}
+.about h2{margin-top:18px}
+.about .role{font-size:26px;line-height:1.45;font-weight:300;color:var(--mut);margin-top:16px;max-width:900px}
+.about .nums{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:auto}
+.about .nums div{border-top:1px solid var(--line);padding-top:20px}
+.about .nums b{display:block;font-size:136px;font-weight:300;letter-spacing:-.045em;line-height:.9}
+.about .nums span{display:block;font-size:24px;line-height:1.4;color:var(--mut);margin-top:12px}
+.about .facts{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;margin-top:44px}
+.about .fact{font-size:24px;line-height:1.42;color:var(--paper)}
+.about .fact i{display:block;font:500 15px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--mut2);margin-bottom:8px}
+.about .fact.tpp i{color:var(--acc)}
+
+/* ---------- проводник: стена названий ---------- */
+.guide .box{position:absolute;left:112px;top:118px;bottom:110px;width:720px;display:flex;flex-direction:column}
+.guide h2{margin-top:18px}
+.guide .lead{margin-top:26px}
+.guide .me{margin-top:auto;border-top:1px solid var(--acc);padding-top:22px;font-size:32px;line-height:1.3;font-weight:500}
+.guide .names{position:absolute;left:920px;right:112px;top:150px;bottom:130px;display:flex;flex-wrap:wrap;align-content:center;gap:16px 30px;font:400 34px/1.15 var(--mono);color:rgba(243,239,231,.45)}
+.guide .names b{font-weight:500;color:var(--paper)}
+.guide .names b small{display:block;font:400 16px/1.2 var(--mono);color:var(--acc);letter-spacing:.06em;margin-top:4px}
+
+/* ---------- вопрос залу ---------- */
+.vote .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.vote .q{font-size:64px;line-height:1.12;font-weight:500;letter-spacing:-.022em;max-width:1500px;margin-top:22px}
+.vote .q2{color:var(--acc);margin-top:18px}
+.vote .hold{margin-top:auto;padding-top:24px;border-top:1px solid rgba(18,21,22,.25);font-size:40px;line-height:1.25;font-weight:300;color:#4a5254;max-width:1300px}
+.vote .stats{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.vote .st{border-top:1px solid rgba(18,21,22,.25);padding-top:22px}
+.vote .st b{display:block;font-size:140px;font-weight:300;letter-spacing:-.045em;line-height:.9}
+.vote .st span{display:block;font-size:27px;line-height:1.42;color:#4a5254;margin-top:14px;max-width:460px}
+.vote .st.hot b{color:var(--acc)}
+
+/* ---------- цитата ---------- */
+.qt .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column;justify-content:center}
+.qt q{quotes:none;max-width:1600px;font-size:66px;line-height:1.22;font-weight:300;letter-spacing:-.012em;margin-top:30px}
+.qt q::before{content:"«"}.qt q::after{content:"»"}
+.qt q b{font-weight:500;color:var(--acc)}
+.qt .by{margin-top:40px;display:flex;gap:28px;align-items:baseline;border-top:1px solid var(--line);padding-top:22px;width:1000px}
+.qt .by b{font-size:26px;font-weight:500}
+.qt .by span{font:400 16px/1.3 var(--mono);color:var(--mut2);letter-spacing:.04em}
+.qt .next{margin-top:44px;font-size:38px;line-height:1.34;font-weight:300;color:var(--sage);max-width:1400px}
+.qt .next b{font-weight:500;color:var(--paper)}
+
+/* ---------- фото фоном, текст слева ---------- */
+.hl .box{position:absolute;left:112px;top:118px;bottom:110px;width:960px;display:flex;flex-direction:column}
+.hl h2{margin-top:20px}
+.hl .facts{margin-top:auto;display:flex;flex-direction:column}
+.hl .f{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:baseline;border-top:1px solid var(--line);padding:20px 0}
+.hl .f b{font:500 22px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.hl .f.on b{color:var(--acc)}
+.hl .f.num b{font:300 76px/.95 var(--font);letter-spacing:-.04em;text-transform:none;color:var(--paper)}
+.hl .f.num.on b{color:var(--acc)}
+.hl .f span{font-size:29px;line-height:1.42;color:var(--paper)}
+.hl .punch{margin-top:30px;font-size:40px;max-width:900px;line-height:1.2;font-weight:500;letter-spacing:-.012em}
+
+/* ---------- три вертикальные картинки ---------- */
+.trip .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--ink)}
+.trip .col{position:relative;overflow:hidden}
+.trip .col img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.trip .col::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,21,22,.0) 0%,rgba(18,21,22,0) 40%,rgba(18,21,22,.94) 76%)}
+.trip .lab2{position:absolute;left:44px;right:44px;bottom:80px;z-index:2}
+.trip .lab2 i{display:block;font:500 16px/1 var(--mono);letter-spacing:.12em;font-style:normal;color:var(--mut)}
+.trip .lab2 b{display:block;font-size:52px;line-height:1.04;font-weight:500;margin:14px 0 14px;letter-spacing:-.02em}
+.trip .lab2 span{display:block;font-size:26px;line-height:1.4;color:var(--mut);font-weight:300;min-height:110px}
+.trip .col.bad .lab2 b,.trip .col.bad .lab2 i{color:var(--acc)}
+.trip .col.bad::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc);z-index:3}
+.trip .resume{position:absolute;left:0;right:0;top:0;z-index:6;padding:84px 112px 70px;background:linear-gradient(180deg,rgba(18,21,22,.97) 62%,rgba(18,21,22,0))}
+.trip .resume h2{font-size:54px}
+.trip .resume span{display:block;font:400 15px/1.3 var(--mono);color:var(--mut2);margin-top:14px;letter-spacing:.04em}
+
+/* ---------- раздел ---------- */
+.sec .box{position:absolute;left:112px;bottom:150px;width:1240px}
+.sec .k{font:500 18px/1 var(--mono);color:var(--acc);letter-spacing:.14em;text-transform:uppercase}
+.sec h1{font-size:96px;margin-top:26px}
+.sec .sub{font-size:34px;line-height:1.34;font-weight:300;color:var(--mut);margin-top:30px;max-width:1080px}
+.sec.r .box{left:auto;right:112px;width:860px}
+.sec .shade-r{position:absolute;inset:0;background:linear-gradient(270deg,rgba(18,21,22,.95) 0%,rgba(18,21,22,.82) 40%,rgba(18,21,22,.2) 70%,rgba(18,21,22,0) 100%)}
+.sec .shade-l{background:linear-gradient(90deg,rgba(18,21,22,.94) 0%,rgba(18,21,22,.82) 42%,rgba(18,21,22,.25) 74%,rgba(18,21,22,.05) 100%)}
+
+/* ---------- квадрат ---------- */
+.sq2 .box{position:absolute;left:112px;right:112px;top:118px;bottom:96px;display:flex;flex-direction:column}
+.sq2 h2{margin-top:18px}
+.sq2 .rows{margin-top:40px;flex:1;display:grid;grid-template-rows:repeat(4,1fr)}
+.sq2 .r{display:grid;grid-template-columns:90px 360px 1fr;gap:28px;align-items:center;border-top:1px solid rgba(18,21,22,.22)}
+.sq2 .r i{font:500 22px/1 var(--mono);font-style:normal;color:var(--acc)}
+.sq2 .r b{font-size:46px;font-weight:500;letter-spacing:-.015em}
+.sq2 .r span{font-size:29px;line-height:1.36;color:var(--ink)}
+.sq2 .r.tool{border-top-style:dashed}
+.sq2 .r.tool b,.sq2 .r.tool i{color:#8a9091}
+.sq2 .bar{padding-top:22px;border-top:1px solid rgba(18,21,22,.22);font-size:32px;line-height:1.3;font-weight:500}
+.sq2 .bar .s{font-weight:300;color:#4a5254}
+
+/* ---------- лестница курса ---------- */
+.lad .head{position:absolute;left:112px;right:112px;top:118px}
+.lad .head h2{margin-top:18px}
+.lad .steps{position:absolute;left:112px;right:112px;bottom:96px;height:720px;display:grid;grid-template-columns:repeat(8,1fr);align-items:end;gap:10px}
+.lad .st{position:relative;background:rgba(243,239,231,.045);border-top:2px solid rgba(243,239,231,.32);padding:20px 18px 0;display:flex;flex-direction:column}
+.lad .st .n{font-size:72px;font-weight:300;line-height:.9;letter-spacing:-.04em;color:var(--mut2)}
+.lad .st i{font:500 18px/1.2 var(--mono);font-style:normal;letter-spacing:.06em;color:var(--mut2);margin-top:12px}
+.lad .st b{font-size:31px;line-height:1.12;font-weight:500;margin-top:10px;letter-spacing:-.01em}
+.lad .st span{display:none}
+.lad .st.on{background:rgba(224,116,97,.14);border-top:4px solid var(--acc)}
+.lad .st.on .n,.lad .st.on b,.lad .st.on i{color:var(--acc)}
+.lad .st.on::after{content:"Сегодня";position:absolute;left:18px;bottom:22px;font:500 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.lad .base{position:absolute;left:112px;right:112px;bottom:60px;font:400 16px/1.2 var(--mono);letter-spacing:.06em;color:var(--mut2);display:flex;justify-content:space-between}
+
+/* ---------- кто в зале ---------- */
+.room .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:grid;grid-template-columns:1.15fr 1fr;gap:96px}
+.room .l,.room .r{display:flex;flex-direction:column}
+.room h2{margin-top:18px}
+.room .tags{margin-top:48px;display:flex;flex-wrap:wrap;gap:14px}
+.room .tags span{font-size:24px;line-height:1;padding:14px 20px;border:1px solid rgba(18,21,22,.22);border-radius:40px;color:var(--ink)}
+.room .lv{margin-top:auto;display:flex;flex-direction:column;gap:30px}
+.room .lv div{border-top:1px solid rgba(18,21,22,.24);padding-top:18px;display:grid;grid-template-columns:130px 1fr;align-items:center;gap:24px}
+.room .lv b{font-size:110px;font-weight:300;letter-spacing:-.05em;line-height:.85}
+.room .lv span{font-size:27px;line-height:1.36;color:#4a5254}
+.room .lv .dots{grid-column:1 / -1;display:flex;gap:8px;margin-top:4px}
+.room .lv .dots u{display:block;width:26px;height:26px;border-radius:50%;background:#cfc8ba}
+.room .lv .hot b{color:var(--acc)}
+.room .lv .hot .dots u{background:var(--acc)}
+.room .r .lab{margin-top:6px}
+
+/* ---------- картинка справа, текст слева ---------- */
+.side .pic{position:absolute;right:0;top:0;bottom:0;width:760px;overflow:hidden}
+.side .pic img{width:100%;height:100%;object-fit:cover}
+.side .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,rgba(18,21,22,0) 22%)}
+.side.light .pic::after{background:linear-gradient(90deg,var(--paper) 0%,rgba(243,239,231,0) 20%)}
+.side .box{position:absolute;left:112px;top:118px;bottom:110px;width:960px;display:flex;flex-direction:column}
+.side h2{margin-top:18px}
+.side .rows{margin-top:auto;display:flex;flex-direction:column}
+.side .row{display:grid;grid-template-columns:70px 1fr;gap:22px;border-top:1px solid var(--line);padding:20px 0}
+.side.light .row{border-top-color:rgba(18,21,22,.2)}
+.side .row i{font:500 18px/1.6 var(--mono);font-style:normal;color:var(--acc)}
+.side .row b{display:block;font-size:32px;line-height:1.2;font-weight:500}
+.side .row span{display:block;font-size:24px;line-height:1.42;color:var(--mut);margin-top:6px}
+.side.light .row span{color:#4a5254}
+.side .tail{margin-top:22px;padding-top:20px;border-top:1px solid var(--acc);font-size:30px;line-height:1.3;font-weight:500}
+
+/* ---------- фон и карточки снизу ---------- */
+.bgc .shade-b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,21,22,.25) 0%,rgba(18,21,22,.45) 28%,rgba(18,21,22,.92) 52%,rgba(18,21,22,.98) 100%)}
+.bgc .box{position:absolute;left:112px;right:112px;bottom:104px;display:flex;flex-direction:column}
+.bgc h2{margin-top:16px;max-width:1500px}
+.bgc .grid{margin-top:44px}
+.bgc .punch{margin-top:36px;font-size:40px;line-height:1.2;font-weight:500;letter-spacing:-.012em}
+
+/* ---------- поток шагов (стрелки) ---------- */
+.flow4{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr 60px 1fr;align-items:stretch}
+.flow4 .c{border-top:1px solid rgba(18,21,22,.25);padding-top:24px;display:flex;flex-direction:column}
+.flow4 .c i{font:500 16px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--acc)}
+.flow4 .c b{font-size:46px;line-height:1.12;font-weight:500;margin-top:14px;letter-spacing:-.012em}
+.flow4 .c .n{display:block;text-decoration:none;font-size:72px;font-weight:300;letter-spacing:-.05em;line-height:.85;color:#d3ccbe;margin-bottom:22px}
+.dark .flow4 .c .n{color:rgba(243,239,231,.2)}
+.flow4 .c span{font-size:29px;line-height:1.42;color:#4a5254;margin-top:12px}
+.flow4 .ar{display:flex;align-items:flex-start;justify-content:center;padding-top:118px;font-size:56px;font-weight:400;color:var(--acc)}
+.dark .flow4 .c{border-top-color:var(--line)}
+.dark .flow4 .c span{color:var(--mut)}
+
+/* ---------- по одному слову ---------- */
+.word .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:grid;grid-template-columns:1.05fr 1fr;gap:110px}
+.word .l,.word .r{display:flex;flex-direction:column}
+.word h2{margin-top:18px}
+.word .phrase{margin-top:90px;font-size:64px;line-height:1.15;font-weight:300;letter-spacing:-.015em}
+.word .phrase u{text-decoration:none;color:var(--acc);font-weight:500}
+.word .r{justify-content:center}
+.word .bars{display:flex;flex-direction:column;gap:30px}
+.word .bar{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}
+.word .bar b{font-size:38px;font-weight:500}
+.word .bar span{display:block;height:44px;background:var(--ink);border-radius:2px}
+.word .bar.top span{background:var(--acc)}
+.word .bar.low b{color:#9aa0a0;font-weight:400}
+.word .bar.low span{background:#cfc8ba}
+.word .scale{display:flex;justify-content:space-between;font:400 16px/1 var(--mono);color:#7a8082;margin-left:212px;margin-top:12px;letter-spacing:.04em}
+.word .say{margin-top:auto;padding-top:24px;border-top:1px solid rgba(18,21,22,.24);font-size:28px;line-height:1.42;color:#4a5254}
+.word .say b{color:var(--ink);font-weight:500}
+
+/* ---------- кривая: весь мир и середина ---------- */
+.curve .head{position:absolute;left:112px;right:112px;top:118px}
+.curve h2{margin-top:18px;max-width:1500px}
+.curve svg.bell{position:absolute;left:112px;top:430px;width:1696px;height:400px;overflow:visible}
+.curve .cap{position:absolute;font-size:25px;line-height:1.36;color:var(--mut);width:420px}
+.curve .cap b{display:block;font:500 16px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.curve .cap.mid{left:560px;top:330px;width:560px;text-align:center}
+.curve .cap.right{left:1400px;top:560px;width:420px}
+.curve .cap.right b,.curve .cap.right{color:var(--acc)}
+.curve .cap.left{left:112px;top:590px;width:330px}
+.curve .quote{position:absolute;left:112px;right:112px;bottom:96px;border-top:1px solid var(--line);padding-top:22px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:baseline}
+.curve .quote p{font-size:31px;line-height:1.34;font-weight:300}
+.curve .quote p b{font-weight:500;color:var(--acc)}
+.curve .quote span{font:400 16px/1.3 var(--mono);color:var(--mut2);white-space:nowrap}
+
+/* ---------- пять черт ---------- */
+.traits .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.traits h2{margin-top:18px}
+.traits .list{margin-top:44px;flex:1;display:grid;grid-template-rows:repeat(5,1fr)}
+.traits .t{display:grid;grid-template-columns:80px 600px 1fr;gap:30px;align-items:center;border-top:1px solid var(--line)}
+.traits .t i{font:500 20px/1 var(--mono);font-style:normal;color:var(--acc)}
+.traits .t b{font-size:40px;line-height:1.12;font-weight:500;letter-spacing:-.012em}
+.traits .t span{font-size:28px;line-height:1.38;color:rgba(243,239,231,.86);border-left:2px solid var(--acc);padding-left:24px}
+.traits .t span u{text-decoration:none;font:500 15px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sage);display:block;margin-bottom:8px}
+
+/* ---------- неровная граница ---------- */
+.front .head{position:absolute;left:112px;right:112px;top:118px}
+.front h2{margin-top:18px;max-width:1500px}
+.front svg{position:absolute;left:112px;top:360px;width:1696px;height:390px;overflow:visible}
+.front .nums{position:absolute;left:112px;right:112px;bottom:110px;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:0}
+.front .nums div{border-top:1px solid rgba(18,21,22,.25);padding:20px 40px 0 0}
+.front .nums div + div{padding-left:40px;border-left:1px solid rgba(18,21,22,.12)}
+.front .nums b{display:block;font-size:92px;font-weight:300;letter-spacing:-.045em;line-height:.9}
+.front .nums span{display:block;font-size:24px;line-height:1.4;color:#4a5254;margin-top:10px}
+.front .nums .bad b{color:var(--acc)}
+.front .nums p{font-size:27px;line-height:1.38;font-weight:500}
+
+/* ---------- врачи ---------- */
+.doc .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.doc h2{margin-top:18px}
+.doc .three{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr)}
+.doc .c{border-top:1px solid rgba(18,21,22,.25);padding:26px 48px 0 0}
+.doc .c + .c{padding-left:48px;border-left:1px solid rgba(18,21,22,.14)}
+.doc .c i{display:block;font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#6b7173}
+.doc .c b{display:block;font-size:180px;font-weight:300;letter-spacing:-.05em;line-height:.9;margin-top:20px}
+.doc .c span{display:block;font-size:26px;line-height:1.4;color:#4a5254;margin-top:14px}
+.doc .c.ai i,.doc .c.ai b{color:var(--acc)}
+.doc .why{margin-top:auto;padding-top:26px;border-top:1px solid rgba(18,21,22,.25);display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.doc .why p{font-size:28px;line-height:1.42;color:#4a5254}
+.doc .why b{font-size:42px;line-height:1.16;font-weight:500;letter-spacing:-.014em}
+
+/* ---------- между двумя ошибками ---------- */
+.between .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.between .row3{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:stretch}
+.between .e{border-top:1px solid var(--line);padding:24px 40px 0 0}
+.between .e i{display:block;font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--mut2)}
+.between .e b{display:block;font-size:42px;line-height:1.1;font-weight:500;margin-top:14px;color:var(--mut)}
+.between .e span{display:block;font-size:24px;line-height:1.42;color:var(--mut2);margin-top:10px}
+.between .mid{border-top:4px solid var(--acc);padding:24px 40px 30px;background:rgba(224,116,97,.08)}
+.between .mid i{color:var(--acc)}
+.between .mid b{color:var(--paper);font-size:52px}
+.between .mid span{color:var(--mut)}
+.between .e.r{padding:24px 0 0 40px}
+.between .q{margin-top:0;font-size:30px;line-height:1.38;font-weight:300;color:var(--sage);max-width:1500px}
+
+/* ---------- цепочка агента ---------- */
+.chain .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.chain h2{margin-top:18px;max-width:1500px}
+.chain .lane{margin-top:90px;display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:center}
+.chain .lane > i{font:500 18px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mut)}
+.chain .pills{display:flex;align-items:center;gap:14px}
+.chain .p{font-size:28px;line-height:1.2;padding:20px 24px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
+.chain .p.err{border-color:var(--acc);color:var(--acc)}
+.chain .p.fix{border-color:var(--sage);color:var(--sage)}
+.chain .arr{color:var(--mut2);font-size:26px}
+.chain .sq{display:flex;align-items:center;gap:8px}
+.chain .sq u{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:6px;border:1px solid var(--line);font:500 20px/1 var(--mono);color:var(--mut);text-decoration:none}
+.chain .sq u.ok{border-color:var(--sage);color:var(--sage)}
+.chain .sq u.err{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.chain .sq u.inf{border-color:rgba(224,116,97,.55);color:rgba(224,116,97,.9);background:rgba(224,116,97,.1)}
+.chain .sq .done{margin-left:18px;font-size:28px;padding:20px 24px;border:1px solid var(--acc);border-radius:6px;color:var(--paper);white-space:nowrap}
+.chain .notes2{margin-left:230px;margin-top:20px;display:flex;gap:64px;font:400 20px/1.3 var(--mono);color:var(--acc);letter-spacing:.03em}
+.chain .punch2{border-top-color:var(--acc)}
+
+/* ---------- модель и руки ---------- */
+.hands .head{position:absolute;left:112px;top:118px;width:700px}
+.hands .head h2{margin-top:18px}
+.hands .head .lead{margin-top:24px}
+.hands .head .punch{margin-top:56px;padding-top:22px;border-top:1px solid var(--acc);font-size:34px;line-height:1.26;font-weight:500}
+.hands .map{position:absolute;left:880px;top:100px;width:960px;height:880px}
+.hands .map svg{position:absolute;inset:0;width:100%;height:100%}
+.hands .core{position:absolute;left:330px;top:290px;width:300px;height:300px;border-radius:50%;border:2px solid var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(224,116,97,.08)}
+.hands .core i{font:500 15px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--acc)}
+.hands .core b{font-size:38px;line-height:1.1;font-weight:500;margin-top:10px}
+.hands .nd{position:absolute;width:250px;text-align:center}
+.hands .nd b{display:block;font-size:27px;font-weight:500}
+.hands .nd span{display:block;font-size:19px;line-height:1.35;color:var(--mut);margin-top:6px}
+.hands .nd.human b{color:var(--sage)}
+
+/* ---------- таблица черт ---------- */
+.tbl3 .box{position:absolute;left:112px;right:112px;top:110px;bottom:100px;display:flex;flex-direction:column}
+.tbl3 h2{margin-top:16px;font-size:54px}
+.tbl3 .t{margin-top:30px;flex:1;display:grid;grid-template-columns:420px 1fr 1fr;grid-template-rows:auto repeat(5,1fr)}
+.tbl3 .t > div{border-top:1px solid rgba(18,21,22,.22);padding:14px 30px 12px 0;font-size:28px;line-height:1.36;color:#4a5254;display:flex;align-items:center}
+.tbl3 .t .th{border-top:0;font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#6b7173;padding-bottom:10px}
+.tbl3 .t .th.a{color:var(--acc)}
+.tbl3 .t .k{font-size:30px;line-height:1.2;font-weight:500;color:var(--ink)}
+.tbl3 .t .ag{color:var(--ink);font-weight:500}
+.tbl3 .punch2{margin-top:18px;font-size:34px}
+
+/* ---------- семь принципов ---------- */
+.seven .box{position:absolute;left:112px;right:112px;top:110px;bottom:96px;display:flex;flex-direction:column}
+.seven h2{margin-top:16px}
+.seven .g{margin-top:36px;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;column-gap:44px}
+.seven .p{border-top:1px solid rgba(18,21,22,.24);padding:20px 0 14px;display:flex;flex-direction:column}
+.seven .p i{font:500 18px/1 var(--mono);font-style:normal;color:var(--acc)}
+.seven .p b{font-size:34px;line-height:1.14;font-weight:500;margin-top:14px;letter-spacing:-.01em}
+.seven .p span{font-size:25px;line-height:1.42;color:#4a5254;margin-top:10px}
+.seven .p u{text-decoration:none;margin-top:auto;padding-top:12px;font:500 14px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8a9091}
+.seven .p.last{background:var(--ink);color:var(--paper);padding:20px 26px 18px;border-top:0}
+.seven .p.last span{color:var(--mut)}
+
+/* ---------- промпт-карточки ---------- */
+.asks .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.asks h2{margin-top:18px}
+.asks .g{margin-top:48px;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:28px}
+.asks .k{border:1px solid var(--line);border-radius:8px;padding:28px 34px;display:flex;flex-direction:column}
+.asks .k i{font:500 16px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--acc)}
+.asks .k b{font:400 30px/1.36 var(--mono);margin-top:18px;letter-spacing:-.01em;color:var(--paper)}
+.asks .k span{margin-top:auto;padding-top:14px;font-size:22px;line-height:1.4;color:var(--mut)}
+
+/* ---------- метки основания ---------- */
+.tags6 .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.tags6 h2{margin-top:18px;max-width:1500px}
+.tags6 .g{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 40px}
+.tags6 .tg{border-top:1px solid rgba(18,21,22,.24);padding-top:18px}
+.tags6 .tg b{display:inline-block;font:500 26px/1 var(--mono);letter-spacing:.08em;padding:10px 14px;border-radius:4px;background:var(--ink);color:var(--paper)}
+.tags6 .tg.g1 b{background:#5f6b5d}
+.tags6 .tg.g6 b{background:var(--acc);color:var(--ink)}
+.tags6 .tg span{display:block;font-size:29px;line-height:1.4;color:#4a5254;margin-top:14px}
+.tags6 .how{margin-top:56px;margin-bottom:auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;padding-top:24px;border-top:1px solid rgba(18,21,22,.24)}
+.tags6 .how p{font-size:28px;line-height:1.42;color:#4a5254}
+.tags6 .how p b{color:var(--ink);font-weight:500}
+
+/* ---------- письмо и метод ---------- */
+.two .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.two h2{margin-top:18px}
+.two .cols{margin-top:52px;display:grid;grid-template-columns:1fr 90px 1fr}
+.two .col{border-top:1px solid rgba(18,21,22,.25);padding-top:22px}
+.two .col i{display:block;font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#6b7173}
+.two .col h3{margin-top:14px;font-size:38px}
+.two .col ul{list-style:none;margin-top:20px}
+.two .col li{font-size:27px;line-height:1.4;color:#4a5254;padding:10px 0;border-top:1px solid rgba(18,21,22,.1)}
+.two .col.good{border-top:4px solid var(--acc)}
+.two .col.good i{color:var(--acc)}
+.two .col.good li{color:var(--ink)}
+.two .arr{display:flex;justify-content:center;padding-top:70px;font-size:46px;font-weight:300;color:#9aa0a0}
+.two .punch2{font-size:34px}
+
+/* ---------- экзоскелет ---------- */
+.exo .cols{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink)}
+.exo .col{position:relative;overflow:hidden}
+.exo .col img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.exo .col::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,21,22,.82) 0%,rgba(18,21,22,0) 30%,rgba(18,21,22,0) 50%,rgba(18,21,22,.94) 80%)}
+.exo .col.up::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc);z-index:3}
+.exo .top{position:absolute;left:112px;right:112px;top:100px;z-index:4}
+.exo .top h2{margin-top:14px}
+.exo .cap{position:absolute;left:64px;right:64px;bottom:76px;z-index:3}
+.exo .col.up .cap{left:112px}
+.exo .cap i{display:block;font:500 16px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--mut)}
+.exo .col.up .cap i,.exo .col.up .cap b{color:var(--acc)}
+.exo .cap b{display:block;font-size:52px;line-height:1.04;font-weight:500;letter-spacing:-.02em;margin:14px 0}
+.exo .cap span{display:block;font-size:27px;line-height:1.4;color:var(--mut);font-weight:300;max-width:720px}
+
+/* ---------- рефлекс одного дня ---------- */
+.reflex .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:flex;flex-direction:column}
+.reflex h2{margin-top:18px}
+.reflex .lead{margin-top:20px;color:#4a5254}
+.reflex .week{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.reflex .d{border-top:4px solid var(--ink);padding-top:20px}
+.reflex .d b{font:500 24px/1 var(--mono);letter-spacing:.1em}
+.reflex .d span{display:block;font-size:30px;line-height:1.36;color:#4a5254;margin-top:14px}
+.reflex .eq{margin-top:0;padding-top:24px;border-top:1px solid var(--acc);font-size:40px;line-height:1.22;font-weight:500}
+.reflex .eq .s{font-weight:300;color:#4a5254;font-size:30px;display:block;margin-top:12px}
+
+/* ---------- светофор ---------- */
+.lights .g{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;flex:1}
+.lights .z{border-radius:8px;padding:30px 34px;display:flex;flex-direction:column}
+.lights .z i{display:flex;align-items:center;gap:14px;font:500 17px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal}
+.lights .z i::before{content:"";width:22px;height:22px;border-radius:50%}
+.lights .z b{font-size:36px;line-height:1.15;font-weight:500;margin-top:20px}
+.lights .z span{font-size:25px;line-height:1.45;margin-top:14px}
+.lights .gr{background:#e3e7df}.lights .gr i::before{background:#6c8a62}
+.lights .ye{background:#efe6cf}.lights .ye i::before{background:#d6a940}
+.lights .re{background:#f1dcd6}.lights .re i::before{background:#c9533f}
+.lights .z span{color:#3d4345}
+.lights .punch2{margin-top:36px;font-size:30px;font-weight:400;color:#3d4345}
+
+/* ---------- маршрут практики ---------- */
+.route .box{position:absolute;left:112px;right:112px;top:118px;bottom:110px;display:grid;grid-template-columns:1fr 520px;gap:90px}
+.route .l{display:flex;flex-direction:column}
+.route h2{margin-top:18px}
+.route .steps{margin-top:40px;display:flex;flex-direction:column}
+.route .s{display:grid;grid-template-columns:64px 1fr 110px;gap:18px;align-items:baseline;border-top:1px solid var(--line);padding:15px 0}
+.route .s i{font:500 22px/1 var(--mono);font-style:normal;color:var(--acc)}
+.route .s b{font-size:29px;line-height:1.25;font-weight:400}
+.route .s em{font:400 17px/1 var(--mono);font-style:normal;color:var(--mut2);text-align:right}
+.route .r{display:flex;flex-direction:column;justify-content:center}
+.route .qr{background:#fff;padding:26px;border-radius:10px;width:440px}
+.route .qr img{width:100%;display:block}
+.route .r p{font-size:24px;line-height:1.4;color:var(--mut);margin-top:22px;width:440px}
+.route .r p b{color:var(--paper);font-weight:500}
+.route .r .url{font:400 17px/1.4 var(--mono);color:var(--acc);margin-top:10px;width:440px;word-break:break-all}
+
+/* ---------- шаг практики с промптом ---------- */
+.stp .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:grid;grid-template-columns:1fr 860px;gap:80px}
+.stp .l{display:flex;flex-direction:column}
+.stp .l .k{font:500 18px/1 var(--mono);color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+.stp h2{margin-top:18px;font-size:56px}
+.stp .lead{margin-top:22px;font-size:27px;color:#4a5254}
+.stp .do{margin-top:auto;display:flex;flex-direction:column}
+.stp .do div{display:grid;grid-template-columns:44px 1fr;gap:14px;border-top:1px solid rgba(18,21,22,.2);padding:14px 0;font-size:24px;line-height:1.4;color:var(--ink)}
+.stp .do div i{font:500 18px/1.6 var(--mono);font-style:normal;color:var(--acc)}
+.stp .pp{position:relative;background:var(--ink);color:var(--paper);border-radius:10px;padding:30px 36px 0;display:flex;flex-direction:column;overflow:hidden}
+.stp .pp .h{display:flex;justify-content:space-between;font:500 15px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);padding-bottom:18px;border-bottom:1px solid var(--line)}
+.stp .pp .h b{color:var(--acc);font-weight:500}
+.stp .pp pre{margin-top:20px;font:400 20px/1.5 var(--mono);white-space:pre-wrap;color:var(--paper);flex:1;overflow:hidden}
+.stp .pp .gist{margin-top:26px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;padding-bottom:70px}
+.stp .pp .gist p{font:400 30px/1.36 var(--mono);color:var(--paper);padding-left:22px;border-left:2px solid var(--acc)}
+.stp .pp .gist p b{color:var(--acc);font-weight:500}
+.stp .pp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(18,21,22,0),var(--ink) 80%)}
+.stp .pp .copy{position:absolute;left:36px;bottom:28px;z-index:2;font:500 18px/1 var(--mono);letter-spacing:.06em;color:var(--acc)}
+.stp .chatm{background:#fff;border-radius:10px;padding:40px 40px;display:flex;flex-direction:column;gap:20px;justify-content:center}
+.stp .msg{max-width:94%;padding:24px 28px;border-radius:16px;font-size:31px;line-height:1.4}
+.stp .msg small{display:block;font:500 16px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8a9091;margin-bottom:8px}
+.stp .msg.u{align-self:flex-end;background:#ece7dd;color:var(--ink)}
+.stp .msg.a{align-self:flex-start;background:#f6f4ef;border:1px solid #e3ddd1;color:var(--ink)}
+.stp .msg.a.hot{border-color:var(--acc)}
+
+/* ---------- кнопки окна ---------- */
+.six .g{margin-top:50px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:0 44px;flex:1}
+.six .b{border-top:1px solid rgba(18,21,22,.24);padding:22px 0}
+.six .b i{font:500 46px/1 var(--font);font-style:normal;font-weight:300;color:var(--acc)}
+.six .b b{display:block;font-size:34px;font-weight:500;margin-top:12px}
+.six .b span{display:block;font-size:24px;line-height:1.42;color:#4a5254;margin-top:8px}
+
+/* ---------- чёрный ящик ---------- */
+.ibox .row{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:1fr 70px 1.1fr 70px 1fr;align-items:stretch}
+.ibox .c{padding:30px 34px;border:1px solid rgba(18,21,22,.24);border-radius:8px;display:flex;flex-direction:column}
+.ibox .c i{font:500 16px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#6b7173}
+.ibox .c b{font-size:40px;font-weight:500;margin-top:14px}
+.ibox .c span{font-size:25px;line-height:1.42;color:#4a5254;margin-top:12px}
+.ibox .c.bx{background:var(--ink);border-color:var(--ink)}
+.ibox .c.bx b{color:var(--paper)}.ibox .c.bx span{color:var(--mut)}.ibox .c.bx i{color:var(--mut2)}
+.ibox .c.in{border:3px solid var(--acc)}.ibox .c.in i{color:var(--acc)}
+.ibox .ar{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:300;color:#9aa0a0}
+
+/* ---------- финал ---------- */
+.fin .box{position:absolute;left:112px;right:112px;top:118px;bottom:96px;display:flex;flex-direction:column}
+.fin .line1{margin-top:auto;font-size:76px;line-height:1.06;font-weight:300;letter-spacing:-.03em}
+.fin .line2{font-size:76px;margin-top:8px;line-height:1.06;font-weight:500;letter-spacing:-.03em;color:var(--acc)}
+.fin .who{margin-top:70px;display:grid;grid-template-columns:auto auto 1fr;gap:0 64px;border-top:1px solid var(--line);padding-top:26px;align-items:baseline}
+.fin .who b{font-size:34px;font-weight:500}
+.fin .who span{display:block;font:400 16px/1.4 var(--mono);color:var(--mut);margin-top:6px;letter-spacing:.03em}
+
+/* ---------- унесли ---------- */
+.took .g{margin-top:52px;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;column-gap:64px}
+.took .c{display:grid;grid-template-columns:70px 1fr;gap:20px;border-top:1px solid var(--line);padding:26px 0}
+.took .c i{font:500 20px/1.4 var(--mono);font-style:normal;color:var(--acc)}
+.took .c b{display:block;font-size:40px;line-height:1.12;font-weight:500;letter-spacing:-.012em}
+.took .c span{display:block;font-size:26px;line-height:1.42;color:var(--mut);margin-top:10px}
+
+/* инфографика Codex на весь слайд */
+.ig .bg{object-fit:cover}
+.ig .head{position:absolute;left:112px;top:92px;right:760px;z-index:3}
+.ig.wide .head{right:112px}
+.ig h2{margin-top:14px;font-size:54px;line-height:1.06}
+.ig .side{position:absolute;right:112px;top:118px;width:600px;z-index:3;font-size:25px;line-height:1.4;color:var(--mut);border-left:3px solid var(--acc);padding-left:22px}
+.ig.light .side{color:#3d4547}
+.ig .foot{background:linear-gradient(180deg,rgba(18,21,22,0),rgba(18,21,22,.55));border-top:none}
+.ig.light .foot{background:linear-gradient(180deg,rgba(243,239,231,0),rgba(243,239,231,.85))}
+/* слайд для руководителя */
+.boss .box{position:absolute;left:112px;top:118px;bottom:100px;width:1010px;display:flex;flex-direction:column}
+.boss h2{margin-top:18px;font-size:54px}
+.boss .q4{margin-top:auto;display:flex;flex-direction:column}
+.boss .q4 .r{display:grid;grid-template-columns:64px 1fr;gap:0 18px;border-top:1px solid var(--line);padding:18px 0}
+.boss .q4 .r i{grid-row:span 2;font:300 44px/1 var(--font);font-style:normal;color:var(--acc)}
+.boss .q4 .r b{font-size:37px;line-height:1.2;font-weight:500}
+.boss .q4 .r span{font-size:27px;line-height:1.4;color:var(--mut);margin-top:6px}
+
+/* разбор Astra 25.11: крупнее и контрастнее HTML-слайды, одна система с инфографикой */
+:root{--mut:rgba(243,239,231,.87);--mut2:rgba(243,239,231,.62)}
+h2{font-size:64px}
+.lab{font-size:18px}
+.grid .c i{font-size:18px}
+.grid .c b{font-size:42px}
+.grid .c span{font-size:29px}
+.grid.mid .c span{font-size:31px}
+.guide .names{font-size:40px;color:rgba(243,239,231,.68);gap:18px 34px}
+.trip .lab2 span{font-size:29px;color:rgba(243,239,231,.9)}
+.side .row b{font-size:34px}
+.side .row span{font-size:27px}
+.asks .k b{font-size:36px;line-height:1.32}
+.asks .k span{font-size:25px}
+.stp .lead{font-size:30px}
+.stp .do div{font-size:27px}
+.stp .chatm{background:#ebe5d9;border:1px solid rgba(18,21,22,.16)}
+.stp .msg{font-size:34px}
+.stp .msg.u{background:#ddd5c5}
+.stp .msg.a{background:#f7f3ec;border-color:#d6cebf}
+.traits .t span{font-size:30px}
+.tbl3 .t > div{font-size:29px}
+.six .b b{font-size:37px}
+.six .b span{font-size:27px}
+.route .s b{font-size:31px}
+.room .tags span{font-size:26px}
+.room .lv span{font-size:29px}
+.ig .side{font-size:29px;width:660px}
+.ig.sq .bg{transform:scale(1.12);transform-origin:50% 62%}
+/* финальная проверка Astra */
+.guide .names{color:rgba(243,239,231,.86)}
+.traits .t span{font-size:31px}
+.tbl3 .t > div{font-size:30px}
+.tbl3 .t .k{font-size:31px}
+.asks .k b{font-size:40px}
+.route .s b{font-size:34px}
+.route .s{padding:13px 0}
+.route .r p{font-size:27px}
+.route .r .url{font:400 22px/1.4 var(--font);color:var(--paper);word-break:normal;overflow-wrap:normal}
+.stp .do div{font-size:30px}
+.flow4 .c .n{color:var(--acc)}
+.two .col h3{font-size:42px}
+.two .col li{font-size:31px;padding:12px 0}
+.two .cols{margin-top:64px}
+
+/* три модели без исследований */
+.trip .col::after{background:linear-gradient(180deg,rgba(18,21,22,0) 0%,rgba(18,21,22,0) 26%,rgba(18,21,22,.9) 52%,rgba(18,21,22,.97) 70%)}
+.trip .lab2{bottom:70px}
+.trip .lab2 b{font-size:50px;margin:12px 0 6px}
+.trip .lab2 p{font-size:26px;line-height:1.38;color:rgba(243,239,231,.92);margin-top:16px;font-weight:300}
+.trip .lab2 p u{display:block;text-decoration:none;font:500 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:8px}
+.trip .col.bad .lab2 p u{color:var(--acc)}
+/* пазл ИИ-мышления */
+.qt q.nq::before,.qt q.nq::after{content:none}
+.qt q.nq{font-weight:400}
+.pz .fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pz .txt{position:absolute;left:112px;top:100px;width:720px;bottom:96px;z-index:3}
+.pz h2{margin-top:16px;font-size:58px}
+.pz .ds{position:absolute;left:0;right:0;top:250px}
+.pz .d{position:absolute;left:0;right:0;top:0;transition:opacity .45s ease}
+.pz .d:has(~ .d.shown){opacity:0 !important}
+.pz .d i{display:block;font:500 18px/1 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.pz .d b{display:block;font-size:46px;line-height:1.12;font-weight:500;margin-top:12px;letter-spacing:-.012em}
+.pz .d p{font-size:28px;line-height:1.42;color:#3d4547;margin-top:16px;padding-left:20px;border-left:2px solid rgba(18,21,22,.16)}
+.pz .d p.k{border-left-color:var(--acc);color:var(--ink)}
+.pz .bar{position:absolute;left:0;right:0;bottom:0;padding-top:18px;border-top:1px solid var(--acc);font-size:30px;line-height:1.3;font-weight:500}
+.pz .bar .s{font-weight:300;color:#4a5254}
+.pz .d.c1 i{color:#121516}.pz .d.c1 p.k{border-left-color:#121516}
+.pz .d.c2 i{color:#d4604d}.pz .d.c2 p.k{border-left-color:#e07461}
+.pz .d.c3 i{color:#5f6b5d}.pz .d.c3 p.k{border-left-color:#8fa08b}
+.pz .d.c4 i{color:#8a8f8c}.pz .d.c4 p.k{border-left-color:#c9c3b6}
+
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 900;font-display:swap;src:url(assets/mozg/onest-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 900;font-display:swap;src:url(assets/mozg/onest-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+.mz{background:#0A0F1E;font-family:'Onest',var(--font)}
+.mz .halo{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none}
+.mz .halo.l{left:900px;top:300px;width:620px;height:620px;background:rgba(255,111,97,.32)}
+.mz .halo.r{left:1320px;top:220px;width:680px;height:680px;background:rgba(79,209,197,.26)}
+.mz .bw{position:absolute;left:870px;top:-10px;width:1100px;height:1100px;z-index:1}
+.mz .bw img.brain{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mz .bw canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mz .copy{position:absolute;left:150px;top:0;bottom:0;width:900px;display:flex;flex-direction:column;justify-content:center;z-index:3}
+.mz .kick{display:flex;align-items:center;gap:14px;font:500 19px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:#8A93A8}
+.mz .kick i{width:9px;height:9px;border-radius:50%;background:#FF6F61;box-shadow:0 0 12px rgba(255,111,97,.7)}
+.mz h1{font-family:'Onest',var(--font);font-size:190px;font-weight:900;line-height:.9;letter-spacing:-.045em;margin-top:22px;color:#F4F1EA}
+.mz h1 .ii{background:linear-gradient(120deg,#FF8A72,#FF6F61);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mz .rule{height:4px;width:280px;border-radius:4px;margin-top:34px;background:linear-gradient(90deg,#FF6F61,#4FD1C5);box-shadow:0 0 18px rgba(255,111,97,.4)}
+.mz .lead{margin-top:34px;font-family:'Onest',var(--font);font-size:50px;line-height:1.2;font-weight:400;color:#E6E9F0}
+.mz .lead em{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#FF6F61;font-size:1.1em}
+.mz .lead em.t{color:#4FD1C5}
+.mz .meta2{margin-top:54px;display:grid;grid-template-columns:repeat(4,auto);gap:0 46px;width:fit-content}
+.mz .meta2 span{display:block;font:500 15px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8A93A8;margin-bottom:12px}
+.mz .meta2 b{display:block;white-space:nowrap;font-family:'Onest',var(--font);font-size:26px;font-weight:600;color:#F4F1EA}
+.mz .brand{position:absolute;left:150px;top:58px;z-index:3;display:flex;align-items:center;gap:12px;font:500 18px/1 var(--mono);letter-spacing:.14em;color:#C9CEDB}
+.mz .brand i{width:10px;height:10px;border-radius:50%;background:#FF6F61}
+.mz .club2{position:absolute;right:112px;top:46px;z-index:3;display:flex;align-items:center;gap:14px;font:500 16px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8A93A8}
+.mz .club2 img{height:40px;width:auto;border-radius:4px}
+.cover h1{font-size:150px;line-height:.95;letter-spacing:-.035em}
+
+.sc .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.sc h2{margin-top:18px;max-width:1500px}
+.sc .lead{margin-top:22px;max-width:1300px;color:#3d4547}
+.sc .chat{margin-top:44px;display:flex;flex-direction:column;gap:18px;max-width:1360px}
+.sc .m{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:baseline;padding:22px 28px;border-radius:14px;font-size:32px;line-height:1.38}
+.sc .m i{font:500 17px/1.6 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#6b7173}
+.sc .m.u{background:#e4ddd0}
+.sc .m.a{background:#f8f5ef;border:1px solid #d6cebf}
+.sc .m.r{background:transparent;border-left:4px solid var(--acc);border-radius:0;padding-left:24px}
+.sc .m.r i{color:var(--acc)}
+.sc .punch2{margin-top:auto;font-size:38px}
+
+.w3 .bg{opacity:.55}
+.w3 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,21,22,.92) 0%,rgba(18,21,22,.55) 34%,rgba(18,21,22,.75) 62%,rgba(18,21,22,.96) 100%)}
+.w3 .head{position:absolute;left:112px;right:112px;top:100px;z-index:2}
+.w3 .head h2{margin-top:16px}
+.w3 .cols{position:absolute;left:112px;right:112px;bottom:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;z-index:2}
+.w3 .w{background:rgba(18,21,22,.72);border:1px solid rgba(243,239,231,.16);border-radius:14px;padding:30px 34px;backdrop-filter:blur(6px)}
+.w3 .w h3{font-size:44px;font-weight:500}
+.w3 .w .br{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:22px}
+.w3 .w .br span{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:500}
+.w3 .w .br img{width:50px;height:50px;object-fit:contain;background:#fff;border-radius:12px;padding:7px}
+.w3 .w p{font-size:26px;line-height:1.42;color:rgba(243,239,231,.86);margin-top:22px}
+.w3 .bot{position:absolute;left:112px;right:112px;bottom:66px;z-index:2;font-size:30px;line-height:1.3;font-weight:500}
+.w3 .bot .s{font-weight:300;color:rgba(243,239,231,.8)}
+
+.traits .ask{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--acc)}
+.traits .ask div{padding:18px 0 0;font-size:36px;font-weight:500;text-align:center}
+.traits .ask div + div{border-left:1px solid var(--line)}
+.traits .t span{font-size:29px}
+
+.bk{background:#121516}
+.bk .bg{opacity:.42}
+.bk .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,21,22,.97) 0%,rgba(18,21,22,.9) 48%,rgba(18,21,22,.82) 100%)}
+.bk .box{position:absolute;left:112px;top:0;bottom:0;width:960px;display:flex;flex-direction:column;justify-content:center;z-index:2}
+.bk .n{font:500 22px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.bk h1{font-size:100px;line-height:1.02;margin-top:28px;letter-spacing:-.025em}
+.bk .sub{font-size:34px;line-height:1.36;font-weight:300;color:rgba(243,239,231,.85);margin-top:30px;max-width:900px}
+.bk .map{position:absolute;right:112px;top:50%;transform:translateY(-50%);width:600px;z-index:2}
+.bk .map .h{font:500 16px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(243,239,231,.5);margin-bottom:14px}
+.bk .map div.r{display:grid;grid-template-columns:54px 1fr;align-items:baseline;padding:13px 0 13px 18px;border-top:1px solid rgba(243,239,231,.14);font-size:25px;line-height:1.25;color:rgba(243,239,231,.4)}
+.bk .map div.r i{font:500 17px/1 var(--mono);font-style:normal}
+.bk .map div.r.done{color:rgba(243,239,231,.66)}
+.bk .map div.r.on{color:var(--paper);font-size:31px;font-weight:500;border-left:4px solid var(--acc);padding-left:14px;background:rgba(224,116,97,.1)}
+.bk .map div.r.on i{color:var(--acc)}
+.rh .blk{color:var(--acc);letter-spacing:.08em}
+.light .rh .blk{color:#c25a47}
+
+/* ---------- занятие 2: приём ---------- */
+.tq .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:grid;grid-template-columns:1fr 820px;gap:76px}
+.tq .l{display:flex;flex-direction:column}
+.tq .l .k{font:500 18px/1 var(--mono);color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+.light.tq .l .k{color:#c25a47}
+.tq h2{margin-top:18px;font-size:58px}
+.tq .lead{margin-top:20px;font-size:29px;line-height:1.4}
+.light.tq .lead{color:#3d4547}
+.tq .why{margin-top:auto;display:flex;flex-direction:column}
+.tq .why div{display:grid;grid-template-columns:190px 1fr;gap:18px;border-top:1px solid rgba(18,21,22,.2);padding:15px 0;font-size:25px;line-height:1.38;color:var(--ink)}
+.tq .why div i{font:500 15px/1.75 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:#c25a47}
+.tq:not(.light) .why div{border-top-color:var(--line);color:var(--paper)}
+.tq:not(.light) .why div i{color:var(--acc)}
+.pp{position:relative;background:var(--ink);color:var(--paper);border-radius:10px;padding:30px 36px 0;display:flex;flex-direction:column;overflow:hidden}
+.tq:not(.light) .pp,.duo:not(.light) .pp{background:#1c2122;border:1px solid var(--line)}
+.pp .h{display:flex;justify-content:space-between;gap:20px;font:500 15px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);padding-bottom:18px;border-bottom:1px solid var(--line)}
+.pp .h b{color:var(--acc);font-weight:500;text-align:right}
+.pp .gist{margin-top:24px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding-bottom:74px}
+.pp .gist p{font:400 28px/1.38 var(--mono);color:var(--paper);padding-left:22px;border-left:2px solid var(--acc)}
+.pp .gist p b{color:var(--acc);font-weight:500}
+.pp pre{margin-top:20px;font:400 19px/1.5 var(--mono);white-space:pre-wrap;color:var(--paper);flex:1;overflow:hidden;padding-bottom:70px}
+.pp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(18,21,22,0),var(--ink) 80%)}
+.tq:not(.light) .pp::after,.duo:not(.light) .pp::after{background:linear-gradient(180deg,rgba(28,33,34,0),#1c2122 80%)}
+.pp .copy{position:absolute;left:36px;bottom:28px;z-index:2;font:500 18px/1 var(--mono);letter-spacing:.06em;color:var(--acc)}
+/* два промпта рядом */
+.duo .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.duo h2{margin-top:18px;font-size:56px}
+.duo .cards{margin-top:40px;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.duo .pp .t{font-size:34px;line-height:1.16;font-weight:500;margin-top:20px;letter-spacing:-.01em}
+.duo .pp .gist{margin-top:18px;gap:20px;justify-content:flex-start}
+.duo .pp .gist p{font-size:25px}
+.duo .pp .w{font-size:23px;line-height:1.4;color:var(--mut);margin-top:auto;margin-bottom:76px;padding-top:16px;border-top:1px solid var(--line)}
+/* практика */
+.pr2 .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:grid;grid-template-columns:1fr 460px;gap:90px}
+.pr2 .l{display:flex;flex-direction:column}
+.pr2 h2{margin-top:18px}
+.pr2 .lab{color:var(--acc)}
+.pr2 .steps{margin-top:auto;display:flex;flex-direction:column}
+.pr2 .s{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:baseline;border-top:1px solid var(--line);padding:18px 0}
+.pr2 .s i{font:300 46px/1 var(--font);font-style:normal;color:var(--acc)}
+.pr2 .s b{font-size:31px;line-height:1.3;font-weight:400}
+.pr2 .s b u{text-decoration:none;font-family:var(--mono);font-size:27px;color:var(--sage)}
+.pr2 .r{display:flex;flex-direction:column;justify-content:center}
+.pr2 .qr{background:#fff;padding:22px;border-radius:10px;width:400px}
+.pr2 .qr img{width:100%;display:block}
+.pr2 .r p{font-size:24px;line-height:1.4;color:var(--mut);margin-top:22px;width:420px}
+.pr2 .r p b{color:var(--paper);font-weight:500}
+.pr2 .r .url{font:400 17px/1.4 var(--mono);color:var(--acc);margin-top:10px;width:420px;word-break:break-all}
+.pr2 .tm{position:absolute;right:112px;top:118px;font:300 120px/1 var(--font);letter-spacing:-.04em;color:var(--acc)}
+.pr2 .tm small{font:500 18px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-left:10px;color:var(--mut)}
+/* каталог: банк, образцы, правила, второй круг */
+.cat .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.cat h2{margin-top:18px;font-size:56px}
+.cat .cols{margin-top:44px;flex:1;display:grid;gap:0 56px}
+.cat .cols.c3{grid-template-columns:repeat(3,1fr)}
+.cat .cols.c2{grid-template-columns:repeat(2,1fr)}
+.cat .g{border-top:2px solid var(--acc);padding-top:18px;display:flex;flex-direction:column}
+.cat .g > i{font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#c25a47}
+.cat:not(.light) .g > i{color:var(--acc)}
+.cat .g > b{font-size:36px;font-weight:500;margin-top:10px;letter-spacing:-.01em}
+.cat .g ul{list-style:none;margin-top:16px}
+.cat .g li{font-size:24px;line-height:1.34;padding:9px 0;border-top:1px solid rgba(18,21,22,.13);color:#2c3335}
+.cat:not(.light) .g li{border-top-color:var(--line);color:var(--paper)}
+.cat .g li small{display:block;font-size:19px;line-height:1.36;color:#6b7173;margin-top:2px}
+.cat:not(.light) .g li small{color:var(--mut2)}
+.cat .rows{margin-top:40px;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0 60px}
+.cat .rw{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:start;border-top:1px solid rgba(18,21,22,.16);padding:14px 0}
+.cat:not(.light) .rw{border-top-color:var(--line)}
+.cat .rw i{font:300 38px/1 var(--font);font-style:normal;color:var(--acc)}
+.cat .rw b{display:block;font-size:30px;line-height:1.18;font-weight:500}
+.cat .rw span{display:block;font-size:22px;line-height:1.38;color:#4a5254;margin-top:6px}
+.cat:not(.light) .rw span{color:var(--mut)}
+.cat .rw.hot b{color:var(--acc)}
+.cat .tail{margin-top:18px;padding-top:18px;border-top:1px solid var(--acc);font-size:30px;line-height:1.3;font-weight:500}
+.cat .tail .s{font-weight:300}
+/* таблица недели */
+.wk .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.wk h2{margin-top:18px;font-size:58px;max-width:1500px}
+.wk .cols4{margin-top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
+.wk .c{border-top:2px solid rgba(18,21,22,.3);padding-top:20px}
+.wk .c i{font:500 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#6b7173}
+.wk .c b{display:block;font-size:40px;font-weight:500;margin-top:12px}
+.wk .c span{display:block;font-size:25px;line-height:1.4;color:#4a5254;margin-top:10px}
+.wk .c.hot{border-top:6px solid var(--acc);background:rgba(224,116,97,.09);padding:20px 22px 22px;margin-top:-4px}
+.wk .c.hot b,.wk .c.hot i{color:#c25a47}
+.wk .c em{display:block;font:400 21px/1.4 var(--mono);font-style:normal;color:#6b7173;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(18,21,22,.2)}
+.wk .c.hot em{color:#8a3b2e}
+.wk .ask{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.wk .ask div{border-top:1px solid rgba(18,21,22,.24);padding-top:20px}
+.wk .ask b{display:block;font-size:36px;line-height:1.22;font-weight:500}
+.wk .ask span{display:block;font-size:25px;line-height:1.4;color:#4a5254;margin-top:10px}
+/* связи с домашкой */
+.map2 .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.map2 h2{margin-top:18px}
+.map2 .rows{margin-top:auto;display:flex;flex-direction:column}
+.map2 .r{display:grid;grid-template-columns:520px 70px 1fr;align-items:center;border-top:1px solid var(--line);padding:20px 0}
+.map2 .r b{font-size:32px;font-weight:500;line-height:1.2}
+.map2 .r b small{display:block;font:400 16px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);margin-bottom:8px}
+.map2 .r i{font-size:40px;font-style:normal;color:var(--acc);text-align:center}
+.map2 .r span{font-size:30px;line-height:1.3;color:var(--paper)}
+.map2 .r span u{text-decoration:none;color:var(--acc)}
+.map2 .punch2{margin-top:30px}
+/* двенадцать приёмов */
+.t12 .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:flex;flex-direction:column}
+.t12 h2{margin-top:18px}
+.t12 .g{margin-top:44px;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:0 36px}
+.t12 .c{border-top:1px solid rgba(18,21,22,.22);padding:18px 0;display:flex;flex-direction:column}
+.t12 .c i{font:300 54px/1 var(--font);font-style:normal;color:#b9b2a5;letter-spacing:-.04em}
+.t12 .c b{font-size:30px;line-height:1.18;font-weight:500;margin-top:10px}
+.t12 .c span{font-size:21px;line-height:1.36;color:#5a6264;margin-top:6px}
+.t12 .c.on i{color:var(--acc)}
+/* лестница: сделанная ступень */
+.lad .st.done{background:rgba(183,195,180,.12);border-top:2px solid var(--sage)}
+.lad .st.done .n,.lad .st.done b,.lad .st.done i{color:var(--sage)}
+/* сценарий: вопрос и ответ */
+.qa2 .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.qa2 .l,.qa2 .r{display:flex;flex-direction:column}
+.qa2 h2{margin-top:18px;font-size:56px}
+.qa2 .chat{margin-top:auto;background:#fff;border-radius:10px;padding:34px;display:flex;flex-direction:column;gap:18px}
+.qa2 .msg{max-width:94%;padding:20px 24px;border-radius:14px;font-size:26px;line-height:1.4;color:var(--ink)}
+.qa2 .msg small{display:block;font:500 15px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8a9091;margin-bottom:8px}
+.qa2 .msg.u{align-self:flex-end;background:#ece7dd}
+.qa2 .msg.a{align-self:flex-start;background:#f6f4ef;border:1px solid #e3ddd1}
+.qa2 .msg.a.hot{border-color:var(--acc)}
+
+/* правки по скриншотам 01.12: крупнее, без пустот */
+.tq h2{font-size:62px}
+.tq .lead{font-size:33px;line-height:1.38}
+.tq .why div{font-size:27px;grid-template-columns:200px 1fr}
+.tq .why div i{font-size:16px}
+.duo .pp .t{font-size:40px}
+.duo .pp .gist{justify-content:center;gap:24px}
+.duo .pp .gist p{font-size:29px}
+.duo .pp .w{font-size:25px}
+.pr2 .s b{font-size:35px}
+.pr2 .s b u{font-size:30px}
+.pr2 h2{font-size:64px}
+.cat .rw b{font-size:34px}
+.cat .rw span{font-size:25px}
+.cat .g li{font-size:27px;padding:11px 0}
+.t12 .c i{font-size:64px}
+.t12 .c b{font-size:36px}
+.t12 .c span{font-size:25px}
+.wk .c{min-height:250px}
+.wk .c b{font-size:50px}
+.wk .c span{font-size:29px}
+.wk .ask b{font-size:40px}
+.wk .ask span{font-size:28px}
+.qa2 .l,.qa2 .r{min-height:0}
+.qa2 .chat{margin-top:44px;flex:1;justify-content:center}
+.qa2 .msg{font-size:31px}
+.took .c span{font-size:28px}
+.pr2 .steps{margin-top:64px}
+.pr2 .s{padding:24px 0}
+.pr2 .s b{font-size:37px}
+.pr2 .done{margin-top:auto;padding-top:22px;border-top:1px solid var(--acc);font-size:30px;line-height:1.34;font-weight:300;color:var(--paper)}
+.pr2 .done b{font-weight:500;color:var(--acc);margin-right:10px}
+.pp .gist p{font-size:31px}
+.duo .pp .gist p{font-size:29px}
+
+.bk{background:#121516}
+.bk .bg{opacity:.42}
+.bk .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,21,22,.97) 0%,rgba(18,21,22,.9) 48%,rgba(18,21,22,.82) 100%)}
+
+.orbitl .box{position:absolute;left:112px;right:112px;top:118px;bottom:100px;display:grid;grid-template-columns:560px 1fr;gap:40px;align-items:center}
+.orbitl .lab{font:500 18px/1 var(--mono);color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+.orbitl h2{margin-top:18px;font-size:62px}
+.orbitl .lead{margin-top:22px;font-size:33px;line-height:1.38;color:var(--mut)}
+.orbit{position:relative;height:100%;min-height:760px}
 .orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.orbit line{stroke:var(--neo-rule);stroke-width:.35;vector-effect:non-scaling-stroke;stroke-width:3}
-.orbit .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:230px;height:230px;border-radius:50%;background:var(--neo-blue);color:var(--neo-paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.orbit .core b{font-family:var(--neo-display, 'Neo Display');font-size:52px;text-transform:uppercase;line-height:1}
-.orbit .core span{font-size:23px;margin-top:8px}
-.orbit .orb{position:absolute;transform:translate(-50%,-50%);width:186px;height:186px;border-radius:50%;background:var(--neo-paper);border:3px solid var(--block);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
-.orbit .orb i{font-family:var(--neo-mono, 'Neo Mono');font-style:normal;font-size:22px;color:var(--neo-red)}
-.orbit .orb b{font-size:24px;line-height:1.1;margin:4px 0}
-.orbit .orb span{font-size:22px;line-height:1.15;color:var(--neo-muted)}
-</style></head><body class="neo neo-deck"><div id="viewport"><div id="stage"><section class="slide cover active" data-title="Обложка"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Урок 4</span></header><main><div><p class="kicker">мозгИИ　/　спецкурс для клуба FOUNDER</p><h1>Кодер-<br>агент<br>и харнес</h1><p class="date">Урок 4　/　среда, 9 декабря　/　9:00–11:00</p></div><img class="shot" src="assets/img/u4-cover.webp" alt="Синяя кожаная упряжь и открытый ноутбук на верстаке"></main><footer><span>Шпаргалка: materials.neovida.ai/founder-club/urok-4/handout.html</span><b>01 / 36</b></footer><template class="speaker-note">Сегодня первая точка входа в кодер-агента. Сначала понимаем, что это и из чего собрано, потом ставим Codex целиком: папка, ключи, правила, первый проект.</template></section><section class="slide map" data-title="План урока" data-step-mode="highlight"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　План</span></header><main><div><p class="kicker">План на 2 часа</p><h2>Сначала понимаем, потом собираем</h2></div><div class="lanes"><div class="lane"><div class="lane-head"><h3>Понимаем</h3><p>Что это и как устроено</p></div><div class="stations"><a href="#4" class="station" data-step="1"><i>01</i><b>Кодер-агент</b><span>Чем агент отличается от чата</span></a><a href="#7" class="station" data-step="2"><i>02</i><b>Харнес</b><span>Упряжь вокруг модели</span></a><a href="#13" class="station" data-step="3"><i>03</i><b>Окружение</b><span>Где теперь живёт всё</span></a></div></div><div class="lane"><div class="lane-head"><h3>Собираем</h3><p>Руками, у каждого</p></div><div class="stations"><a href="#17" class="station" data-step="4"><i>04</i><b>Ставим Codex</b><span>Вход, персонализация, настройка</span></a><a href="#24" class="station" data-step="5"><i>05</i><b>Папка и .env</b><span>Окружение и сейф для ключей</span></a><a href="#30" class="station" data-step="6"><i>06</i><b>Правила</b><span>AGENTS.md, Кодекс.md, первый проект</span></a></div></div></div></main><footer><span>Стрелка подсвечивает станцию　/　клик по названию открывает блок</span><b>02 / 36</b></footer><template class="speaker-note">Два ряда: сначала 40 минут понимания, потом сборка руками. На телефоне у всех шпаргалка, в ней каждый шаг и каждый промпт с кнопкой.</template></section><section class="slide rowsl" data-title="Как работаем сегодня"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　План</span></header><main><div><p class="kicker">Как работаем</p><h2>Шпаргалка в телефоне, руки на ноутбуке</h2></div><div class="rows"><article><h3>Ноутбук с собой</h3><p>Сегодня ставим агента на компьютер. Телефон для шпаргалки, ноутбук для работы.</p></article><article><h3>Промпт только из шпаргалки</h3><p>Над каждым написано, куда вставить. Кнопка «Копировать», в скобках своё.</p></article><article><h3>Застряли: руку вверх</h3><p>Не ждём конца блока. Один застрявший шаг ломает все следующие.</p></article><article><h3>Не успели: домашка</h3><p>Всё, что не доделали, в шпаргалке по шагам. Доделать до пятницы, 11 декабря.</p></article></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>03 / 36</b></footer><template class="speaker-note">Проверить, у кого ноутбук. У кого нет: работает в паре и повторяет дома по шпаргалке.</template></section><section class="slide section" data-title="Блок 1: Агент" data-block="1" style="--block:var(--neo-b1)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 1</span></header><main><div class="big">01</div><div><p class="kicker">Блок 1 из 6　/　10 мин</p><h2>Из чата в кодер-агента</h2><p class="lead">Мозг тот же. Разница в том, что у агента есть руки и он работает на вашем компьютере.</p></div></main><footer><span>Блок 1 из 6　/　Из чата в кодер-агента</span><b>04 / 36</b></footer><template class="speaker-note">Начинаем с главного различия. Кто уже был в режиме «Работа» на прошлом уроке, тот почувствовал первый шаг.</template></section><section class="slide compare" data-title="Чат и кодер-агент" data-block="1" style="--block:var(--neo-b1)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 1</span></header><main><div><p class="kicker"><span class="block-badge">Блок 1</span>Одна модель, два результата</p><h2>Чат советует. Агент делает</h2></div><div class="cols"><div><h3>Чат</h3><p>Вы копируете файл в окно, получаете ответ текстом и переносите результат руками.</p><p>Каждый шаг делаете вы. Закрыли вкладку: всё осталось в облаке чата.</p></div><div><h3>Кодер-агент</h3><p>Сам открывает вашу папку, нужные файлы и программы, делает, запускает и проверяет себя.</p><p>Сдаёт готовый файл, таблицу, приложение. Всё лежит у вас на компьютере.</p></div></div></main><footer><span>Правая колонка: что меняется с сегодняшнего дня</span><b>05 / 36</b></footer><template class="speaker-note">Спросить зал: кто уже копировал ответ из чата в Word руками? Вот это и уходит.</template></section><section class="slide rowsl" data-title="Что такое кодер-агент" data-block="1" style="--block:var(--neo-b1)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 1</span></header><main><div><p class="kicker"><span class="block-badge">Блок 1</span>Кодер-агент</p><h2>Сотрудник, который живёт в вашем компьютере</h2></div><div class="rows"><article><h3>Работает в вашей папке</h3><p>Видит файлы, которые вы ему открыли: договоры, таблицы, выгрузки. Только там, где вы разрешили.</p></article><article><h3>Код это его руки</h3><p>«Кодер» не значит «для программистов». Код агент пишет сам, чтобы сделать вашу задачу: посчитать, собрать, проверить.</p></article><article><h3>Делает до результата</h3><p>План, действие, проверка. По кругу, пока задача не готова. Ошибся: видит и чинит сам.</p></article><article><h3>Помнит вас</h3><p>Ваши правила лежат файлом в папке. Каждый новый чат он их читает и работает «как вы».</p></article></div></main><footer><span>12 задач для кодер-агента: шпаргалка → Библиотека</span><b>06 / 36</b></footer><template class="speaker-note">Главная мысль: вы говорите обычным языком, код агент пишет сам. От вас задача и проверка результата. 12 примеров задач в библиотеке шпаргалки.</template></section><section class="slide section" data-title="Блок 2: Харнес" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div class="big">02</div><div><p class="kicker">Блок 2 из 6　/　20 мин</p><h2>Модель это двигатель. Харнес это вся машина</h2><p class="lead">Все вокруг говорят «харнес». Разбираем по-русски, из чего он собран и почему это главное слово года.</p></div></main><footer><span>Блок 2 из 6　/　Харнес: упряжь для модели</span><b>07 / 36</b></footer><template class="speaker-note">Здесь рисуем по кружкам, как в Цехе: модель в центре, вокруг части обвязки.</template></section><section class="slide rowsl" data-title="Слово «харнес»" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div><p class="kicker"><span class="block-badge">Блок 2</span>Harness по-английски</p><h2>Харнес это упряжь</h2></div><div class="rows"><article data-step="1"><h3>Дословно: упряжь, сбруя</h3><p>Модель это лошадь: сильная, но сама никуда не повезёт. Упряжь и повозка направляют силу туда, куда нужно вам.</p></article><article data-step="2"><h3>В машине: жгут проводов</h3><p>Пучок проводов связывает двигатель с рулём, колёсами и приборами. Без него мотор ревёт на месте.</p></article><article data-step="3"><h3>В ИИ: инженерная обвязка</h3><p>Правила, инструменты, разрешения и проверка вокруг модели. Ограничивает и направляет её силу на вашу задачу.</p></article><article data-step="4"><h3>Модель + харнес = агент</h3><p>Ассистент, у которого появилась упряжь с руками, становится агентом: он может действовать.</p></article></div></main><footer><span>Пункты появляются по стрелке</span><b>08 / 36</b></footer><template class="speaker-note">Сначала перевод: упряжь. Потом жгут проводов. Потом по-взрослому: инженерная обвязка. И вывод: ассистент с упряжкой становится агентом.</template></section><section class="slide number" data-title="Мозг без рук" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div><p class="kicker"><span class="block-badge">Блок 2</span>Модель сама по себе</p><h2>0 рук</h2><p class="lead">ChatGPT, Алиса, GigaChat, DeepSeek как модели: все знания мира и ни одной руки. Вопрос, ответ, поболтали. Наружу модель не выходит.</p></div><img class="shot" src="assets/img/u4-engine.webp" alt="Синий мотор на монтажной подставке в мастерской"></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>09 / 36</b></footer><template class="speaker-note">Двигатель на подставке мощный, но никуда не едет. Едет машина. Вот эту машину вокруг мозга и называют харнесом.</template></section><section class="slide orbitl" data-title="Харнес по кружкам" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div><p class="kicker"><span class="block-badge">Блок 2</span>Харнес = инженерная обвязка</p><h2>Из чего собрана машина</h2><p class="lead">В центре модель. Вокруг шесть частей обвязки. Без них модель только отвечает, с ними работает.</p></div><div class="orbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line data-step="1" x1="50" y1="50" x2="50" y2="14"/><line data-step="2" x1="50" y1="50" x2="85" y2="32"/><line data-step="3" x1="50" y1="50" x2="85" y2="68"/><line data-step="4" x1="50" y1="50" x2="50" y2="86"/><line data-step="5" x1="50" y1="50" x2="15" y2="68"/><line data-step="6" x1="50" y1="50" x2="15" y2="32"/></svg><div class="core"><b>Модель</b><span>мозг, двигатель</span></div><div class="orb" data-step="1" style="left:50%;top:14%"><i>01</i><b>Цикл работы</b><span>план, дело, проверка</span></div><div class="orb" data-step="2" style="left:85%;top:32%"><i>02</i><b>Инструменты</b><span>файлы, команды, браузер</span></div><div class="orb" data-step="3" style="left:85%;top:68%"><i>03</i><b>Правила</b><span>AGENTS.md, кто вы</span></div><div class="orb" data-step="4" style="left:50%;top:86%"><i>04</i><b>Память</b><span>чаты и выводы</span></div><div class="orb" data-step="5" style="left:15%;top:68%"><i>05</i><b>Разрешения</b><span>что без спроса</span></div><div class="orb" data-step="6" style="left:15%;top:32%"><i>06</i><b>Подключения</b><span>навыки, плагины</span></div></div></main><footer><span>Кружки появляются по стрелке, по одному</span><b>10 / 36</b></footer><template class="speaker-note">Ключевой слайд. Кружки по стрелке, на каждом пример из их бизнеса. 01 цикл: сам проверяет, что посчитал. 02 инструменты: открыл Excel, запустил программу. 03 правила: знает ваш тон и запреты. 04 память: помнит, что решили вчера. 05 разрешения: читать можно, отправить клиенту только после «да». 06 подключения: почта, CRM, Telegram и навыки, как с ними работать.</template></section><section class="slide poster" data-title="Харнесов много" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div><p class="kicker"><span class="block-badge">Блок 2</span>Харнесы на рынке</p><h2>Каждая компания сделала свою упряжь</h2><p class="lead">Codex у OpenAI, Claude Code у Anthropic, Kimi Code у Moonshot, DeepSeek Harness у DeepSeek. Открытые OpenCode и Qwen Code берут любую модель внутрь.</p><div class="agents"><span><img src="assets/logos/codex.svg" alt="">Codex</span><span><img src="assets/logos/claudecode.svg" alt="">Claude Code</span><span><img src="assets/logos/kimi.svg" alt="">Kimi Code</span><span><img src="assets/logos/deepseek.svg" alt="">DeepSeek Harness</span><span><img src="assets/logos/opencode.svg" alt="">OpenCode</span><span><img src="assets/logos/qwen.svg" alt="">Qwen Code</span></div></div><img class="shot" src="assets/img/u4-harness.webp" alt="Жгут синих и красных проводов на бетонном столе"></main><footer><span>Наш основной: Codex. Запасные: OpenCode, Kimi Code, DeepSeek Harness</span><b>11 / 36</b></footer><template class="speaker-note">Не грузить подробностями. Харнес это класс программ, как браузер: Chrome, Safari, Яндекс. Мы работаем в Codex. Claude Code из России банят аккаунты, поэтому не наш основной. Kimi Code и DeepSeek Harness китайские, работают без VPN, дешевле. OpenCode открытый: ставите и подключаете любую модель.</template></section><section class="slide blue" data-title="Мозг меняется, машина остаётся" data-block="2" style="--block:var(--neo-b2)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 2</span></header><main><div><p class="kicker"><span class="block-badge">Блок 2</span>Главное правило блока</p><h2>Мозг меняется. Машина остаётся</h2></div><div class="rows"><article><h3>Модель можно заменить</h3><p>Сегодня GPT в Codex, завтра DeepSeek или Kimi. Под капот ставится любой мозг.</p></article><article><h3>Обвязка ваша</h3><p>Папка, правила, ключи, навыки и проекты лежат у вас и переезжают в любой харнес.</p></article><article><h3>Забанили или кончились лимиты</h3><p>Подключили ту же папку к другому харнесу и работаете дальше с тем же агентом.</p></article><article><h3>Учимся собирать машину</h3><p>Кнопки у всех разные и меняются каждый месяц. Обвязка остаётся с вами навсегда.</p></article></div></main><footer><span>Синий слайд: главное правило блока</span><b>12 / 36</b></footer><template class="speaker-note">Базовое, что надо унести: мозг меняется, машина остаётся. Всё, что соберём сегодня, останется с вами при любой модели.</template></section><section class="slide section" data-title="Блок 3: Окружение" data-block="3" style="--block:var(--neo-b3)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 3</span></header><main><div class="big">03</div><div><p class="kicker">Блок 3 из 6　/　10 мин</p><h2>Одно окружение, где живёт всё</h2><p class="lead">Харнес живёт в папке. Теперь не облако чата помнит вас, а ваш компьютер.</p></div></main><footer><span>Блок 3 из 6　/　Одно окружение, где живёт всё</span><b>13 / 36</b></footer><template class="speaker-note">Окружение (environment) это одна рабочая папка. Отсюда и .env, файл окружения: в блоке 5.</template></section><section class="slide side" data-title="Окружение = одна папка" data-block="3" style="--block:var(--neo-b3)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 3</span></header><main><div class="side-photo"><img src="assets/img/u4-folder.webp" alt="Синий архивный короб с папками на столе"><span class="neo-tag" aria-hidden="true">03</span></div><div><p class="kicker"><span class="block-badge">Блок 3</span>Окружение　/　environment</p><h2>Одна папка на всю работу</h2><div class="rows"><article><h3>Проекты внутри</h3><p>Каждый проект своей папкой внутри окружения: КП, отчёты, приложения, базы.</p></article><article><h3>Правила в корне</h3><p>AGENTS.md и Кодекс.md лежат сверху. Агент читает их в каждом новом чате.</p></article><article><h3>Ключи рядом</h3><p>Файл .env в той же папке: любой проект берёт ключ оттуда.</p></article></div></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>14 / 36</b></footer><template class="speaker-note">Одна папка, не десять. Новичкам: Документы → папка «Окружение». У кого уже есть рабочая папка Codex, оставляем её.</template></section><section class="slide rowsl" data-title="Где теперь всё хранится" data-block="3" style="--block:var(--neo-b3)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 3</span></header><main><div><p class="kicker"><span class="block-badge">Блок 3</span>Где теперь всё хранится</p><h2>Всё у вас на компьютере</h2></div><div class="rows"><article data-step="1"><h3>Ваша папка</h3><p>Проекты, правила (AGENTS.md, Кодекс.md), ключи (.env), готовые файлы.</p></article><article data-step="2"><h3>Чаты</h3><p>Каждый разговор с агентом сохраняется файлом в скрытой папке .codex/sessions, по датам.</p></article><article data-step="3"><h3>Настройки, память, навыки</h3><p>Там же, в .codex: config.toml, memories, skills. Всё читается и копируется.</p></article><article data-step="4"><h3>Переезд за минуту</h3><p>Сохранили папку: сохранили агента. Открыли её в другом харнесе: работаете дальше.</p></article></div></main><footer><span>Mac: Cmd+Shift+точка показывает скрытые папки　/　Windows: «Вид» → «Скрытые элементы»</span><b>15 / 36</b></footer><template class="speaker-note">Показать у себя: Finder → домашняя папка → Cmd+Shift+точка → .codex. Папка sessions по годам, месяцам, дням. В блоке 4 агент сам покажет, где у него что лежит.</template></section><section class="slide compare" data-title="Было и стало" data-block="3" style="--block:var(--neo-b3)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 3</span></header><main><div><p class="kicker"><span class="block-badge">Блок 3</span>Что меняется</p><h2>Было облако. Стало окружение</h2></div><div class="cols"><div><h3>Было: чат</h3><p>Память и переписка в облаке сервиса. Файлы по разным местам, каждый раз заново объясняете, кто вы.</p><p>Сменили сервис: потеряли всё.</p></div><div><h3>Стало: окружение</h3><p>Одна папка у вас: правила, ключи, проекты, чаты, память. Агент читает её сам.</p><p>Сменили харнес: открыли ту же папку.</p></div></div></main><footer><span>Правая колонка: с сегодняшнего дня</span><b>16 / 36</b></footer><template class="speaker-note">Связать с блоком 2: машина остаётся, потому что она лежит в вашей папке.</template></section><section class="slide section" data-title="Блок 4: Codex" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div class="big">04</div><div><p class="kicker">Блок 4 из 6　/　25 мин</p><h2>Ставим Codex</h2><p class="lead">Приложение, вход, персонализация, мастер-инструкция и ревизия машины.</p></div></main><footer><span>Блок 4 из 6　/　Ставим Codex</span><b>17 / 36</b></footer><template class="speaker-note">Дальше всё руками. Темп по самому медленному, остальные идут в библиотеку.</template></section><section class="slide steps" data-title="От приложения до нового чата" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>Практика 1　/　вход</p><h2>От приложения до нового чата</h2></div><div class="stepline"><article data-step="1"><h3>Скачать</h3><p>Приложение ChatGPT для компьютера: chatgpt.com/download, Mac или Windows.</p></article><article data-step="2"><h3>Войти</h3><p>Своим аккаунтом ChatGPT. Нужна подписка Plus или выше.</p></article><article data-step="3"><h3>Открыть Codex</h3><p>В приложении переключиться в Codex. Включить VPN, если не пускает.</p></article><article data-step="4"><h3>Выбрать доступ</h3><p>Для начала: работа в выбранной папке. Больше доступа только под задачу.</p></article></div></main><footer><span>Ссылка на скачивание в шпаргалке, блок 4</span><b>18 / 36</b></footer><template class="speaker-note">Пройти по залу: у всех ли открылся Codex. Названия режимов доступа зависят от версии приложения.</template></section><section class="slide compare" data-title="Два текста, два места" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>Настраиваем агента</p><h2>Два текста, два места</h2></div><div class="cols"><div><h3>В настройки</h3><p>Персонализация. Постоянно задаёт, как агент с вами говорит и как проверяет свою работу.</p><p>Вставили один раз: работает в каждом чате.</p></div><div><h3>В новый чат</h3><p>Мастер-инструкция. Один раз проверяет и ставит четыре инструмента для работы.</p><p>Агент сам спросит разрешения на каждое изменение.</p></div></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>19 / 36</b></footer><template class="speaker-note">Сначала персонализация в настройки, потом проверка в новом чате, потом мастер-инструкция.</template></section><section class="slide promptl" data-title="Персонализация" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>в Codex: Настройки → Персонализация</p><h2>Персонализация в настройки</h2><p class="lead">Я говорю обычным языком, агент работает как сильная инженерная команда и объясняет, что сделал.</p><a class="open" href="handout.html#pr-persona" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: Настройки → Персонализация</b><pre>Я не программист. Я могу не знать, что такое терминал, Git, backend, API...
+.orbit line{stroke:var(--line);stroke-width:3;vector-effect:non-scaling-stroke}
+.orbit .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;height:250px;border-radius:50%;background:var(--acc);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.orbit .core b{font-size:46px;font-weight:500;line-height:1}
+.orbit .core span{font-size:24px;margin-top:8px}
+.orbit .orb{position:absolute;transform:translate(-50%,-50%);width:210px;height:210px;border-radius:50%;background:#1c2122;border:2px solid var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.orbit .orb i{font:500 20px/1 var(--mono);font-style:normal;color:var(--acc)}
+.orbit .orb b{font-size:28px;line-height:1.1;margin:8px 0 4px;font-weight:500;color:var(--paper)}
+.orbit .orb span{font-size:22px;line-height:1.2;color:var(--mut2)}
+</style></head>
+<body>
+<div id="rot">Слайды для большого экрана. Удобнее смотреть, повернув телефон горизонтально</div>
+<div id="viewport"><div id="stage">
+<section class="slide mz" data-title="мозгИИ" data-norh>
+<div class="halo l"></div><div class="halo r"></div>
+<div class="bw"><img class="brain" src="assets/mozg/brain.png" alt="Мозг: человек и ИИ"><canvas class="fx" aria-hidden="true"></canvas></div>
+<script src="assets/mozg/fx.js"></script><script>initBrainFx(document.currentScript.closest(".slide").querySelector(".bw"));</script>
+<div class="brand"><i></i>neovida · нейропросвещение</div>
+<div class="club2"><img src="assets/web/fc-logo-200.webp" alt="FOUNDER CLUB">Спецкурс для клуба FOUNDER</div>
+<div class="copy">
+  <div class="kick"><i></i>Спецкурс · 8 занятий</div>
+  <h1>мозг<span class="ii">ИИ</span></h1>
+  <div class="rule"></div>
+  <p class="lead">Думать <em>вместе</em> с <em class="t">ИИ</em></p>
+  <div class="meta2">
+    <div><span>Формат</span><b>Очно, Уфа</b></div>
+    <div><span>Занятий</span><b>8 × 2 часа</b></div>
+    <div><span>Путь</span><b>от основ до агентов</b></div>
+    <div><span>Финал</span><b>цифровой офис</b></div>
+  </div>
+</div>
+<div class="notes-src"><p>Название всего курса: мозгИИ. Одна половина мозга живая, вторая нейросеть. Главный посыл всех восьми занятий: думать вместе с ИИ, а не отдавать ему думать. Следующий слайд: сегодняшнее занятие, кодер-агент и харнес.</p></div>
+</section>
+<section class="slide cover" data-title="Обложка" data-norh>
+<img class="bg" data-src="assets/web/fc3-cover-1920.webp" alt="">
+<div class="shade-l"></div>
+<div class="meta"><span class="club"><img data-src="assets/web/fc-logo-200.webp" alt="FOUNDER CLUB">мозгИИ · спецкурс для клуба FOUNDER · 09.12.2026</span><span>Занятие 4 из 8</span></div>
+<div class="box">
+  <h1><span class="acc">Кодер-агент<br>и харнес</span></h1>
+  <p class="sub">Из чего собрана машина вокруг модели, и как поставить её себе: Codex, одно окружение, ключи, ваши правила</p>
+  <div class="who"><b>Альберт Валеев</b><span>основатель школы ИИ neovida.ai<br>автор методики <nw>«ИИ-мышление»</nw></span></div>
+</div>
+<div class="notes-src"><p>Пока рассаживаются: ноутбуки открыты, ChatGPT открыт, зарядки рядом. Сегодня ставим Codex каждому, без ноутбука это не пройти. Первая фраза: «Сегодня первая точка входа в кодер-агента: понимаем, что это и из чего собрано, и ставим себе целиком».</p></div>
+</section>
+<section class="slide lad" data-title="Ступени">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span>03 / 44</span></div>
+<div class="head"><div class="lab">Где мы на маршруте</div><h2>Сегодня первая точка входа в кодер-агента</h2></div>
+<div class="steps"><div class="st done" style="height:300px"><div class="n">1</div><i>25.11 · ср</i><b>Основы ИИ</b></div><div class="st done" style="height:360px"><div class="n">2</div><i>02.12 · ср</i><b>Промпт-инженерия</b></div><div class="st done" style="height:420px"><div class="n">3</div><i>04.12 · пт</i><b>Платформа и Codex</b></div><div class="st on" style="height:480px"><div class="n">4</div><i>09.12 · сегодня</i><b>Кодер-агент и харнес</b></div><div class="st " style="height:540px"><div class="n">5</div><i>дальше</i><b>Навыки и плагины в Codex</b></div><div class="st " style="height:600px"><div class="n">6</div><i>дальше</i><b>Приложение от А до Я</b></div><div class="st " style="height:660px"><div class="n">7</div><i>дальше</i><b>Агенты и цифровые сотрудники</b></div><div class="st " style="height:720px"><div class="n">8</div><i>дальше</i><b>Цифровой офис</b></div></div>
+<div class="base"><span>Среда и пятница · 09:00–11:00 · Верхнеторговая площадь, 4, офис 1408</span><span>Промпт-инженерия работает на каждой ступени</span></div>
+<div class="notes-src"><p>В пятницу дошли до Codex, но не ставили. Сегодня фундамент: что такое кодер-агент и харнес, и ставим Codex целиком, со всем окружением.</p></div>
+</section>
+<section class="slide std took" data-title="Что унесёте сегодня">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span>04 / 44</span></div>
+<div class="box">
+  <div class="lab">К 11:00 у каждого</div>
+  <h2>Что останется у вас после занятия</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Понимание харнеса</b><span>Из чего собрана машина вокруг модели</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Codex на ноутбуке</b><span>Персонализация и четыре инструмента</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Одно окружение</b><span>Папка, где живёт всё, и сейф .env для ключей</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Агент знает вас</b><span>AGENTS.md и Кодекс.md в корне папки</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">И пятое: <span class="s">первый инструмент, который Codex соберёт под вашу задачу</span></p>
+</div>
+<div class="notes-src"><p>Темп высокий, практики короткие. Что не успеем, в шпаргалке пошагово, доделать до пятницы 11.12.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 1 · Из чата в кодер-агента" data-norh>
 
-Если я пишу обычным языком «хочу сайт», «ошибка», «проверь», Codex сам переводит это в правильный рабочий процесс.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>20 / 36</b></footer><template class="speaker-note">Вставить в настройки, сохранить, открыть новый чат и отправить проверку из шпаргалки.</template></section><section class="slide rowsl" data-title="Четыре инструмента" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>Что поставит мастер-инструкция</p><h2>Четыре инструмента для работы</h2></div><div class="rows"><article><h3>Superpowers</h3><p>Навыки для плана, сборки и проверки: сначала вопросы и план, потом работа.</p></article><article><h3>Context7</h3><p>Свежая документация по программам, чтобы агент не выдумывал.</p></article><article><h3>Sequential Thinking</h3><p>Разбор сложной задачи по шагам.</p></article><article><h3>Playwright</h3><p>Агент сам открывает браузер и проверяет результат как пользователь.</p></article></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>21 / 36</b></footer><template class="speaker-note">Superpowers даёт навыки. Остальные три подключаются как MCP, это «пропуска» к инструментам. Это и есть части харнеса из кружков.</template></section><section class="slide promptl" data-title="Мастер-инструкция" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>в Codex: новый чат</p><h2>Мастер-инструкция в новый чат</h2><p class="lead">Агент проверяет, что уже стоит, показывает план и ставит инструменты только после вашего «да».</p><a class="open" href="handout.html#pr-master" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат</b><pre>Сначала проверь, какие инструменты уже доступны.
-Перечисли точные изменения и дождись моего согласия.
+<div class="box"><div class="n">Блок 1 из 7</div><h1>Из чата в кодер-агента</h1><p class="sub">Мозг тот же, а у агента есть руки и ваш компьютер</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r on"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r"><i>02</i><span>Харнес</span></div><div class="r"><i>03</i><span>Одно окружение</span></div><div class="r"><i>04</i><span>Ставим Codex</span></div><div class="r"><i>05</i><span>Папка и ключи .env</span></div><div class="r"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 1 из 7: Из чата в кодер-агента. Мозг тот же, а у агента есть руки и ваш компьютер.</p></div>
+</section>
+<section class="slide light std ibox" data-title="Работа и Codex">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 1 · Из чата в кодер-агента</span><span>06 / 44</span></div>
+<div class="box">
+  <div class="lab">Codex · чем отличается</div>
+  <h2>Тот же агент, только у вас на компьютере</h2>
+  <div class="row">
+    <div class="c"><i>Чат</i><b>Отвечает</b><span>Вы спросили, он ответил. Файлы приносите сами</span></div><div class="ar">→</div>
+    <div class="c"><i>Работа</i><b>Делает в облаке</b><span>Длинная задача до готового файла на серверах OpenAI</span></div><div class="ar">→</div>
+    <div class="c bx"><i>Codex</i><b>Строит у вас</b><span>Ваша папка, ваши файлы, ваши правила. Собирает инструменты и проверяет их сам</span></div>
+  </div>
+  <p class="punch2" data-step="1">Codex не только для программистов. <span class="s">Это агент, которому вы даёте папку и правила, а дальше говорите обычным языком</span></p>
+</div>
+<div class="notes-src"><p>Главная мысль блока: у кого Codex уже стоит (по анкетам четверо), помогают соседям. Ставим за четыре шага, на Mac и Windows одинаково. Вход тем же аккаунтом ChatGPT, что в браузере.</p></div>
+</section>
+<section class="slide std took" data-title="Что такое кодер-агент">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 1 · Из чата в кодер-агента</span><span>07 / 44</span></div>
+<div class="box">
+  <div class="lab">Кодер-агент · что это</div>
+  <h2>Сотрудник, который живёт в вашем компьютере</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Работает в вашей папке</b><span>Видит файлы, которые вы ему открыли. Только там, где разрешили</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Код это его руки</b><span>«Кодер» не значит «для программистов». Код он пишет сам, чтобы сделать вашу задачу</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Делает до результата</b><span>План, действие, проверка. По кругу, пока не готово</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Помнит вас</b><span>Ваши правила лежат файлом в папке, он читает их в каждом чате</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">От вас задача обычными словами и проверка результата. <span class="s">Двенадцать задач для первой недели в шпаргалке</span></p>
+</div>
+<div class="notes-src"><p>Главное: вы говорите обычным языком, код агент пишет сам. Claude Code, Codex, Kimi Code: всё это кодер-агенты.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 2 · Харнес" data-norh>
 
-Цель: Superpowers, Context7,
-Sequential Thinking, Playwright.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>22 / 36</b></footer><template class="speaker-note">Агент будет спрашивать разрешения: читаем, что просит, и соглашаемся. Ключи и пароли он просить не должен.</template></section><section class="slide promptl" data-title="Ревизия машины" data-block="4" style="--block:var(--neo-b4)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 4</span></header><main><div><p class="kicker"><span class="block-badge">Блок 4</span>в Codex: новый чат</p><h2>Ревизия моей машины</h2><p class="lead">Агент сам показывает, из чего собран его харнес и где на вашем компьютере лежат чаты, настройки, память и навыки.</p><a class="open" href="handout.html#pr-harness" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат</b><pre>Проведи ревизию своей машины, то есть харнеса.
-Ничего не меняй, только расскажи:
-модель, инструменты, навыки,
-где лежат мои чаты, настройки, память.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>23 / 36</b></footer><template class="speaker-note">Тут кружки из блока 2 оживают: агент сам называет свои части и показывает пути. Попросить одного человека прочитать ответ вслух.</template></section><section class="slide section" data-title="Блок 5: Папка и .env" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div class="big">05</div><div><p class="kicker">Блок 5 из 6　/　20 мин</p><h2>Рабочая папка и ключи .env</h2><p class="lead">Создаём окружение и кладём в него сейф для ключей.</p></div></main><footer><span>Блок 5 из 6　/　Рабочая папка и ключи .env</span><b>24 / 36</b></footer><template class="speaker-note">Если у кого-то уже есть рабочая папка Codex, оставляем её и не плодим новую.</template></section><section class="slide steps" data-title="Рабочая папка" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div><p class="kicker"><span class="block-badge">Блок 5</span>Практика 3　/　окружение</p><h2>Открываем одну папку</h2></div><div class="stepline"><article data-step="1"><h3>Создать</h3><p>Документы → новая папка «Окружение». Уже есть рабочая папка: берём её.</p></article><article data-step="2"><h3>Добавить</h3><p>В Codex выбрать эту папку как проект.</p></article><article data-step="3"><h3>Новый чат внутри</h3><p>Открыть новый чат именно в этой папке.</p></article><article data-step="4"><h3>Сверить</h3><p>Отправить проверку папки из шпаргалки: агент называет путь и файлы.</p></article></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>25 / 36</b></footer><template class="speaker-note">Самая частая ошибка: чат открыт не в той папке. Проверка пути решает это сразу.</template></section><section class="slide side flip" data-title="Что такое .env" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div class="side-photo"><img src="assets/img/u4-keys.webp" alt="Синий ключник с ключами на красных бирках"><span class="neo-tag" aria-hidden="true">05</span></div><div><p class="kicker"><span class="block-badge">Блок 5</span>.env　/　environment</p><h2>.env это файл окружения</h2><div class="rows"><article><h3>Откуда имя</h3><p>ENV от environment, окружение. Файл настроек вашего окружения: ключи и пароли для программ.</p></article><article><h3>Почему точка</h3><p>Точка в начале имени делает файл скрытым. Его не видно в обычном окне, случайно не отправите.</p></article><article><h3>Что внутри</h3><p>По строке на ключ: ИМЯ=значение. Например TELEGRAM_BOT_TOKEN=... Без пробелов и кавычек.</p></article></div></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>26 / 36</b></footer><template class="speaker-note">Альберт честно: «я тоже долго не понимал, почему ENV». Ответ: environment, окружение. Наша папка и есть окружение, .env её настройки.</template></section><section class="slide rowsl" data-title="Почему не Word" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div><p class="kicker"><span class="block-badge">Блок 5</span>Почему не Word и не заметка</p><h2>Ключ живёт в .env</h2></div><div class="rows"><article data-step="1"><h3>Программы читают его сами</h3><p>Это общий стандарт: любой агент и любая программа знают, где искать ключи и как их прочитать.</p></article><article data-step="2"><h3>Ключ не светится</h3><p>Агент берёт ключ из файла и не печатает его в чат, в отчёты и на экран при показе.</p></article><article data-step="3"><h3>Не уходит в интернет</h3><p>Строка .env в .gitignore: файл никогда не попадёт в git и в облако вместе с проектом.</p></article><article data-step="4"><h3>Один на всё окружение</h3><p>Вставили ключ один раз: им пользуются все проекты папки.</p></article></div></main><footer><span>Ключ = пароль от сервиса. В чат и на экран не показываем никогда</span><b>27 / 36</b></footer><template class="speaker-note">Word и заметки читает человек, .env читает программа. Ключ в Word легко переслать, вставить в чат, показать на экране. Ключ это как пароль от банка.</template></section><section class="slide rowsl" data-title="Что такое ключ" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div><p class="kicker"><span class="block-badge">Блок 5</span>Ключ доступа　/　API-ключ</p><h2>Ключ это пропуск агента к сервису</h2></div><div class="rows"><article><h3>Боты и мессенджеры</h3><p>Токен Telegram-бота от BotFather: агент отвечает клиентам от имени бота.</p></article><article><h3>Другие модели</h3><p>Ключи DeepSeek, OpenRouter, Яндекс: второй мозг под капот, дешевле и без VPN.</p></article><article><h3>CRM и учёт</h3><p>amoCRM, Битрикс24, МойСклад: агент читает сделки, остатки, заказы.</p></article><article><h3>Сервисы</h3><p>Apify для соцсетей, ЮKassa для оплат, Google для таблиц и календаря.</p></article></div></main><footer><span>12 ключей и где их взять: шпаргалка → Библиотека</span><b>28 / 36</b></footer><template class="speaker-note">Двенадцать примеров ключей и где их взять: в шпаргалке, библиотека «Ключи для .env».</template></section><section class="slide promptl" data-title="Промпт .env" data-block="5" style="--block:var(--neo-b5)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 5</span></header><main><div><p class="kicker"><span class="block-badge">Блок 5</span>в Codex: новый чат в рабочей папке</p><h2>Создаём сейф для ключей</h2><p class="lead">Агент объясняет, создаёт .env, .env.example и .gitignore, показывает, как открыть файл. Ключи вставляете сами.</p><a class="open" href="handout.html#pr-env" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат в рабочей папке</b><pre>Создай в корне этой рабочей папки файл .env
-для моих ключей доступа к сервисам.
+<div class="box"><div class="n">Блок 2 из 7</div><h1>Харнес</h1><p class="sub">Упряжь вокруг модели: из чего собрана машина</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r on"><i>02</i><span>Харнес</span></div><div class="r"><i>03</i><span>Одно окружение</span></div><div class="r"><i>04</i><span>Ставим Codex</span></div><div class="r"><i>05</i><span>Папка и ключи .env</span></div><div class="r"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 2 из 7: Харнес. Упряжь вокруг модели: из чего собрана машина.</p></div>
+</section>
+<section class="slide std took" data-title="Харнес это упряжь">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 2 · Харнес</span><span>09 / 44</span></div>
+<div class="box">
+  <div class="lab">Харнес · harness по-английски</div>
+  <h2>Харнес это упряжь</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Дословно: упряжь</b><span>Модель это лошадь: сильная, но сама никуда не повезёт. Упряжь направляет силу туда, куда нужно вам</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>В машине: жгут проводов</b><span>Связывает двигатель с рулём и колёсами. Без него мотор ревёт на месте</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>В ИИ: инженерная обвязка</b><span>Правила, инструменты, разрешения и проверка вокруг модели</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Модель + харнес = агент</b><span>Ассистент с упряжью и руками становится агентом: он действует</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">ChatGPT, Алиса, GigaChat, DeepSeek как модели: все знания мира и ни одной руки. <span class="s">Руки даёт харнес</span></p>
+</div>
+<div class="notes-src"><p>Сначала перевод: упряжь. Потом жгут проводов. Потом по-взрослому: инженерная обвязка. Вывод: ассистент с упряжкой становится агентом.</p></div>
+</section>
+<section class="slide orbitl" data-title="Харнес по кружкам">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 2 · Харнес</span><span>10 / 44</span></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Харнес · инженерная обвязка</div>
+    <h2>Из чего собрана машина</h2>
+    <p class="lead">В центре модель. Вокруг шесть частей обвязки. Без них модель только отвечает, с ними работает</p>
+  </div>
+  <div class="orbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line data-step="1" x1="50" y1="50" x2="50" y2="14"/><line data-step="2" x1="50" y1="50" x2="85" y2="32"/><line data-step="3" x1="50" y1="50" x2="85" y2="68"/><line data-step="4" x1="50" y1="50" x2="50" y2="86"/><line data-step="5" x1="50" y1="50" x2="15" y2="68"/><line data-step="6" x1="50" y1="50" x2="15" y2="32"/></svg>
+  <div class="core"><b>Модель</b><span>мозг, двигатель</span></div><div class="orb" data-step="1" style="left:50%;top:14%"><i>01</i><b>Цикл работы</b><span>план, дело, проверка</span></div><div class="orb" data-step="2" style="left:85%;top:32%"><i>02</i><b>Инструменты</b><span>файлы, команды, браузер</span></div><div class="orb" data-step="3" style="left:85%;top:68%"><i>03</i><b>Правила</b><span>AGENTS.md, кто вы</span></div><div class="orb" data-step="4" style="left:50%;top:86%"><i>04</i><b>Память</b><span>чаты и выводы</span></div><div class="orb" data-step="5" style="left:15%;top:68%"><i>05</i><b>Разрешения</b><span>что без спроса</span></div><div class="orb" data-step="6" style="left:15%;top:32%"><i>06</i><b>Подключения</b><span>навыки, плагины</span></div></div>
+</div>
+<div class="notes-src"><p>Ключевой слайд. Кружки по стрелке, на каждом пример из их бизнеса. 01 цикл: сам проверяет, что посчитал. 02 инструменты: открыл Excel, запустил программу. 03 правила: знает ваш тон и запреты. 04 память: помнит, что решили вчера. 05 разрешения: читать можно, отправить клиенту только после «да». 06 подключения: почта, CRM, Telegram и навыки, как с ними работать.</p></div>
+</section>
+<section class="slide light std" data-title="Харнесов много">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 2 · Харнес</span><span>11 / 44</span></div>
+<div class="box">
+  <div class="lab">Харнесы на рынке</div>
+  <h2>Каждая компания сделала свою упряжь</h2>
+  <div class="grid g3 mid">
+    <div class="c"><i class="a">OpenAI</i><b>Codex</b><span>Наш основной. Ставим сегодня</span></div>
+    <div class="c" data-step="1"><i class="a">Anthropic</i><b>Claude Code</b><span>Сильный, но из России банят аккаунты</span></div>
+    <div class="c" data-step="2"><i class="a">Moonshot · DeepSeek</i><b>Kimi Code, DeepSeek Harness</b><span>Китайские, без VPN, дешевле. Запасной двигатель</span></div>
+  </div>
+  <p class="punch2" data-step="3">Открытые OpenCode и Qwen Code берут любую модель внутрь. <span class="s">Харнес это класс программ, как браузер: Chrome, Safari, Яндекс</span></p>
+</div>
+<div class="notes-src"><p>Не грузить подробностями. Мы работаем в Codex. Claude Code из России банят. Kimi Code и DeepSeek Harness китайские, работают без VPN. OpenCode открытый: ставите и подключаете любую модель.</p></div>
+</section>
+<section class="slide std took" data-title="Мозг меняется, машина остаётся">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 2 · Харнес</span><span>12 / 44</span></div>
+<div class="box">
+  <div class="lab">Главное правило блока</div>
+  <h2>Мозг меняется. Машина остаётся</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Модель можно заменить</b><span>Сегодня GPT в Codex, завтра DeepSeek или Kimi под капотом</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Обвязка ваша</b><span>Папка, правила, ключи, навыки и проекты лежат у вас</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Забанили или кончились лимиты</b><span>Подключили ту же папку к другому харнесу и работаете дальше</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Учимся собирать машину</b><span>Кнопки меняются каждый месяц, обвязка остаётся с вами</span></div></div>
+  </div>
+</div>
+<div class="notes-src"><p>Базовое, что надо унести: мозг меняется, машина остаётся.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 3 · Одно окружение" data-norh>
 
-.env, .env.example, .gitignore.
-Ключи я вставлю сам. В чат не выводи.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>29 / 36</b></footer><template class="speaker-note">Если ключа пока нет ни одного, всё равно создаём файл с пустыми строками: на следующих уроках подключим бота и сервисы.</template></section><section class="slide section" data-title="Блок 6: Правила" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div class="big">06</div><div><p class="kicker">Блок 6 из 6　/　35 мин</p><h2>Правила агента и первый проект</h2><p class="lead">Агент берёт у вас два интервью и с этого момента работает «как вы».</p></div></main><footer><span>Блок 6 из 6　/　Правила агента и первый проект</span><b>30 / 36</b></footer><template class="speaker-note">Самый длинный блок. Интервью отвечаем голосом или коротко, агент разберётся сам.</template></section><section class="slide rowsl" data-title="Два файла правил" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div><p class="kicker"><span class="block-badge">Блок 6</span>Фундамент харнеса</p><h2>Два файла, и агент знает вас</h2></div><div class="rows"><article data-step="1"><h3>AGENTS.md</h3><p>Ваша работа: кто вы, дело, люди вокруг, что отдаёте агенту, где теряете деньги, как писать от вашего имени.</p></article><article data-step="2"><h3>Кодекс.md</h3><p>Вы как человек: где вы сейчас, ценности, цели, принципы. Фундамент для всех советов агента.</p></article><article data-step="3"><h3>Проверка</h3><p>Новый чат: «что ты знаешь обо мне?». Агент отвечает только из двух файлов.</p></article><article data-step="4"><h3>Первый проект</h3><p>Агент предлагает десять инструментов под ваши боли. Берёте один и собираете за вечер.</p></article></div></main><footer><span>Урок 4　/　Кодер-агент и харнес</span><b>31 / 36</b></footer><template class="speaker-note">Порядок как в «Новой реальности»: AGENTS.md, Кодекс.md, проверка, проект. Ничего не пропускаем.</template></section><section class="slide promptl" data-title="Интервью AGENTS.md" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div><p class="kicker"><span class="block-badge">Блок 6</span>в Codex: новый чат в рабочей папке</p><h2>Интервью для AGENTS.md</h2><p class="lead">Агент задаёт вопросы по одному, с примерами. Отвечаете коротко, голосом. Потом вторым промптом упаковывает файл.</p><a class="open" href="handout.html#pr-agents-int" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат в рабочей папке</b><pre>Ты мой рабочий агент в этой папке.
-Сейчас ты возьмёшь у меня интервью,
-а потом соберёшь из ответов AGENTS.md.
+<div class="box"><div class="n">Блок 3 из 7</div><h1>Одно окружение</h1><p class="sub">Где теперь живёт всё: проекты, правила, чаты, память</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r done"><i>02</i><span>Харнес</span></div><div class="r on"><i>03</i><span>Одно окружение</span></div><div class="r"><i>04</i><span>Ставим Codex</span></div><div class="r"><i>05</i><span>Папка и ключи .env</span></div><div class="r"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 3 из 7: Одно окружение. Где теперь живёт всё: проекты, правила, чаты, память.</p></div>
+</section>
+<section class="slide ig wide" data-title="Codex в вашей папке">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 3 · Одно окружение</span><span>14 / 44</span></div>
+<img class="bg" data-src="assets/web/ig3-folder-1920.webp" alt="">
+<div class="head"><div class="lab">Папка и правила</div><h2>Одна папка на всё. Проекты лежат внутри</h2></div>
 
-Вопросы по одному.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>32 / 36</b></footer><template class="speaker-note">После интервью второй промпт «упакуй в AGENTS.md». Файл появится в корне папки.</template></section><section class="slide promptl" data-title="Интервью Кодекс.md" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div><p class="kicker"><span class="block-badge">Блок 6</span>в Codex: новый чат той же папки</p><h2>Интервью для Кодекс.md</h2><p class="lead">Документ о вас как о человеке: где вы сейчас, что важно, куда идёте. Про работу второй раз не спрашивает.</p><a class="open" href="handout.html#pr-code-int" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат той же папки</b><pre>Прочитай AGENTS.md в этой папке.
-Теперь соберём документ обо мне
-как о человеке: кто я, что для меня
-важно и куда я иду.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>33 / 36</b></footer><template class="speaker-note">Можно говорить «пропусти». Не успели на уроке: домашка, это самое ценное из сегодняшнего.</template></section><section class="slide promptl" data-title="Проверка файлов" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div><p class="kicker"><span class="block-badge">Блок 6</span>в Codex: новый чат рабочей папки</p><h2>Агент знает вас?</h2><p class="lead">Новый чат и один вопрос. Если ответ общий, проверяем имена файлов и папку.</p><a class="open" href="handout.html#pr-verify" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат рабочей папки</b><pre>Что ты знаешь обо мне?
-Только из AGENTS.md и Кодекс.md
-в этой папке, ничего не додумывая.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>34 / 36</b></footer><template class="speaker-note">Сильный ответ приводит конкретную цель или правило. Общий ответ: чат не в той папке или имя файла не то.</template></section><section class="slide promptl" data-title="Первый проект" data-block="6" style="--block:var(--neo-b6)"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Блок 6</span></header><main><div><p class="kicker"><span class="block-badge">Блок 6</span>в Codex: новый чат рабочей папки</p><h2>Десять инструментов под вас</h2><p class="lead">Агент читает оба файла и предлагает десять инструментов, которые соберёт за вечер. Выбираете номер.</p><a class="open" href="handout.html#pr-project" target="_blank" rel="noopener">Открыть и скопировать полный промпт →</a></div><div class="neo-prompt"><b>Копируем　/　в Codex: новый чат рабочей папки</b><pre>Прочитай AGENTS.md и Кодекс.md.
-Предложи мне десять инструментов,
-которые ты можешь собрать для меня
-прямо здесь, за один вечер.</pre></div></main><footer><span>Полный промпт в шпаргалке, кнопка «Копировать»</span><b>35 / 36</b></footer><template class="speaker-note">Дальше «Беру номер N» или «хочу своё». Вопросы, ТЗ, ваше «да», сборка.</template></section><section class="slide final" data-title="Итог"><header><strong>neovida · Нейропросвещение</strong><span>мозгИИ　/　Итог</span></header><main><div class="final-info"><div class="final-title"><p class="kicker">Итог урока</p><h2>Машина<br>собрана</h2><p class="fee"><b>до пятницы</b> доделать всё по шпаргалке</p></div><div class="rows"><article><h3>Codex стоит и настроен</h3><p>Персонализация, четыре инструмента, ревизия машины.</p></article><article><h3>Окружение и сейф</h3><p>Одна папка, .env с ключами, .gitignore.</p></article><article><h3>Агент знает вас</h3><p>AGENTS.md, Кодекс.md, первый проект в работе.</p></article></div></div><figure><img src="assets/img/u4-install.webp" alt="Ноутбук и открытый синий ящик с инструментами"></figure></main><footer><span>Пятница, 11 декабря, 9:00</span><b>36 / 36</b></footer><template class="speaker-note">Домашка: всё, что не успели, по шпаргалке до пятницы 11.12. В пятницу начинаем с того, что агент уже знает каждого.</template></section></div></div><nav id="toolbar" aria-label="Управление презентацией"><div id="progress"></div><button id="prev" aria-label="Назад">←</button><output id="counter"></output><button id="next" aria-label="Вперёд">→</button><button id="menu">Слайды</button><a href="handout.html" target="_blank" rel="noopener">Шпаргалка + библиотека</a><button id="noteBtn">Заметки</button><button id="full">На весь экран</button></nav><dialog id="overview" aria-label="Все слайды"><header><h2>Все слайды</h2><button data-close>Закрыть</button></header><div id="overviewGrid"></div></dialog><dialog id="notesDialog" aria-label="Заметки ведущего"><header><h2>Заметки ведущего</h2><button data-close>Закрыть</button></header><p id="notes"></p></dialog><script src="deck.js"></script></body></html>
+
+<div class="notes-src"><p>Одно окружение на человека: одна папка, в её корне AGENTS.md, проекты это папки внутри. Codex их создаёт сам. Кто уже работал в Codex, оставляет свою папку. Остальным: создать папку, например <nw>«ИИ-работа»</nw>, в Документах и выбрать её в Codex.</p></div>
+</section>
+<section class="slide std took" data-title="Где теперь всё хранится">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 3 · Одно окружение</span><span>15 / 44</span></div>
+<div class="box">
+  <div class="lab">Одно окружение · где что лежит</div>
+  <h2>Теперь всё у вас на компьютере</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Ваша папка</b><span>Проекты, правила AGENTS.md и Кодекс.md, ключи .env, готовые файлы</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Чаты</b><span>Каждый разговор сохраняется файлом в скрытой папке .codex/sessions, по датам</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Настройки, память, навыки</b><span>Там же, в .codex: config.toml, memories, skills</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Переезд за минуту</b><span>Сохранили папку: сохранили агента. Открыли в другом харнесе: работаете дальше</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">Было: память в облаке чата. <span class="s">Стало: одно окружение у вас, его читает любой харнес</span></p>
+</div>
+<div class="notes-src"><p>Показать у себя: Finder, домашняя папка, Cmd+Shift+точка, папка .codex, sessions по годам, месяцам, дням. В блоке 4 агент сам покажет, где у него что лежит.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 4 · Ставим Codex" data-norh>
+
+<div class="box"><div class="n">Блок 4 из 7</div><h1>Ставим Codex</h1><p class="sub">Приложение, вход, персонализация, мастер-инструкция</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r done"><i>02</i><span>Харнес</span></div><div class="r done"><i>03</i><span>Одно окружение</span></div><div class="r on"><i>04</i><span>Ставим Codex</span></div><div class="r"><i>05</i><span>Папка и ключи .env</span></div><div class="r"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 4 из 7: Ставим Codex. Приложение, вход, персонализация, мастер-инструкция.</p></div>
+</section>
+<section class="slide std took" data-title="От приложения до нового чата">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>17 / 44</span></div>
+<div class="box">
+  <div class="lab">Codex · ставим за четыре шага</div>
+  <h2>От скачивания до первого чата за пять минут</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Скачать</b><span>chatgpt.com/download, приложение ChatGPT для Mac или Windows</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Войти</b><span>Тем же аккаунтом, что в браузере. Не вторым пустым</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Открыть Codex</b><span>Слева вверху переключатель ChatGPT / Codex</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Новый чат</b><span>Внизу видны выбор папки и режим доступа</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">Приложение уже стоит? <span class="s">Обновите его: меню приложения → «Проверить обновления»</span></p>
+</div>
+<div class="notes-src"><p>Частая ошибка: вход через Google попал на второй, пустой аккаунт, и «он ничего про меня не помнит». Проверить имя в левом нижнем углу. Приложение запоминает последний проект, новый чат может молча открыться внутри него.</p></div>
+</section>
+<section class="slide std" data-title="Доступ под задачу">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>18 / 44</span></div>
+<div class="box">
+  <div class="lab">Codex · режим доступа</div>
+  <h2>Доступ выбираем под задачу, как ключи сотруднику</h2>
+  <div class="grid g3 mid">
+    <div class="c"><i class="a">Чтение</i><b>Только смотрит</b><span>Знакомство с папкой, разбор материалов. Ничего не меняет</span></div>
+    <div class="c on" data-step="1"><i class="a">Доступ к проекту</i><b>Работает в вашей папке</b><span>Для сегодняшней практики. Создаёт и правит файлы только внутри неё</span></div>
+    <div class="c" data-step="2"><i class="a">Расширенный</i><b>Сначала «зачем»</b><span>Выясните, какое действие нужно и почему, потом разрешайте</span></div>
+  </div>
+  <p class="punch2" data-step="3">Агент спрашивает разрешение? <span class="s">Читайте, что он хочет сделать. Это ваша подпись под его действием</span></p>
+</div>
+<div class="notes-src"><p>Названия режимов зависят от версии приложения. Сегодня у всех «доступ к проекту». Справка: learn.chatgpt.com/docs/agent-approvals-security</p></div>
+</section>
+<section class="slide pr2" data-title="Практика 1">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>19 / 44</span></div>
+<div class="tm">8<small>мин</small></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Практика 1 · Codex у каждого</div>
+    <h2>Поставьте и откройте Codex</h2>
+    <div class="steps"><div class="s"><i>1</i><b>Скачайте приложение ChatGPT: <u>chatgpt.com/download</u></b></div><div class="s" data-step="2"><i>2</i><b>Войдите своим аккаунтом, слева вверху переключитесь на Codex</b></div><div class="s" data-step="3"><i>3</i><b>Новый чат, режим «доступ к проекту». Сосед помогает соседу</b></div></div>
+    <p class="done"><b>Готово, если</b> у вас открыт новый чат Codex и виден режим доступа</p>
+  </div>
+  <div class="r">
+    <div class="qr"><img data-src="assets/web/qr-handout4-600.webp" alt="QR-код шпаргалки"></div>
+    <p><b>Шпаргалка · Ставим Codex</b></p>
+    <div class="url">materials.neovida.ai/<br>founder-club/urok-4/handout.html</div>
+  </div>
+</div>
+<div class="notes-src"><p>8 минут, самая важная практика урока. Ходим по залу. У кого Codex уже стоит, обновляют приложение и помогают соседу. На Zoom: попросить показать экран. Не встало за 8 минут: дальше идём вместе, после урока доставим.</p></div>
+</section>
+<section class="slide light duo" data-title="Два текста, два места">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>20 / 44</span></div>
+<div class="box">
+  <div class="lab">Ставим Codex · настраиваем агента</div>
+  <h2>Два текста: один в настройки, другой в новый чат</h2>
+  <div class="cards"><div class="pp"><div class="h"><span>В настройки</span><b>Настройки Codex → персонализация</b></div><div class="t">Персонализация ученика</div><div class="gist"><p>Я не программист, говорю <b>обычным языком</b></p><p>Ты переводишь это в правильный рабочий процесс</p><p>Делаешь маленькими шагами, <b>проверяешь и объясняешь</b></p></div><div class="w">Постоянно задаёт стиль общения и рабочие привычки</div><span class="copy">Полный текст в шпаргалке</span></div><div class="pp" data-step="1"><div class="h"><span>В новый чат</span><b>Codex · новый чат</b></div><div class="t">Мастер-инструкция</div><div class="gist"><p><b>Проверь</b>, какие инструменты уже есть</p><p>Покажи план изменений и дождись <b>моего согласия</b></p><p>Подключи и проверь: Superpowers, Context7, Sequential Thinking, Playwright</p></div><div class="w">Один раз настраивает рабочую среду</div><span class="copy">Полный текст в шпаргалке</span></div></div>
+</div>
+<div class="notes-src"><p>Порядок как на «Новой реальности»: сначала персонализация в настройки, потом мастер-инструкция в новый чат. Полные тексты в шпаргалке, раздел Codex, шаги 2–4.</p></div>
+</section>
+<section class="slide std" data-title="Четыре инструмента">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>21 / 44</span></div>
+<div class="box">
+  <div class="lab">Ставим Codex · что подключает мастер-инструкция</div>
+  <h2>Четыре инструмента, с которыми агент работает как команда</h2>
+  <div class="grid g4 mid">
+    <div class="c"><i class="a">Superpowers</i><b>План и проверка</b><span>Навыки для плана, реализации и проверки результата</span></div>
+    <div class="c" data-step="1"><i class="a">Context7</i><b>Свежая документация</b><span>Подтягивает документацию, когда она нужна задаче</span></div>
+    <div class="c" data-step="2"><i class="a">Sequential Thinking</i><b>По шагам</b><span>Разбирает сложную задачу по шагам</span></div>
+    <div class="c" data-step="3"><i class="a">Playwright</i><b>Проверка в браузере</b><span>Открывает страницу и проходит её как пользователь</span></div>
+  </div>
+  <p class="punch2" data-step="4">Вам не нужно помнить их названия. <span class="s">Персонализация говорит агенту использовать их самому</span></p>
+</div>
+<div class="notes-src"><p>Superpowers это набор навыков, остальные подключаются как MCP-серверы. Мастер-инструкция сама проверяет, что уже есть, показывает план и ставит после согласия. Не встал инструмент: сохранить текст ошибки и идти дальше, вернуться после урока.</p></div>
+</section>
+<section class="slide pr2" data-title="Практика 1б">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>22 / 44</span></div>
+<div class="tm">8<small>мин</small></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Практика 1 · шаг 2 · настраиваем агента</div>
+    <h2>Персонализация и мастер-инструкция</h2>
+    <div class="steps"><div class="s"><i>1</i><b>Настройки Codex → персонализация: вставьте текст из шпаргалки, сохраните</b></div><div class="s" data-step="2"><i>2</i><b>Новый чат: проверка «Как ты будешь со мной работать?»</b></div><div class="s" data-step="3"><i>3</i><b>Новый чат: мастер-инструкция. Согласуйте план, дождитесь проверки</b></div></div>
+    <p class="done"><b>Готово, если</b> агент пересказал персонализацию, мастер-инструкция показала, какие инструменты доступны</p>
+  </div>
+  <div class="r">
+    <div class="qr"><img data-src="assets/web/qr-handout4-600.webp" alt="QR-код шпаргалки"></div>
+    <p><b>Шпаргалка · Codex · шаги 2–4</b></p>
+    <div class="url">materials.neovida.ai/<br>founder-club/urok-4/handout.html</div>
+  </div>
+</div>
+<div class="notes-src"><p>8 минут. Персонализация обязательна. Мастер-инструкция может идти долго: запустили, согласовали план и, пока ставится, идём к папке. Не встало: текст ошибки сохранить, вернуться после урока.</p></div>
+</section>
+<section class="slide tq" data-title="Ревизия машины">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 4 · Ставим Codex</span><span>23 / 44</span></div>
+<div class="box">
+  <div class="l">
+    <div class="k">Ставим Codex · новый чат</div>
+    <h2>Ревизия моей машины</h2>
+    <p class="lead">Агент сам показывает, из чего собран его харнес и где у вас на компьютере лежат чаты, настройки, память и навыки</p>
+    <div class="why" data-step="1"><div><i>Что на выходе</i><span>Таблица: что, где лежит, что даёт</span></div><div><i>Связь</i><span>Кружки харнеса оживают на вашем ноутбуке</span></div><div><i>В конце</i><span>Чего не хватает до рабочей машины</span></div></div>
+  </div>
+  <div class="pp"><div class="h"><span>Промпт · ревизия</span><b>новый чат</b></div><div class="gist"><p>Проведи ревизию своей машины, то есть <b>харнеса</b>.</p><p>Модель, инструменты, навыки, подключения.</p><p>Где лежат <b>мои чаты, настройки, память</b>.</p></div><span class="copy">Полный текст в шпаргалке · «Копировать»</span></div>
+</div>
+<div class="notes-src"><p>Попросить одного человека прочитать ответ вслух и сравнить с кружками.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 5 · Папка и ключи .env" data-norh>
+
+<div class="box"><div class="n">Блок 5 из 7</div><h1>Папка и ключи .env</h1><p class="sub">Рабочая папка и сейф для ключей доступа</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r done"><i>02</i><span>Харнес</span></div><div class="r done"><i>03</i><span>Одно окружение</span></div><div class="r done"><i>04</i><span>Ставим Codex</span></div><div class="r on"><i>05</i><span>Папка и ключи .env</span></div><div class="r"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 5 из 7: Папка и ключи .env. Рабочая папка и сейф для ключей доступа.</p></div>
+</section>
+<section class="slide light tq" data-title="Проверьте, где вы работаете">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>25 / 44</span></div>
+<div class="box">
+  <div class="l">
+    <div class="k">Папка · новый чат внутри папки</div>
+    <h2>Сначала проверяем, где он стоит</h2>
+    <p class="lead">Выбрали папку внизу нового чата. Первым сообщением проверка: он показывает путь и что видит</p>
+    <div class="why" data-step="1"><div><i>На выходе</i><span>Путь к папке и список файлов, которые он реально видит</span></div><div><i>Отличие</i><span>Он ничего не создаёт и не меняет: только смотрит</span></div><div><i>Если AGENTS.md уже есть</i><span>Сначала прочитать его и сохранить действующие правила</span></div></div>
+  </div>
+  <div class="pp"><div class="h"><span>Новый чат в папке</span><b>шпаргалка · папка</b></div><div class="gist"><p>Покажи <b>путь</b> к текущей рабочей папке</p><p>Проверь, есть ли в её корне <b>AGENTS.md</b></p><p>Перечисли только файлы, которые <b>действительно видишь</b></p><p>Пока <b>ничего не создавай</b> и не меняй</p></div><span class="copy">Полный текст в шпаргалке · «Копировать»</span></div>
+</div>
+<div class="notes-src"><p>Промпт дословно из канона. Показать путь на своём экране. Если путь не тот, выбрать папку заново внизу нового чата.</p></div>
+</section>
+<section class="slide std took" data-title="Что такое .env">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>26 / 44</span></div>
+<div class="box">
+  <div class="lab">.env · environment</div>
+  <h2>.env это файл окружения</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Откуда имя</b><span>ENV от environment, окружение. Наша папка и есть окружение, .env её настройки</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Почему точка</b><span>Точка в начале делает файл скрытым: случайно не отправите</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>Что внутри</b><span>По строке на ключ: ИМЯ=значение. Например TELEGRAM_BOT_TOKEN=...</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Кто читает</b><span>Программы и агент берут ключ оттуда сами. Человеку файл открывать один раз</span></div></div>
+  </div>
+</div>
+<div class="notes-src"><p>Альберт честно: «я тоже долго не понимал, почему ENV». Ответ: environment, окружение.</p></div>
+</section>
+<section class="slide light std" data-title="Почему не Word">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>27 / 44</span></div>
+<div class="box">
+  <div class="lab">Почему не Word и не заметка</div>
+  <h2>Ключ живёт в .env</h2>
+  <div class="grid g3 mid">
+    <div class="c"><i class="a">Стандарт</i><b>Программы читают сами</b><span>Любой агент знает, где искать ключ и как его прочитать</span></div>
+    <div class="c" data-step="1"><i class="a">Не светится</i><b>Не в чат, не на экран</b><span>Агент берёт ключ из файла и не печатает его в ответах</span></div>
+    <div class="c" data-step="2"><i class="a">Не уходит</i><b>.gitignore</b><span>Файл никогда не попадёт в интернет вместе с проектом</span></div>
+  </div>
+  <p class="punch2" data-step="3">Word читает человек, .env читает программа. <span class="s">Ключ это как пароль от банка</span></p>
+</div>
+<div class="notes-src"><p>Ключ в Word легко переслать, вставить в чат, показать на экране. Один .env на всё окружение: вставили ключ один раз, им пользуются все проекты.</p></div>
+</section>
+<section class="slide std took" data-title="Ключ это пропуск">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>28 / 44</span></div>
+<div class="box">
+  <div class="lab">Ключ доступа · API-ключ</div>
+  <h2>Ключ это пропуск агента к сервису</h2>
+  <div class="g">
+    <div class="c"><i>01</i><div><b>Боты и мессенджеры</b><span>Токен Telegram-бота от BotFather</span></div></div>
+    <div class="c" data-step="1"><i>02</i><div><b>Другие модели</b><span>DeepSeek, OpenRouter, Яндекс: второй мозг, дешевле и без VPN</span></div></div>
+    <div class="c" data-step="2"><i>03</i><div><b>CRM и учёт</b><span>amoCRM, Битрикс24, МойСклад: сделки, остатки, заказы</span></div></div>
+    <div class="c" data-step="3"><i>04</i><div><b>Сервисы</b><span>Apify для соцсетей, ЮKassa для оплат, Google для таблиц</span></div></div>
+  </div>
+  <p class="punch2" data-step="4">Двенадцать ключей и где их взять: <span class="s">в шпаргалке, раздел «Ключи для .env»</span></p>
+</div>
+<div class="notes-src"><p>Если ключа пока нет ни одного, всё равно создаём файл: на следующих уроках подключим бота и сервисы.</p></div>
+</section>
+<section class="slide tq" data-title="Сейф для ключей">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>29 / 44</span></div>
+<div class="box">
+  <div class="l">
+    <div class="k">Папка и .env · новый чат в рабочей папке</div>
+    <h2>Создаём сейф для ключей</h2>
+    <p class="lead">Агент объясняет, что такое .env, создаёт .env, .env.example и .gitignore и показывает, как открыть файл. Ключи вставляете сами</p>
+    <div class="why" data-step="1"><div><i>Что на выходе</i><span>Три файла в корне папки, пустые строки под ключи</span></div><div><i>Правило</i><span>Ключи только из .env, в чат никогда</span></div><div><i>Дальше</i><span>Бот, CRM, вторая модель подключаются за минуту</span></div></div>
+  </div>
+  <div class="pp"><div class="h"><span>Промпт · .env</span><b>новый чат в рабочей папке</b></div><div class="gist"><p>Создай в корне этой рабочей папки файл <b>.env</b> для моих ключей.</p><p>Рядом <b>.env.example</b> и <b>.gitignore</b>.</p><p>Ключи я вставлю сам. <b>В чат не выводи.</b></p></div><span class="copy">Полный текст в шпаргалке · «Копировать»</span></div>
+</div>
+<div class="notes-src"><p>Отправить из шпаргалки. Пусть один человек прочитает вслух, как агент объяснил .env.</p></div>
+</section>
+<section class="slide pr2" data-title="Практика 2">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 5 · Папка и ключи .env</span><span>30 / 44</span></div>
+<div class="tm">10<small>мин</small></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Практика 2 · папка и ключи</div>
+    <h2>Окружение и сейф .env</h2>
+    <div class="steps"><div class="s"><i>1</i><b>Папка «Окружение» в Документах или своя рабочая</b></div><div class="s" data-step="2"><i>2</i><b>В Codex выбрать её, новый чат внутри</b></div><div class="s" data-step="3"><i>3</i><b>Проверка папки, потом промпт .env</b></div><div class="s" data-step="4"><i>4</i><b>Открыть .env и увидеть пустые строки</b></div></div>
+    <p class="done"><b>Готово, если</b> агент назвал путь, в корне .env, .env.example и .gitignore.</p>
+  </div>
+  <div class="r">
+    <div class="qr"><img data-src="assets/web/qr-handout4-600.webp" alt="QR-код шпаргалки"></div>
+    <p><b>Шпаргалка · блок «Папка и .env»</b></p>
+    <div class="url">materials.neovida.ai/<br>founder-club/urok-4/handout.html</div>
+  </div>
+</div>
+<div class="notes-src"><p>Если чат открыт не в той папке, выберите папку заново внизу нового чата.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 6 · Правила агента" data-norh>
+
+<div class="box"><div class="n">Блок 6 из 7</div><h1>Правила агента</h1><p class="sub">AGENTS.md и Кодекс.md через интервью</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r done"><i>02</i><span>Харнес</span></div><div class="r done"><i>03</i><span>Одно окружение</span></div><div class="r done"><i>04</i><span>Ставим Codex</span></div><div class="r done"><i>05</i><span>Папка и ключи .env</span></div><div class="r on"><i>06</i><span>Правила агента</span></div><div class="r"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 6 из 7: Правила агента. AGENTS.md и Кодекс.md через интервью.</p></div>
+</section>
+<section class="slide ig wide" data-title="Правила работы">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>32 / 44</span></div>
+<img class="bg" data-src="assets/web/ig3-rules-1920.webp" alt="">
+<div class="head"><div class="lab">Папка и правила · AGENTS.md</div><h2>AGENTS.md: как агент работает именно с вами</h2></div>
+
+
+<div class="notes-src"><p>AGENTS.md это файл в корне папки. Codex читает его в начале каждого чата. Там кто вы, ваше дело, что для вас «хорошо», красные линии и где нужно ваше «да». Собирается не руками: агент берёт у вас интервью и упаковывает ответы в файл.</p></div>
+</section>
+<section class="slide light duo" data-title="Сделано хорошо">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>33 / 44</span></div>
+<div class="box">
+  <div class="lab">Папка и правила · пожелание и правило</div>
+  <h2>«Делай нормально» не работает. Работает проверяемое правило</h2>
+  <div class="cards"><div class="pp"><div class="h"><span>Пожелание</span><b>так не пишем</b></div><div class="t">«Готовь нормальные отчёты по точкам»</div><div class="gist"><p>Модель не знает, что для вас «нормально»</p><p>Каждый раз получите среднее</p></div><div class="w">Это то, что обычно говорят сотруднику</div><span class="copy">Полный текст в шпаргалке</span></div><div class="pp" data-step="1"><div class="h"><span>Правило в AGENTS.md</span><b>так пишем</b></div><div class="t">Проверяемое и конкретное</div><div class="gist"><p>По каждой точке: выручка, чеки, <b>средний чек</b></p><p>Нет данных за день: пиши «нет данных», <b>среднее не считай</b></p><p>Перед отправкой собственнику <b>покажи мне</b></p></div><div class="w">ПРИМЕР · сеть кофеен · учебная ситуация</div><span class="copy">Полный текст в шпаргалке</span></div></div>
+</div>
+<div class="notes-src"><p>Интервью само вытаскивает из вас такие правила: просит пример того, что для вас хорошо. Пример учебный.</p></div>
+</section>
+<section class="slide std" data-title="13 тем интервью">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>34 / 44</span></div>
+<div class="box">
+  <div class="lab">Папка и правила · интервью для AGENTS.md</div>
+  <h2>Тринадцать тем, по одному вопросу за раз</h2>
+  <div class="grid g4 mid">
+    <div class="c"><i class="a">Контекст</i><b>Кто вы и ваше дело</b><span>Роль, люди, рабочий день и инструменты</span></div>
+    <div class="c" data-step="1"><i class="a">Задачи</i><b>Где теряете</b><span>Повторы, потери, цели, проекты на месяц</span></div>
+    <div class="c" data-step="2"><i class="a">Голос и качество</i><b>Как вы пишете</b><span>Тексты от вашего имени и критерий хорошей работы</span></div>
+    <div class="c" data-step="3"><i class="a">Полномочия</i><b>Где ваше «да»</b><span>Роль агента, красные линии, точки согласования</span></div>
+  </div>
+  <p class="punch2" data-step="4">В конце он задаёт три своих вопроса <span class="s">и называет противоречие, которое заметил в ваших ответах</span></p>
+</div>
+<div class="notes-src"><p>Отвечать коротко, можно голосом, микрофон в строке ввода. Пока идёт интервью, файлы он не меняет. После интервью в том же чате упаковка: черновик AGENTS.md целиком, ваше «да», запись.</p></div>
+</section>
+<section class="slide light duo" data-title="Интервью и упаковка">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>35 / 44</span></div>
+<div class="box">
+  <div class="lab">Папка и правила · два промпта подряд</div>
+  <h2>Интервью, потом упаковка в тот же чат</h2>
+  <div class="cards"><div class="pp"><div class="h"><span>Шаг 1 · интервью</span><b>новый чат в папке</b></div><div class="t">Он спрашивает, вы отвечаете</div><div class="gist"><p>Спрашивай <b>по одному</b>, поясняй на бытовом примере</p><p>Сохраняй <b>мои формулировки</b></p><p>Пока идёт интервью, <b>файлы не меняй</b></p></div><div class="w">Отвечать можно коротко и голосом</div><span class="copy">Полный текст в шпаргалке</span></div><div class="pp" data-step="1"><div class="h"><span>Шаг 2 · упаковка</span><b>тот же чат</b></div><div class="t">Он собирает AGENTS.md</div><div class="gist"><p>Собери черновик <b>AGENTS.md</b> моими словами</p><p>Покажи целиком и дождись <b>«да»</b></p><p>Скажи, что изменится в работе со мной</p></div><div class="w">Файл уже есть: он покажет правки, а не перезапишет</div><span class="copy">Полный текст в шпаргалке</span></div></div>
+</div>
+<div class="notes-src"><p>Полные тексты в шпаргалке. Если интервью не закончили на уроке, продолжить в этом же чате дома: он помнит, на каком вопросе остановились.</p></div>
+</section>
+<section class="slide pr2" data-title="Практика 3">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>36 / 44</span></div>
+<div class="tm">15<small>мин</small></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Практика 3 · ваши правила</div>
+    <h2>Соберите AGENTS.md</h2>
+    <div class="steps"><div class="s"><i>1</i><b>Новый чат в своей папке: промпт «Интервью для AGENTS.md»</b></div><div class="s" data-step="2"><i>2</i><b>Отвечайте своими словами, можно голосом. Дайте пример, что для вас «хорошо»</b></div><div class="s" data-step="3"><i>3</i><b>В том же чате упаковка: прочитать черновик, ответить «да»</b></div></div>
+    <p class="done"><b>Готово, если</b> в корне вашей папки лежит AGENTS.md с вашими правилами, или интервью идёт и продолжится дома</p>
+  </div>
+  <div class="r">
+    <div class="qr"><img data-src="assets/web/qr-handout4-600.webp" alt="QR-код шпаргалки"></div>
+    <p><b>Шпаргалка · Папка и правила</b></p>
+    <div class="url">materials.neovida.ai/<br>founder-club/urok-4/handout.html</div>
+  </div>
+</div>
+<div class="notes-src"><p>15 минут. Если не успевают закончить интервью, ничего страшного: продолжат дома в этом же чате. Главное, чтобы интервью было начато в правильной папке. Проверка: в новом чате спросить «что ты обо мне знаешь из AGENTS.md».</p></div>
+</section>
+<section class="slide light duo" data-title="Личный Кодекс">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 6 · Правила агента</span><span>37 / 44</span></div>
+<div class="box">
+  <div class="lab">Папка и правила · второй файл</div>
+  <h2>AGENTS.md про работу. Кодекс.md про вас</h2>
+  <div class="cards"><div class="pp"><div class="h"><span>AGENTS.md</span><b>уже собран</b></div><div class="t">Как агент работает</div><div class="gist"><p>Правила, качество, <b>полномочия</b></p><p>Где нужно ваше «да»</p></div><div class="w">Рабочее интервью, 13 тем</div><span class="copy">Полный текст в шпаргалке</span></div><div class="pp" data-step="1"><div class="h"><span>Кодекс.md</span><b>новый чат той же папки</b></div><div class="t">Что для вас важно</div><div class="gist"><p>Цели, ценности, <b>ритм и границы</b></p><p>AGENTS.md подсказывает, <b>когда открыть</b> этот файл</p></div><div class="w">Личное интервью, 12 тем. Можно отвечать «пропусти»</div><span class="copy">Полный текст в шпаргалке</span></div></div>
+</div>
+<div class="notes-src"><p>Как на «Новой реальности»: личное интервью в своём чате, потом упаковка и связка с AGENTS.md, проверка в новом чате. На уроке успеваем начать, заканчиваем дома: промпты в шпаргалке по порядку.</p></div>
+</section>
+<section class="slide bk" data-title="Блок 7 · Первый проект" data-norh>
+
+<div class="box"><div class="n">Блок 7 из 7</div><h1>Первый проект</h1><p class="sub">Инструмент под вашу задачу за один вечер</p></div>
+<div class="map"><div class="h">Карта занятия</div><div class="r done"><i>01</i><span>Из чата в кодер-агента</span></div><div class="r done"><i>02</i><span>Харнес</span></div><div class="r done"><i>03</i><span>Одно окружение</span></div><div class="r done"><i>04</i><span>Ставим Codex</span></div><div class="r done"><i>05</i><span>Папка и ключи .env</span></div><div class="r done"><i>06</i><span>Правила агента</span></div><div class="r on"><i>07</i><span>Первый проект</span></div></div>
+<div class="notes-src"><p>Переход к блоку 7 из 7: Первый проект. Инструмент под вашу задачу за один вечер.</p></div>
+</section>
+<section class="slide ig wide" data-title="Первый проект">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 7 · Первый проект</span><span>39 / 44</span></div>
+<img class="bg" data-src="assets/web/ig3-first-1920.webp" alt="">
+<div class="head"><div class="lab">Первый проект · за один вечер</div><h2>Codex собирает инструмент под вашу задачу прямо сегодня</h2></div>
+
+
+<div class="notes-src"><p>Дашборды и CRM вы просили в анкетах. Первая версия маленькая: одна страница, учебные данные, без сервера и без настоящих клиентов. Codex собирает её у вас в папке, сам открывает в браузере и проверяет на контрольном примере.</p></div>
+</section>
+<section class="slide light duo" data-title="Способ старта">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 7 · Первый проект</span><span>40 / 44</span></div>
+<div class="box">
+  <div class="lab">Первый проект · как начать</div>
+  <h2>Готовый заказ под вашу сферу или десять идей под вас</h2>
+  <div class="cards"><div class="pp"><div class="h"><span>Готовый заказ</span><b>новый чат в папке</b></div><div class="t">Задача уже написана</div><div class="gist"><p>Найдите свою сферу в шпаргалке</p><p>Он задаст вопросы, покажет <b>ТЗ</b> и дождётся «да»</p><p>Соберёт, откроет в браузере, <b>проверит на примере</b></p></div><div class="w">У каждого заказа есть контрольный пример в цифрах</div><span class="copy">Полный текст в шпаргалке</span></div><div class="pp" data-step="1"><div class="h"><span>Десять идей</span><b>новый чат в папке</b></div><div class="t">Он подбирает сам</div><div class="gist"><p>Прочитай <b>AGENTS.md</b></p><p>Предложи <b>десять инструментов</b> под мои боли</p><p>Дождись моего выбора</p></div><div class="w">Работает лучше, когда AGENTS.md уже собран</div><span class="copy">Полный текст в шпаргалке</span></div></div>
+</div>
+<div class="notes-src"><p>Кто закончил AGENTS.md, пусть берёт подбор: идеи будут под его задачи. Остальные берут готовый заказ своей сферы.</p></div>
+</section>
+<section class="slide light cat sph14" data-title="Готовые заказы">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 7 · Первый проект</span><span>41 / 44</span></div>
+<div class="box">
+  <div class="lab">Первый проект · шпаргалка · 15 заказов по задачам из ваших анкет</div>
+  <h2>Найдите свою сферу. Заказ уже написан</h2>
+  <div class="rows"><div class="rw"><i>1</i><div><b>Дашборд собственника оптики</b><span>Салон оптики</span></div></div><div class="rw"><i>2</i><div><b>Табель монтажников на объекте</b><span>Строительство и монтаж</span></div></div><div class="rw"><i>3</i><div><b>Сводка рекламы по каналам</b><span>Мебель на заказ</span></div></div><div class="rw"><i>4</i><div><b>Контроль продлений участников</b><span>Бизнес-ассистент</span></div></div><div class="rw"><i>5</i><div><b>Чек-лист передачи дел финдиректора</b><span>Медицинская клиника</span></div></div><div class="rw"><i>6</i><div><b>Учёт оплат абонементов</b><span>Школа робототехники</span></div></div><div class="rw"><i>7</i><div><b>Оценка звонков администраторов</b><span>Розничная сеть и VR-арена</span></div></div><div class="rw"><i>8</i><div><b>Конвейер выпуска курса</b><span>Образование и онлайн-курсы</span></div></div><div class="rw"><i>9</i><div><b>Дашборд сети кофеен</b><span>Сеть кофеен</span></div></div><div class="rw"><i>10</i><div><b>Очередь касаний базы</b><span>Юридические и бухгалтерские услуги</span></div></div><div class="rw"><i>11</i><div><b>Мини-CRM сообщества</b><span>Сообщество предпринимателей</span></div></div><div class="rw"><i>12</i><div><b>Табель утренних открытий</b><span>Пункты выдачи маркетплейсов</span></div></div><div class="rw"><i>13</i><div><b>Дашборд план-факт группы</b><span>Офтальмология, консалтинг, недвижимость</span></div></div><div class="rw"><i>14</i><div><b>Карточка недели автосалона</b><span>Кризис-менеджмент в автобизнесе</span></div></div><div class="rw"><i>15</i><div><b>Комплект документов на технику</b><span>Строительный консалтинг</span></div></div></div>
+</div>
+<div class="notes-src"><p>Задачи взяты из анкет спецкурса. Каждый заказ: что должно работать, контрольный пример в цифрах, проверка на пустой ввод. Полный текст в шпаргалке.</p></div>
+</section>
+<section class="slide pr2" data-title="Практика 4">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 7 · Первый проект</span><span>42 / 44</span></div>
+<div class="tm">10<small>мин</small></div>
+<div class="box">
+  <div class="l">
+    <div class="lab">Практика 4 · первый проект</div>
+    <h2>Запустите первый проект</h2>
+    <div class="steps"><div class="s"><i>1</i><b>Новый чат в своей папке: готовый заказ своей сферы или подбор из десяти идей</b></div><div class="s" data-step="2"><i>2</i><b>Ответьте на его вопросы, прочитайте ТЗ, напишите «да»</b></div><div class="s" data-step="3"><i>3</i><b>Откройте результат и проверьте <u>контрольный пример</u> из заказа</b></div></div>
+    <p class="done"><b>Готово, если</b> вы знаете, где открыть результат, и контрольный пример сошёлся</p>
+  </div>
+  <div class="r">
+    <div class="qr"><img data-src="assets/web/qr-handout4-600.webp" alt="QR-код шпаргалки"></div>
+    <p><b>Шпаргалка · Первый проект</b></p>
+    <div class="url">materials.neovida.ai/<br>founder-club/urok-4/handout.html</div>
+  </div>
+</div>
+<div class="notes-src"><p>10 минут. Сборка идёт сама, пока он работает, смотрим, как он проверяет себя в браузере. Не успели: чат остаётся, дома написать «продолжай».</p></div>
+</section>
+<section class="slide light std" data-title="Проверка перед финалом">
+<div class="rh"><span>мозгИИ · Занятие 4 · Кодер-агент и харнес</span><span class="blk">Блок 7 · Первый проект</span><span>43 / 44</span></div>
+<div class="box">
+  <div class="lab">Итог · поднимите руку, если у вас</div>
+  <h2>Машина собрана, если</h2>
+  <div class="grid g4 mid">
+    <div class="c"><i class="a">Codex</i><b>Стоит и настроен</b><span>Персонализация, четыре инструмента, ревизия машины</span></div>
+    <div class="c" data-step="1"><i class="a">Окружение</i><b>Папка и .env</b><span>Новый чат открывается в вашей папке, в корне .env и .gitignore</span></div>
+    <div class="c" data-step="2"><i class="a">Правила</i><b>AGENTS.md, Кодекс.md</b><span>Агент отвечает конкретно, кто вы и что для вас важно</span></div>
+    <div class="c" data-step="3"><i class="a">Первый проект</i><b>Выбран</b><span>Номер из десяти или своя идея</span></div>
+  </div>
+  <p class="punch2" data-step="4">Чего не хватает, доделаем дома. <span class="s">В шпаргалке всё пошагово, срок пятница, 11 декабря</span></p>
+</div>
+<div class="notes-src"><p>Поднять руки по каждой карточке. Кто без Codex: после урока помогаем поставить.</p></div>
+</section>
+<section class="slide fin" data-title="Финал" data-norh>
+<img class="bg" data-src="assets/web/fc3-cover-1920.webp" alt="">
+<div class="shade-l"></div>
+<div class="box">
+  <div class="lab">мозгИИ · Занятие 4 · Кодер-агент и харнес</div>
+  <p class="line1">Мозг меняется.</p>
+  <p class="line2">Машина остаётся с вами.</p>
+  <div class="who"><div><b>Следующее занятие</b><span>Пятница, 11 декабря, 9:00</span></div><div><b>Альберт Валеев</b><span>neovida.ai</span></div><div></div></div>
+</div>
+<div class="notes-src"><p>Финал. Домашка: доделать всё по шпаргалке до пятницы. В пятницу начинаем с того, что агент уже знает каждого.</p></div>
+</section>
+</div></div>
+<div id="hud"></div>
+<div id="hint">→ пробел, кликер = дальше · ← назад · F на весь экран · G все слайды · N заметки</div>
+<div id="grid"><button class="closebtn" type="button">Закрыть</button><div class="gwrap"></div></div>
+<div id="notes"><button class="closebtn" type="button">Закрыть</button><div class="nwrap"></div></div>
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...stage.querySelectorAll(':scope > .slide')];
+  const hud=document.getElementById('hud'), hint=document.getElementById('hint');
+  const grid=document.getElementById('grid'), notes=document.getElementById('notes');
+  const isPhone=()=>matchMedia('(orientation:portrait) and (max-width:900px)').matches;
+  let cur=0, step=0;
+  function steps(i){return [...slides[i].querySelectorAll('[data-step]')].sort((a,b)=>(+a.dataset.step)-(+b.dataset.step))}
+  function maxStep(i){const s=steps(i);return s.length?Math.max(...s.map(e=>+e.dataset.step)):0}
+  function fit(){
+    if(isPhone()){layoutPhone();return}
+    unPhone();
+    const k=Math.min(innerWidth/1920,innerHeight/1080);
+    stage.style.transform='scale('+k+')';
+  }
+  // лента для телефона
+  let phoneOn=false;
+  function layoutPhone(){
+    const w=document.documentElement.clientWidth, k=w/1920;
+    slides.forEach(s=>{
+      if(!s.parentElement.classList.contains('slot')){const slot=document.createElement('div');slot.className='slot';s.before(slot);slot.appendChild(s)}
+      s.style.transform='scale('+k+')';
+      s.parentElement.style.height=(1080*k)+'px';
+      s.querySelectorAll('[data-step]').forEach(e=>e.classList.add('shown'));
+      s.querySelectorAll('img[data-src]').forEach(load);
+    });
+    phoneOn=true;
+  }
+  function unPhone(){
+    if(!phoneOn)return;
+    slides.forEach(s=>{const slot=s.parentElement; if(slot.classList.contains('slot')){slot.before(s);slot.remove()} s.style.transform=''});
+    phoneOn=false; show(cur,step,true);
+  }
+  function load(img){if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}}
+  function preload(i){[i,i+1,i+2,i-1].forEach(j=>{if(slides[j])slides[j].querySelectorAll('img[data-src]').forEach(load)})}
+  function show(i,s,silent){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((el,j)=>el.classList.toggle('on',j===i));
+    cur=i; step=s;
+    steps(i).forEach(e=>e.classList.toggle('shown',+e.dataset.step<=step));
+    preload(i);
+    if(!silent) history.replaceState(null,'','#'+(i+1));
+    hud.textContent=(i+1)+' / '+slides.length;
+    slides[i].querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play&&v.play().catch(()=>{})});
+    document.title=(slides[i].dataset.title||'')+' · FOUNDER · Занятие 1';
+    if(notes.classList.contains('open')) fillNotes();
+  }
+  function next(){ if(step<maxStep(cur)) show(cur,step+1); else if(cur<slides.length-1) show(cur+1,0); }
+  function prev(){ if(step>0) show(cur,step-1); else if(cur>0) show(cur-1,maxStep(cur-1)); }
+  function flash(){hud.classList.add('vis');clearTimeout(flash.t);flash.t=setTimeout(()=>hud.classList.remove('vis'),1800)}
+  function full(){ if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||function(){}).call(document.documentElement)} else {(document.exitFullscreen||document.webkitExitFullscreen).call(document)} }
+  function openGrid(){
+    if(!grid.dataset.built){
+      const wrap=grid.querySelector('.gwrap');
+      slides.forEach((s,i)=>{
+        const b=document.createElement('button'); b.type='button';
+        const t=document.createElement('div'); t.className='gthumb';
+        const c=s.cloneNode(true); c.classList.add('on'); c.querySelectorAll('img[data-src]').forEach(load); c.querySelectorAll('video').forEach(v=>v.remove());
+        t.appendChild(c); b.appendChild(t);
+        const cap=document.createElement('div'); cap.className='gcap'; cap.textContent=(i+1)+'. '+(s.dataset.title||''); b.appendChild(cap);
+        b.addEventListener('click',()=>{closeAll();show(i,0)});
+        wrap.appendChild(b);
+      });
+      grid.dataset.built='1';
+    }
+    grid.classList.add('open'); scaleThumbs();
+  }
+  function scaleThumbs(){grid.querySelectorAll('.gthumb').forEach(t=>{const k=t.clientWidth/1920;t.firstChild.style.transform='scale('+k+')'})}
+  function fillNotes(){
+    const n=slides[cur].querySelector('.notes-src');
+    notes.querySelector('.nwrap').innerHTML='<h4>Слайд '+(cur+1)+' · '+(slides[cur].dataset.title||'')+'</h4>'+(n?n.innerHTML:'<p>Заметок нет.</p>');
+  }
+  function openNotes(){fillNotes();notes.classList.add('open')}
+  function closeAll(){grid.classList.remove('open');notes.classList.remove('open')}
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key;
+    if(grid.classList.contains('open')||notes.classList.contains('open')){ if(k==='Escape'||k==='g'||k==='G'&&grid.classList.contains('open')||((k==='n'||k==='N')&&notes.classList.contains('open'))){closeAll();e.preventDefault()} return; }
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){next();e.preventDefault()}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){prev();e.preventDefault()}
+    else if(k==='Home'){show(0,0)} else if(k==='End'){show(slides.length-1,maxStep(slides.length-1))}
+    else if(k==='f'||k==='F'||k==='а'||k==='А'){full()}
+    else if(k==='g'||k==='G'||k==='п'||k==='П'){openGrid()}
+    else if(k==='n'||k==='N'||k==='т'||k==='Т'){openNotes()}
+    else return;
+    flash();
+  });
+  document.getElementById('viewport').addEventListener('click',e=>{
+    if(isPhone())return;
+    if(e.target.closest('a,button,video'))return;
+    if(e.clientX<innerWidth*0.3) prev(); else next(); flash();
+  });
+  document.getElementById('viewport').addEventListener('dblclick',e=>{if(!isPhone()){full();}});
+  let tx=null,ty=null;
+  addEventListener('touchstart',e=>{if(isPhone())return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',e=>{if(isPhone()||tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}tx=null},{passive:true});
+  let mt=null;
+  addEventListener('mousemove',()=>{if(isPhone())return;hint.classList.add('vis');hud.classList.add('vis');clearTimeout(mt);mt=setTimeout(()=>{hint.classList.remove('vis');hud.classList.remove('vis')},2200)});
+  document.querySelectorAll('.closebtn').forEach(b=>b.addEventListener('click',closeAll));
+  addEventListener('resize',()=>{fit();if(grid.classList.contains('open'))scaleThumbs()});
+  addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n-1!==cur)show(n-1,0,true)});
+  const h=parseInt(location.hash.slice(1)); show(h?h-1:0,0,true); fit();
+  window.__deck={next,prev,show,get cur(){return cur},get step(){return step},count:slides.length,maxStep};
+})();
+</script>
+</body></html>
