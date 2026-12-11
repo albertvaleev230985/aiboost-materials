@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1214">
+<title>Наша игра · Умнее нейросети</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1214;color:#f6f2ea;font-family:-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif;overflow:hidden}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0d1214}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;box-sizing:border-box}
+#wait h1{font-size:28px;line-height:1.15;margin:0;font-weight:700}
+#wait p{color:#b9c0c2;max-width:330px;line-height:1.45;margin:0;font-size:16px}
+#wait small{color:#7d8587;font-size:13px}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:#e07461;animation:p 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s;background:#4a7fe0}.dots i:nth-child(3){animation-delay:.4s;background:#5fbf6a}.dots i:nth-child(4){animation-delay:.6s;background:#f2c230}
+@keyframes p{50%{opacity:.25;transform:scale(.6)}}
+#upd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f2c230;color:#121516;border:0;border-radius:999px;padding:14px 20px;font:700 16px/1 -apple-system,system-ui,sans-serif;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="wait"><div class="dots"><i></i><i></i><i></i><i></i></div><h1>Нейросеть собирает игру</h1><p>Как только игра будет готова, она откроется здесь сама. Страницу не закрывай.</p><small id="net"></small></div>
+<iframe id="f" title="Наша игра" sandbox="allow-scripts allow-pointer-lock" allow="autoplay" hidden></iframe>
+<button id="upd" type="button" hidden>Вышла новая версия игры: открыть</button>
+<script>
+(function(){
+'use strict';
+var DB='https://ai-boost-8195c-default-rtdb.europe-west1.firebasedatabase.app';
+var ROOT=(function(){var m=/[?&]root=([a-z0-9-]+)/.exec(location.search);return m&&/^umnee[a-z0-9-]*$/.test(m[1])?m[1]:'umnee'})();
+/* адрес /umnee/12-12/ = игра группы 12 декабря 2026 */
+var KEY=(function(){var m=/\/(\d\d)-(\d\d)(-\d\d)?\/?$/.exec(location.pathname)||/[?&]d=(\d\d)-(\d\d)(-\d\d)?/.exec(location.search);return m?'2026-'+m[2]+'-'+m[1]+(m[3]||''):'2026-12-12'})();
+var shownV=0,latest=null,busy=false;
+var $=function(id){return document.getElementById(id)};
+var SHIM='<scr'+'ipt>(function(){function mk(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}["localStorage","sessionStorage"].forEach(function(n){var ok=true;try{window[n].getItem("x")}catch(e){ok=false}if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e){}}})})();</scr'+'ipt>';
+function withShim(h){var m=/<head[^>]*>/i.exec(h);return m?h.slice(0,m.index+m[0].length)+SHIM+h.slice(m.index+m[0].length):SHIM+h}
+function get(path,cb){
+  var x=new XMLHttpRequest(),done=false;
+  x.open('GET',DB+'/'+ROOT+'/'+path+'.json?t='+Date.now(),true);x.timeout=20000;
+  x.onload=function(){if(done)return;done=true;if(x.status===200){try{cb(true,JSON.parse(x.responseText))}catch(e){cb(false)}}else cb(false)};
+  x.onerror=x.ontimeout=function(){if(done)return;done=true;cb(false)};
+  x.send();
+}
+function show(g){
+  shownV=+g.v||1;$('upd').hidden=true;
+  var f=$('f');f.srcdoc=withShim(g.html);f.hidden=false;$('wait').hidden=true;
+}
+function loadFull(){
+  if(busy)return;busy=true;
+  get('games/'+KEY,function(ok,g){
+    busy=false;
+    if(!ok){$('net').textContent='Нет связи, пробую ещё раз…';return}
+    $('net').textContent='';
+    if(g&&typeof g.html==='string'&&g.html.length>200){
+      latest=g;
+      if(!shownV)show(g);else if((+g.v||1)!==shownV)$('upd').hidden=false;
+    }
+  });
+}
+function check(){
+  if(document.hidden)return;
+  if(!shownV){loadFull();return}
+  get('games/'+KEY+'/v',function(ok,v){if(ok&&v&&(+v)!==shownV&&(!latest||(+latest.v)!==(+v)))loadFull();else if(ok&&latest&&(+latest.v)!==shownV)$('upd').hidden=false});
+}
+$('upd').onclick=function(){if(latest)show(latest)};
+document.addEventListener('visibilitychange',check);
+window.addEventListener('online',check);
+loadFull();
+setInterval(check,5000);
+})();
+</script>
+</body>
+</html>
