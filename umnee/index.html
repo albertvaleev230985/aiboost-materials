@@ -39,6 +39,9 @@ h2{font-size:25px;line-height:1.22;font-weight:650;letter-spacing:-.01em;margin:
 .opt.on{border-color:#e07461;background:rgba(224,116,97,.14)}
 .opt.on .let{background:#e07461;color:#121516}
 .opt:active{border-color:rgba(224,116,97,.7)}
+.opt[disabled]{opacity:.45}
+.opt.on[disabled]{opacity:1}
+.shut{margin:16px 2px 0;padding:14px 16px;border-radius:12px;background:rgba(243,239,231,.08);font-size:17px;line-height:1.35;font-weight:600;color:#f3efe7}
 .field{display:block;width:100%;border-radius:14px;background:#1d2224;border:1.5px solid rgba(243,239,231,.2);padding:14px 16px;font-size:20px;line-height:1.35;outline:0;-webkit-appearance:none;appearance:none}
 .field:focus{border-color:#e07461}
 input.field{height:60px}
@@ -96,8 +99,8 @@ body.gaming{overflow:hidden}
     <section id="s-wait" hidden>
       <div class="waitbox">
         <div class="pulse"></div>
-        <p class="big">Смотрите на экран.</p>
-        <p class="sub">Следующий вопрос появится здесь сам</p>
+        <p class="big" id="wbig">Смотрите на экран.</p>
+        <p class="sub" id="wsub">Следующий вопрос появится здесь сам</p>
         <button type="button" class="send" id="replay" hidden>Играть в нашу игру</button>
       </div>
     </section>
@@ -214,7 +217,7 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function show(id){['s-row','s-wait','s-q'].forEach(function(s){$(s).hidden=s!==id})}
 var drafts={}, tagRow=-1, touched={};
 function render(){
-  var key=pickingRow||row===null?'row':(cur&&cur.q?'q:'+cur.q:'wait');
+  var key=pickingRow||row===null?'row':(cur&&cur.q?'q:'+cur.q+(cur.closed?':c':''):'wait');
   var bar=$('bar');
   if(key==='row'){if(curKey!=='row'){buildRows();show('s-row');bar.hidden=true;window.scrollTo(0,0)}curKey=key;return}
   bar.hidden=false;
@@ -244,9 +247,11 @@ function renderQ(){
     for(var i=0;i<opts.length;i++)(function(i){
       var b=el('button','opt'+(mine===i?' on':''));b.type='button';
       b.setAttribute('aria-pressed',mine===i?'true':'false');
+      if(q.closed)b.disabled=true;
       b.appendChild(el('span','let',String.fromCharCode(65+i)));
       b.appendChild(el('span','',String(opts[i])));
       b.onclick=function(){
+        if(q.closed||(cur&&cur.closed))return;
         if(myAns(q.q)===i&&status[q.q]==='ok')return;
         saveAns(q.q,i);
         var all=box.querySelectorAll('.opt');
@@ -302,6 +307,7 @@ function renderQ(){
       it.appendChild(sg);box.appendChild(it);
     })(k2);
   }
+  if(q.closed){box.appendChild(el('p','shut',mine!==undefined?'Твой ответ принят. Вопрос закрыт: смотри на экран':'Вопрос закрыт: смотри на экран'));return}
   var ok=el('div','ok');ok.id='okline';ok.hidden=true;box.appendChild(ok);
   var hint=el('p','hint',q.kind==='choice'?'Можно передумать, пока вопрос открыт':q.kind==='sort'?'Можно переложить, пока вопрос открыт':'Можно исправить и отправить ещё раз, пока вопрос открыт');
   hint.id='hintline';hint.hidden=true;box.appendChild(hint);
@@ -317,6 +323,7 @@ function loadGame(cb){
       if(nv!==game.v){game={v:nv,html:d.html};lsSet('uv_game_v:'+ROOT,String(nv))}
       var gs=$('gstate');if(gs)gs.textContent='';
       $('replay').hidden=false;
+      $('wbig').textContent='Наша игра готова!';$('wsub').textContent='Жми кнопку и играй. Если будет новый вопрос, он появится здесь сам';
       var gb=$('gamebox');if(!gb.hidden&&gb.__v!==game.v)openGame();
     }
     if(cb)cb();
@@ -348,13 +355,14 @@ function poll(){
       setNet(true);
       var n=valid(s)?s:null, nq=n?n.q:null;
       if(nq!==curQ){curQ=nq;cur=n;if(n){curKey=null;if(n.kind!=='game')syncMine(n.q)}}
+      else if(n&&cur&&!!n.closed!==!!cur.closed){cur=n}
       if(n&&n.kind==='game'&&(+n.gv||0)!==game.v)loadGame();
       render();flush();
     }else{setNet(false);if(!cur)render()}
     pollT=setTimeout(poll,POLL);
   });
 }
-function wake(){if(!document.hidden){poll();flush()}}
+function wake(){if(!document.hidden){poll();flush();if(!game.v)loadGame()}}
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('pageshow',wake);
 window.addEventListener('focus',wake);
@@ -363,6 +371,7 @@ setInterval(function(){if(!document.hidden)register()},BEAT);
 register();
 render();
 poll();
+loadGame();
 window.__uv={root:ROOT,dev:DEV,get row(){return row},get q(){return curQ}};
 })();
 </script>
