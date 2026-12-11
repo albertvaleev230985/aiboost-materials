@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#121516">
+<title>Умнее нейросети · админка</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#121516}
+body{margin:0;background:#121516;color:#f3efe7;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;border-bottom:1px solid rgba(243,239,231,.14);padding-bottom:12px;margin-bottom:18px}
+h1{font-size:24px;margin:0;font-weight:700}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.root{font-size:13px;color:rgba(243,239,231,.6)}
+.root.test{color:#e07461}
+.stats{display:flex;flex-wrap:wrap;margin:0 -6px 18px}
+.stat{flex:1 1 180px;margin:6px;padding:14px 16px;border-radius:12px;background:#1b2022;border:1px solid rgba(243,239,231,.1)}
+.stat .v{font-size:40px;line-height:1;font-weight:300;letter-spacing:-.03em}
+.stat .v.acc{color:#e07461}
+.stat .l{font-size:13px;color:rgba(243,239,231,.6);margin-top:8px}
+.stat .cur{font-size:17px;line-height:1.3;font-weight:600}
+.row{display:flex;flex-wrap:wrap;align-items:center;margin:0 -5px 22px}
+.btn{min-height:48px;margin:5px;padding:0 18px;border-radius:10px;background:#2a3133;font-weight:600;font-size:15px}
+.btn:active{background:#343c3f}
+.btn.acc{background:#e07461;color:#121516}
+.btn.danger{background:transparent;border:1.5px solid #e07461;color:#e07461}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,239,231,.55);margin:26px 0 10px;font-weight:600}
+.q{display:flex;align-items:center;padding:12px 14px;margin:0 0 8px;border-radius:12px;background:#1b2022;border:1.5px solid rgba(243,239,231,.08)}
+.q.on{border-color:#e07461}
+.q .m{flex:1 1 auto;min-width:0}
+.q .id{font-size:12px;color:rgba(243,239,231,.5)}
+.q .t{font-size:16px;line-height:1.3;margin-top:2px;word-wrap:break-word}
+.q .n{flex:none;width:74px;text-align:right;font-size:22px;font-weight:300;margin:0 12px}
+.q .n small{display:block;font-size:11px;color:rgba(243,239,231,.5);font-weight:400}
+.q .btn{flex:none;min-height:44px;font-size:14px;padding:0 14px;margin:0}
+.q.on .btn{background:#e07461;color:#121516}
+.ans{margin:0 0 8px;padding:12px 14px;border-radius:10px;background:#1b2022;font-size:16px;line-height:1.4;word-wrap:break-word}
+.ans .meta{display:block;font-size:12px;color:rgba(243,239,231,.5);margin-top:4px}
+.ans.rude{opacity:.55}
+.note{font-size:14px;color:rgba(243,239,231,.6)}
+.flash{color:#b7c3b4;font-size:14px;margin-left:8px}
+.err{color:#e07461;font-size:14px}
+.gcode{display:block;width:100%;min-height:140px;margin:0 0 12px;border-radius:10px;background:#1b2022;border:1px solid rgba(243,239,231,.2);color:#f3efe7;font:13px/1.4 "SF Mono",ui-monospace,Menlo,monospace;padding:12px}
+.empty{padding:14px;border-radius:10px;border:1px dashed rgba(243,239,231,.2);color:rgba(243,239,231,.6);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" hidden>
+  <div class="top"><h1>Умнее нейросети · админка</h1><span class="root mono" id="root"></span></div>
+  <div class="stats">
+    <div class="stat"><div class="v acc" id="s-dev">0</div><div class="l">подключились за 3 часа</div></div>
+    <div class="stat"><div class="v" id="s-all">0</div><div class="l">устройств всего</div></div>
+    <div class="stat"><div class="cur" id="s-cur">Вопрос закрыт</div><div class="l">сейчас на телефонах</div></div>
+  </div>
+  <div class="row"><button class="btn" type="button" id="b-close">Закрыть вопрос</button><span class="err" id="net"></span><span class="flash" id="flash"></span></div>
+  <h2>Игра на телефоны</h2>
+  <p class="note">Codex сохранил игру в файл index.html. Нажмите «Отправить файл игры» и выберите этот файл: игра сразу уйдёт на телефоны. Запасной путь: открыть файл, скопировать весь код, вставить сюда и нажать «Отправить на телефоны». У ребят на экране появится кнопка «Играть», у кого игра уже открыта, она обновится сама.</p>
+  <textarea id="g-html" class="gcode" placeholder="Или вставьте сюда код игры целиком (начинается с &lt;!DOCTYPE html&gt;)"></textarea>
+  <div class="row"><label class="btn acc" for="g-file" style="cursor:pointer">Отправить файл игры</label><input type="file" id="g-file" accept=".html,.htm,text/html" hidden><button class="btn" type="button" id="b-game">Отправить на телефоны</button><button class="btn" type="button" id="b-game-show">Показать кнопку «Играть»</button><span class="note" id="g-info"></span></div>
+  <h2>Вопросы</h2>
+  <div id="qs"></div>
+  <div id="texts"></div>
+  <h2>Перед выступлением</h2>
+  <div class="row"><button class="btn danger" type="button" id="b-clear">Очистить все ответы перед выступлением</button></div>
+  <p class="note">Удаляет ответы, устройства и текущий вопрос. Каталог вопросов остаётся, его заново пишет дека в режиме ведущего.</p>
+</div>
+<script>
+(function(){
+'use strict';
+function h53(str){var h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+var km=/[?&]key=([^&#]*)/.exec(location.search);
+if(!km||h53(decodeURIComponent(km[1]))!=='25tcbvnotwi')return;
+var DB='https://ai-boost-8195c-default-rtdb.europe-west1.firebasedatabase.app';
+var ROOT=(function(){var m=/[?&]root=([a-z0-9-]+)/.exec(location.search);return m&&/^umnee[a-z0-9-]*$/.test(m[1])?m[1]:'umnee'})();
+var $=function(id){return document.getElementById(id)};
+$('app').hidden=false;
+$('root').textContent='корень: '+ROOT;
+if(ROOT!=='umnee')$('root').className+=' test';
+function req(method,path,body,cb){
+  var x=new XMLHttpRequest(),url=DB+'/'+ROOT+(path?'/'+path:'')+'.json';
+  if(method==='GET')x.open('GET',url,true);else x.open('POST',url+'?x-http-method-override='+method+'&print=silent',true);
+  x.timeout=8000;
+  x.onload=function(){if(x.status>=200&&x.status<300){var d=null;if(method==='GET'){try{d=JSON.parse(x.responseText)}catch(e){return cb(false)}}cb(true,d)}else cb(false)};
+  x.onerror=x.ontimeout=function(){cb(false)};
+  x.send(body===undefined?null:JSON.stringify(body));
+}
+function E(t,c,s){var e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e}
+function flash(s){$('flash').textContent=s;clearTimeout(flash.t);flash.t=setTimeout(function(){$('flash').textContent=''},3000)}
+var BAD=[/х[уy][йеёяию]/,/п[иеё]зд/,/(^|[^а-яё])(за|вы|до|на|от|отъ|по|про|разъ|раз|у|съ|въ|об|объ|при)?[её]б(а|е|ё|и|л|н|о|у|ы|ш)/,/(^|[^а-яё])бля/,/муд[аои][кл]/,/залуп/,/п[иеё]д[оае]р/,/шлюх/,/гандон/,/(^|[^а-яё])сук(а|и|у|е|ой)?([^а-яё]|$)/,/(^|[^а-яё])говн/,/дерьм/,/(^|[^а-яё])жоп/,/(^|[^а-яё])х[еэ]р(ня|ов|ну|а|ом)?([^а-яё]|$)/,/(^|[^а-яё])дроч/,/(^|[^а-яё])срал/,/(^|[^а-яё])сран/,/fuck/,/shit/,/bitch/,/cunt/,/(^|[^a-z])dick/];
+function rude(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');for(var i=0;i<BAD.length;i++)if(BAD[i].test(s))return true;return false}
+var cat={},state=null,answers={},devices={},gameV=0;
+var TEAMS=['','Красные','Синие','Зелёные','Жёлтые'];
+function gameState(){return {q:'g_game',kind:'game',title:'Наша игра',gv:gameV,ts:{'.sv':'timestamp'}}}
+function plural(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<12||h>14)?b:c)}
+function count(o){var n=0;if(o)for(var k in o)if(o.hasOwnProperty(k)&&o[k])n++;return n}
+function pad(n){return n<10?'0'+n:''+n}
+function hm(t){if(!t)return '';var d=new Date(+t);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+function textsOf(qid){
+  var o=answers[qid]||{},out=[];
+  for(var k in o)if(o.hasOwnProperty(k)&&o[k]&&typeof o[k].a==='string')out.push({s:o[k].a,row:o[k].row,t:+o[k].t||0});
+  out.sort(function(a,b){return a.t-b.t});return out;
+}
+function draw(){
+  var now=Date.now(),fresh=0,all=0;
+  for(var d in devices)if(devices.hasOwnProperty(d)&&devices[d]){all++;if(now-(+devices[d].ts||0)<3*3600*1000)fresh++}
+  $('s-dev').textContent=fresh;$('s-all').textContent=all;
+  var cq=state&&state.q;
+  $('s-cur').textContent=cq?(cq+': '+(state.title||'')):'Вопрос закрыт';
+  var ids=Object.keys(cat).sort(function(a,b){return ((cat[a]||{}).n||0)-((cat[b]||{}).n||0)});
+  var sig=JSON.stringify([cat,cq,state&&state.title,ids.map(function(id){return count(answers[id])}),ids.filter(function(id){return (cat[id]||{}).kind==='text'}).map(textsOf)]);
+  if(sig===draw.sig)return;draw.sig=sig;
+  var qs=$('qs');qs.innerHTML='';
+  if(!ids.length)qs.appendChild(E('div','empty','Каталог пуст. Откройте деку один раз со ссылкой ведущего (?host=…), она запишет вопросы.'));
+  ids.forEach(function(id){
+    var q=cat[id]||{},box=E('div','q'+(id===cq?' on':''));
+    var m=E('div','m');m.appendChild(E('div','id mono',id+' · '+(q.kind||'')));m.appendChild(E('div','t',q.title||''));
+    var c=count(answers[id]),n=E('div','n',String(c));n.appendChild(E('small','',plural(c,'ответ','ответа','ответов')));
+    var b=E('button','btn',id===cq?'Открыт':'Открыть этот вопрос');b.type='button';
+    b.onclick=function(){
+      var s={q:id,kind:q.kind,title:q.title||'',ts:{'.sv':'timestamp'}};
+      if(q.options)s.options=q.options;if(q.items)s.items=q.items;if(q.bins)s.bins=q.bins;
+      req('PUT','state',s,function(ok){flash(ok?'Открыт: '+id:'Не получилось, повторите');draw.sig=null;load()});
+    };
+    box.appendChild(m);box.appendChild(n);box.appendChild(b);qs.appendChild(box);
+  });
+  var tx=$('texts');tx.innerHTML='';
+  ids.filter(function(id){return (cat[id]||{}).kind==='text'}).forEach(function(id){
+    var list=textsOf(id);
+    tx.appendChild(E('h2','','Ответы '+id+' · '+list.length));
+    var r=E('div','row'),cb=E('button','btn acc','Скопировать все');cb.type='button';cb.id='copy-'+id;
+    cb.onclick=function(){
+      var txt=textsOf(id).map(function(x){return x.s}).join('\n');
+      copy(txt,function(ok){flash(ok?'Скопировано: '+textsOf(id).length:'Не скопировалось, выделите вручную')});
+    };
+    r.appendChild(cb);tx.appendChild(r);
+    if(!list.length)tx.appendChild(E('div','empty','Пока нет ответов'));
+    list.forEach(function(x){
+      var a=E('div','ans'+(rude(x.s)?' rude':''),x.s);
+      a.appendChild(E('span','meta mono',(TEAMS[x.row]||'без команды')+' · '+hm(x.t)+(rude(x.s)?' · скрыто на экране фильтром':'')));
+      tx.appendChild(a);
+    });
+  });
+}
+function copy(txt,cb){
+  function legacy(){
+    var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';
+    document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);cb(ok);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){cb(true)},legacy)}else legacy();
+}
+var busy=false;
+function load(){
+  if(busy)return;busy=true;var left=4,bad=false;
+  function one(path,set){req('GET',path,undefined,function(ok,d){if(ok)set(d);else bad=true;if(--left===0){busy=false;$('net').textContent=bad?'Нет связи с базой, пробуем ещё':'';draw()}})}
+  one('catalog',function(d){cat=d||{}});
+  one('state',function(d){state=d});
+  one('answers',function(d){answers=d||{}});
+  one('devices',function(d){devices=d||{}});
+}
+$('b-close').onclick=function(){req('PUT','state',{q:null,ts:{'.sv':'timestamp'}},function(ok){flash(ok?'Вопрос закрыт':'Не получилось, повторите');load()})};
+$('b-clear').onclick=function(){
+  if(!confirm('Удалить все ответы, устройства и текущий вопрос в корне '+ROOT+'? Отменить нельзя.'))return;
+  var left=3,bad=false;
+  ['answers','devices','state'].forEach(function(p){req('DELETE',p,undefined,function(ok){if(!ok)bad=true;if(--left===0){flash(bad?'Очистилось не всё, повторите':'Очищено');load()}})});
+};
+$('b-game').onclick=function(){
+  var h=$('g-html').value.replace(/^\s+/,'');
+  var i=h.search(/<!doctype html|<html/i);if(i>0)h=h.slice(i);
+  if(h.length<200||!/<script|<canvas|<body/i.test(h)){$('g-info').textContent='Это не похоже на игру. Нужен файл index.html от Codex или весь его код';return}
+  gameV=Date.now();
+  req('PUT','game',{html:h,v:gameV},function(ok){
+    if(!ok){$('g-info').textContent='Не отправилось, нажмите ещё раз';return}
+    $('g-info').textContent='Игра отправлена ('+Math.round(h.length/1024)+' КБ). Кнопка «Играть» на телефонах.';
+    req('PUT','state',gameState(),function(){load()});
+  });
+};
+$('g-file').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var fr=new FileReader();fr.onload=function(){$('g-html').value=String(fr.result||'');$('g-file').value='';$('b-game').onclick()};
+  fr.onerror=function(){$('g-info').textContent='Файл не прочитался, выберите ещё раз'};
+  $('g-info').textContent='Читаю файл…';fr.readAsText(f,'utf-8');
+};
+$('b-game-show').onclick=function(){
+  req('GET','game',undefined,function(ok,d){
+    if(!ok||!d||!d.html){$('g-info').textContent='Игры ещё нет: сначала вставьте код и отправьте';return}
+    gameV=+d.v||1;req('PUT','state',gameState(),function(ok2){$('g-info').textContent=ok2?'Кнопка «Играть» на телефонах':'Не получилось, повторите';load()});
+  });
+};
+load();setInterval(load,3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+})();
+</script>
+</body>
+</html>
