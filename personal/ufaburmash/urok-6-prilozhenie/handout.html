@@ -1,0 +1,752 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Шпаргалка урока 6 · Своё приложение</title><link rel="icon" href="data:,"><link rel="stylesheet" href="fonts.css"><style>:root{--bg:#111615;--card:#1a2120;--card2:#212a28;--line:#2e3a37;--ink:#eee9e1;--muted:#a4afab;--copper:#e2a071;--green:#6fcf97;--barh:74px;--c:#E7E1D6}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--barh) + 10px)}
+html.lib-open,html.lib-open body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--copper)}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 90px}
+
+/* ---------- липкая панель-маршрут */
+.bar{position:sticky;top:0;z-index:30;background:rgba(17,22,21,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:3px solid var(--c);transition:border-color .25s}
+.bar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
+.bar-brand{font-weight:800;color:var(--ink);text-decoration:none;font-size:15px;letter-spacing:.01em}
+.route{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.route::-webkit-scrollbar{display:none}
+.rt{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 9px 0 4px;border-radius:9px;text-decoration:none;color:var(--ink);background:var(--cbg);border:1.5px solid var(--cln);font-size:13.5px;font-weight:700;transition:all .2s}
+.rt b{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#14110d;font-size:15px;font-weight:900}
+.rt span{display:none}
+.rt.on{background:var(--c);border-color:var(--c);color:#14110d}
+.rt.on b{background:#14110d;color:var(--c)}
+.rt.on span{display:inline}
+.rt.done{opacity:.55}
+.bar-lib{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1.5px solid #e7e1d6;background:#e7e1d6;color:#14110d;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.bar-now{max-width:880px;margin:0 auto;padding:0 16px 7px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--c);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-now i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
+
+/* ---------- шапка */
+.brand{font-size:14px;color:var(--muted);letter-spacing:.02em;scroll-margin-top:200px}.brand b{color:var(--ink)}
+h1{font-size:40px;line-height:1.08;margin:10px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px;margin:0 0 20px}.sub b{color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:15.5px}
+.legend,.routebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.lg-h{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.lg{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.lg:first-of-type{border-top:0}
+.lg p{margin:0;font-size:15px;color:#d6d0c7}.lg p b{color:var(--ink)}
+.lg-num{width:40px;height:40px;border-radius:10px;background:var(--c);color:#14110d;display:grid;place-items:center;font-weight:900;font-size:22px}
+.lg-watch,.lg-copy,.lg-prac,.lg-lib,.pr-tag,.watch-tag,.prac-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:7px;width:max-content}
+.lg-watch,.watch-tag{background:#2b3332;color:#cfd8d5;border:1.5px dashed #6f7d79}
+.lg-copy,.pr-tag{background:#e7e1d6;color:#14110d}
+.lg-prac{background:#8BD17C;color:#14110d}
+.lg-lib{background:transparent;color:var(--ink);border:1.5px solid #e7e1d6}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rlist a{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--cbg);border:1px solid var(--cln);border-left:5px solid var(--c);border-radius:10px;padding:7px 10px;font-size:15px}
+.rlist i{font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--c);color:#14110d;display:grid;place-items:center;font-weight:900}
+.rlist em{font-style:normal;color:var(--c);font-size:13px;font-weight:700;white-space:nowrap}
+
+/* ---------- блок урока */
+.st{margin:54px 0 0;padding:0 0 4px 16px;border-left:6px solid var(--c);scroll-margin-top:calc(var(--barh) + 8px)}
+.st-band{display:flex;gap:14px;align-items:center;background:var(--cbg);border:1px solid var(--cln);border-radius:12px;padding:12px 14px;margin-left:-4px}
+.num{flex:0 0 58px;height:58px;border-radius:13px;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:32px;font-weight:900}
+.st h2{margin:2px 0 0;font-size:25px;line-height:1.2;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--c);font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.intro{color:#d6d0c7;margin:14px 0 10px}
+.subh{margin:28px 0 6px;font-size:18px;color:var(--c);letter-spacing:.01em}
+.tx{margin:12px 0;color:#d6d0c7}.tx b{color:var(--ink)}
+.tip{background:#1d2624;border:1px dashed #3d4b47;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15.5px;color:#d6d0c7}.tip b{color:var(--ink)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#23201c;border:1px solid #5a4331;color:var(--copper);text-decoration:none;font-weight:700;padding:13px 16px;border-radius:10px;margin:12px 0;word-break:break-word}
+.fl{list-style:none;counter-reset:f;padding:0;margin:14px 0}
+.fl li{counter-increment:f;position:relative;padding:10px 12px 10px 52px;background:var(--card2);border-radius:10px;margin:8px 0}
+.fl li:before{content:counter(f);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14110d;font-weight:800;display:grid;place-items:center;font-size:14px}
+.fl b{display:block}.fl span{color:#cfc9bf;font-size:15.5px}
+.ls{margin:10px 0;padding-left:20px}.ls li{margin:4px 0}
+
+/* ---------- КОПИРУЕМ */
+.pr{background:var(--card);border:1.5px solid #4a5551;border-radius:12px;margin:16px 0;overflow:hidden;scroll-margin-top:calc(var(--barh) + 12px)}
+.pr-head{display:flex;align-items:center;gap:10px;padding:10px 10px 0 12px;flex-wrap:wrap}
+.pr-label{flex:1;min-width:140px;font-size:13px;font-weight:700;color:var(--muted)}
+.pr-title{padding:6px 14px 0;font-weight:700;font-size:16px}
+.pr pre,.bot pre,.peek{white-space:pre-wrap;word-wrap:break-word;margin:0;padding:10px 14px 14px;font:14.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e9e3d8}
+.cp{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#e7e1d6;border:1.5px solid #e7e1d6;color:#14110d;font:inherit;font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;border-radius:9px;cursor:pointer}
+.cp.ok{background:var(--green);border-color:var(--green);color:#0d2016}
+.pr:target{box-shadow:0 0 0 3px var(--c)}
+
+/* ---------- СМОТРИМ */
+.watch{border:2px dashed #6f7d79;border-radius:12px;padding:14px;margin:18px 0;background:#161c1b}
+.watch h3{margin:10px 0 6px;font-size:20px}.watch>p{margin:0 0 8px;color:#d6d0c7}
+
+/* ---------- ПРАКТИКА */
+.prac{background:var(--cbg);border:2px solid var(--c);border-radius:14px;padding:0 0 12px;margin:22px 0;overflow:hidden;scroll-margin-top:calc(var(--barh) + 12px)}
+.prac-top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c);color:#14110d;padding:9px 14px}
+.prac-tag{padding:0;font-size:13.5px}
+.prac-min{font-weight:900;font-size:15px;white-space:nowrap}
+.prac h3{margin:12px 14px 6px;font-size:21px}
+.prac ol{margin:0 14px;padding-left:22px}.prac li{margin:5px 0}
+.prac-res{margin:10px 14px 0;color:#d6d0c7;font-size:15.5px}.prac-res b{color:var(--c)}
+
+/* ---------- БИБЛИОТЕКА: кнопка */
+.libbtn{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--ink);border:2px solid var(--c);border-radius:12px;padding:12px 14px;margin:14px 0;font:inherit;cursor:pointer}
+.libbtn svg{width:26px;height:26px;color:var(--c)}
+.libbtn span{flex:1;font-size:15.5px;color:#d6d0c7}.libbtn span b{display:block;color:var(--ink);font-size:17px}
+.libbtn i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14110d;background:var(--c);border-radius:7px;padding:6px 9px;white-space:nowrap}
+
+/* ---------- дальше */
+.next{display:flex;align-items:center;gap:10px;margin:30px 0 0;padding:12px 14px;border-radius:12px;text-decoration:none;color:#14110d;background:var(--c);font-weight:800}
+.next span{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.next b{flex:1;font-size:17px}
+
+/* ---------- примеры, фишки, таблицы */
+.exd{margin:14px 0;border:1px solid var(--cln);border-radius:12px;background:var(--card);padding:0 12px}
+.exd>summary{cursor:pointer;padding:12px 2px;font-weight:800;color:var(--c);list-style-position:inside}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 12px}
+.exc .peek{font-size:13.5px;padding:8px 0 0;color:#cfc9bf;max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.asks{background:var(--card2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.asks-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.ask{background:#2b3532;border:1px solid #3e4b47;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.ask.ok{border-color:var(--green);color:var(--green)}
+.where{display:grid;gap:8px;margin:14px 0}.wh{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.wh span{color:#d6d0c7}.wh b{color:var(--c)}.wh p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.fix div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.fix b{display:block;color:var(--c)}.fix span{font-size:15px;color:#cfc9bf}
+.links h2{margin:0 0 10px}
+.links{border-left-color:#E7E1D6}
+
+/* ---------- карточки */
+.bot{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px;margin:14px 0;scroll-margin-top:12px}
+.bot:target,.bot.hit{box-shadow:0 0 0 3px var(--c)}
+.bot-tag{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c)}
+.bot h3{margin:4px 0 8px;font-size:20px}
+.io{margin:4px 0;font-size:15.5px;color:#d6d0c7}.io span{display:block;font-weight:800;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.io.out span{color:var(--c)}
+.cp.big{display:flex;justify-content:center;width:100%;margin:12px 0 4px;padding:12px;font-size:13.5px}
+.hid{display:none}
+.kb{font-size:14.5px;color:var(--muted);margin:8px 0}.kb b{color:var(--ink)}
+.slug{font-style:normal;color:var(--c);font-size:13px}
+details.peekd{margin-top:6px}details.peekd>summary{cursor:pointer;color:var(--c);font-weight:700;font-size:15px}
+.appin{font-size:14.5px;color:#cfc9bf;padding:6px 0}.appin b{color:var(--ink)}.appin ul{margin:2px 0 8px;padding-left:20px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dlbtn{display:flex;justify-content:center;align-items:center;background:var(--c);color:#14110d;font-weight:800;text-decoration:none;border-radius:10px;padding:12px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.dl .go{margin:0}
+
+/* ---------- библиотека поверх страницы */
+.lib{position:fixed;inset:0;z-index:50;background:rgba(5,8,8,.66);display:flex;justify-content:flex-end}
+.lib[hidden]{display:none}
+.lib-panel{width:min(760px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-20px 0 60px #000a}
+.lib-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lib-close{display:flex;align-items:center;gap:8px;background:#e7e1d6;color:#14110d;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.lib-title{font-size:18px}
+.ltabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 4px}
+.ltabs::-webkit-scrollbar{display:none}
+.ltab{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--cbg);border:1.5px solid var(--cln);color:var(--ink);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ltab i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:12px;font-weight:900}
+.ltab em{font-style:normal;color:var(--c);font-weight:800}
+.ltab.on{background:var(--c);border-color:var(--c);color:#14110d}.ltab.on em{color:#14110d}.ltab.on i{background:#14110d;color:var(--c)}
+#q{margin:8px 14px 8px;width:calc(100% - 28px);font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.lib-body{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 60px;-webkit-overflow-scrolling:touch}
+.lsec{padding-top:6px}
+.lsec h2{display:flex;align-items:center;gap:10px;margin:18px 0 4px;font-size:24px;color:var(--ink)}
+.lsec h2 i{font-style:normal;width:32px;height:32px;border-radius:9px;background:var(--c);color:#14110d;display:grid;place-items:center;font-size:17px;font-weight:900}
+.lib-sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.grp{margin:24px 0 2px;font-size:18px;color:var(--c)}
+.grp-sub{margin:0 0 6px;color:var(--muted);font-size:14px}
+.nores{color:var(--muted);text-align:center;margin:40px 0}
+
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--c)}30%{box-shadow:0 0 0 6px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash 1.1s ease-out}
+/* ---------- вернуться */
+.backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:#e7e1d6;color:#14110d;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:14.5px;font-weight:800;box-shadow:0 8px 30px #000b;cursor:pointer}
+.backpill[hidden]{display:none}
+.backpill b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:700px){.exgrid{grid-template-columns:1fr}}
+@media(max-width:560px){
+ :root{--barh:76px}
+ body{font-size:16.5px}
+ .bar-brand{display:none}
+ .bar-in{padding:7px 10px 3px;gap:6px}
+ .route{gap:4px;overflow:visible;flex:1;justify-content:space-between}
+ .rt{height:34px;padding:0 3px;gap:0}.rt b{width:28px;height:28px;font-size:15px}
+ .rt.on span{display:none}.rt.on{padding:0 3px}
+ .bar-lib{height:32px;padding:0 9px}.bar-lib span{display:none}
+ .bar-now{padding:0 10px 6px}
+ h1{font-size:30px}.st{padding-left:10px;border-left-width:5px}.st h2{font-size:21px}
+ .num{flex-basis:46px;height:46px;font-size:25px}
+ .lg{grid-template-columns:1fr;gap:6px}
+ .fix,.dl,.wh{grid-template-columns:1fr}
+ .pr pre,.bot pre{font-size:13.5px}
+ .rlist a{grid-template-columns:30px 1fr;font-size:14.5px}.rlist em{grid-column:2}
+ .libbtn{flex-wrap:wrap}.libbtn i{margin-left:38px}
+}
+@media print{.bar,.backpill,.lib,.cp,.libbtn,#q{display:none!important}body{background:#fff;color:#111}.pr,.bot,.box,.tip,.fl li,.prac,.watch,.legend,.routebox{background:#fff!important;color:#111}.hid{display:none!important}}
+</style></head><body><header class="bar" id="bar" data-word="Блок" data-start="Начало урока · маршрут ниже"><div class="bar-in"><a class="bar-brand" href="#top">neovida · Нейропросвещение</a><nav class="route" aria-label="Маршрут"><a class="rt" href="#step-1" data-n="1" style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)" title="Сверка: Codex готов"><b>1</b><span>Сверка</span></a><a class="rt" href="#step-2" data-n="2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)" title="Штурм: какое приложение собираем"><b>2</b><span>Штурм</span></a><a class="rt" href="#step-3" data-n="3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)" title="Рыба, вопросы, заказ"><b>3</b><span>Заказ</span></a><a class="rt" href="#step-4" data-n="4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)" title="Разведка: что уже есть в мире"><b>4</b><span>Разведка</span></a><a class="rt" href="#step-5" data-n="5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)" title="План до кода"><b>5</b><span>План</span></a><a class="rt" href="#step-6" data-n="6" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)" title="Сборка на учебном наборе"><b>6</b><span>Сборка</span></a><a class="rt" href="#step-7" data-n="7" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)" title="Приёмка"><b>7</b><span>Приёмка</span></a><a class="rt" href="#step-8" data-n="8" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)" title="Версия 1.0 и что дома"><b>8</b><span>v1.0</span></a></nav><button class="bar-lib" type="button" data-lib="lib-orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Библиотека</span></button></div><div class="bar-now"><i></i><span id="now">Начало урока · маршрут ниже</span></div></header><main class="wrap"><div id="top" class="brand"><b>neovida</b> · Нейропросвещение</div><h1>Своё приложение</h1><p class="sub">Шпаргалка урока 6 · Уфабурмаш · персональное занятие · 14 декабря 2026</p><div class="box"><b>Как работать.</b> Откройте Codex на компьютере, держите эту страницу под рукой. У каждого промпта указано, куда его отправить. В квадратных скобках подставляйте своё. В библиотеке 30 готовых промптов: рыбы приложений под завод, «куда растём» и «если застряли».</div><div class="routebox"><div class="lg-h">Маршрут занятия</div><ol class="rlist"><li style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)"><a href="#step-1"><i>1</i><span>Сверка: Codex готов</span><em>5 мин</em></a></li><li style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><a href="#step-2"><i>2</i><span>Штурм: какое приложение собираем</span><em>15 мин</em></a></li><li style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><a href="#step-3"><i>3</i><span>Рыба, вопросы, заказ</span><em>20 мин</em></a></li><li style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><a href="#step-4"><i>4</i><span>Разведка: что уже есть в мире</span><em>10 мин</em></a></li><li style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><a href="#step-5"><i>5</i><span>План до кода</span><em>10 мин</em></a></li><li style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><a href="#step-6"><i>6</i><span>Сборка на учебном наборе</span><em>30 мин</em></a></li><li style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><a href="#step-7"><i>7</i><span>Приёмка</span><em>15 мин</em></a></li><li style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><a href="#step-8"><i>8</i><span>Версия 1.0 и что дома</span><em>10 мин</em></a></li></ol></div><section class="st" id="step-1" data-n="1" style="--c:#E9C273;--cbg:rgba(233,194,115,0.11);--cln:rgba(233,194,115,0.42)"><div class="st-band"><div class="num">1</div><div><div class="meta">Блок 1 из 8 · 5 мин · слайды 5–7</div><h2>Сверка: Codex готов</h2></div></div><p class="intro">Сверяем, что Codex готов. Нет INDEX.md: запускаем его в отдельном чате и идём в штурм, пока он собирается.</p><h3 class="subh">Что уже есть в папке</h3><div class="pr" id="root-check"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат в корне рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Что уже есть в папке</div><pre>Покажи путь к текущей рабочей папке. Проверь её корень и скажи, какие из этих файлов уже есть: AGENTS.md, Кодекс.md, INDEX.md. Пока ничего не создавай и не меняй.</pre></div><h3 class="subh">Нет INDEX.md: делаем здесь</h3><p class="tx">Отдельный новый чат в корне рабочей папки. В скобках перечислите свои диски и сетевые папки. Mac и Codex спросят доступ к папкам: нажимайте «Разрешить». Агент только смотрит, ничего не перемещает.</p><div class="pr" id="index"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · отдельный новый чат в корне рабочей папки</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Нет INDEX.md: познакомься со мной</div><pre>Познакомься со мной по моим файлам и подключённым программам и собери себе оглавление.
+Шаг 1. Посмотри, что у меня есть: эта папка, а также папки Документы, Рабочий стол и Загрузки. Ещё рабочие файлы лежат здесь: [перечислите диски и сетевые папки. Например: диск D, папка «Заказы» на сервере, общая папка отдела закупок. Если других мест нет, удалите эту строку]. Сначала только названия папок и файлов. Открывай файл, только если по названию непонятно, что это.
+Шаг 2. Если подключены почта, Google Диск, календарь, TickTick или другие программы, посмотри и их: какие папки и документы на Диске, с кем и о чём я чаще всего переписываюсь за последний месяц, какие встречи и задачи у меня повторяются. Ничего не отправляй, не перемещай и не открывай доступ.
+Шаг 3. Расскажи мне коротко: что ты нашёл, чем я, судя по всему, занимаюсь, какие группы документов у меня есть и где они лежат. Отдельно: что лежит в беспорядке.
+Шаг 4. Сохрани оглавление в файл INDEX.md в этой папке: разделы «Компьютер», «Почта», «Google Диск», «Календарь и задачи» и по разделу на каждую другую подключённую программу; в каждом группа, где лежит (полный путь или папка), для чего нужна. Одна строка на группу. Если INDEX.md уже есть, не затирай, а дополни.
+Шаг 5. Допиши в конец AGENTS.md одну строку: «Перед задачей про мои документы и переписку сначала смотри INDEX.md: там что у меня есть и где лежит.» Если AGENTS.md нет, создай его с этой строкой.
+В конце покажи, что записал в INDEX.md и в AGENTS.md.</pre></div><div class="tip">Нет AGENTS.md или Кодекс.md: сегодня не тормозим, доделываете по практике урока 5.</div><a class="go" href="https://materials.neovida.ai/personal/ufaburmash/urok-5/domashka.html" target="_blank" rel="noopener">Практика после урока 5<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><div class="prac" id="praktika-1"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 1 · делаем сами</span><span class="prac-min">5 мин</span></div><h3>Сверка: Codex готов</h3><ol><li>Новый чат в корне рабочей папки, промпт «Что уже есть в папке».</li><li>Нет INDEX.md: отдельный новый чат, промпт из блока 1, он собирается фоном.</li></ol><p class="prac-res"><b>Готово, когда:</b> Видно, что AGENTS.md, Кодекс.md и INDEX.md на месте или собираются.</p></div><a class="next" href="#step-2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><span>Дальше</span><b>Блок 2 · Штурм</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-2" data-n="2" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><div class="st-band"><div class="num">2</div><div><div class="meta">Блок 2 из 8 · 15 мин · слайды 8–13</div><h2>Штурм: какое приложение собираем</h2></div></div><p class="intro">Тему не придумываем с нуля: двенадцать кандидатов из нашей встречи 7 сентября. Codex задаёт три вопроса, оценивает и советует, выбираете вы. Не выбрали за 10 минут: берём «Проверка расчёта перед КП».</p><ol class="fl"><li><b>Часы</b><span>Сколько часов в неделю сэкономит.</span></li><li><b>Боль</b><span>Насколько больно сейчас.</span></li><li><b>За час</b><span>Собирается ли первая версия на учебных данных без ваших файлов.</span></li></ol><div class="pr" id="shturm"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · новый чат в рабочей папке</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Штурм: какое приложение собираем</div><pre>Штурмим тему нашего первого рабочего приложения. Сначала прочитай AGENTS.md и INDEX.md в этой папке, если они есть.
+Вот 12 кандидатов из нашего разговора с Альбертом 7 сентября:
+1. Проверка расчёта перед КП: Арифметика, пропуски, ставки по нашему правилу. Боль 07.09: три расчёта из десяти с ошибками.
+2. Калькулятор стоимости детали: Металл, операции, наладка, партия по правилу урока 5. Эталон 39 400 ₽.
+3. Перевод иностранного чертежа: Дюймы в миллиметры, допуски, надписи на русский. Чертежи в дюймах от иностранных заказчиков.
+4. Карточка заказа из переписки: О чём договорились с заказчиком и чего не хватает до запуска.
+5. Утренний экран заказов: Где застряли заказы в цехе, у кого, сколько дней.
+6. Контроль закупок: Заявки, счета, сроки поставки, кто из снабжения тянет.
+7. Сравнение счетов на металл: Цена тонны с доставкой и срок, выбор поставщика.
+8. Загрузка станков на неделю: Перегруз и простой станков видно заранее.
+9. Журнал брака ОТК: На какой операции теряем больше всего и почему.
+10. Маршрут обработки по описанию: Операции, станок, инструмент: черновик технологу.
+11. Сводка собственнику за неделю: Пять строк от Дениса Михаилу: заказы, отгрузки, деньги, решение.
+12. Протокол планёрки и поручения: Кто, что, к какому сроку, и что просрочено.
+Шаг 1. Задай нам по одному три вопроса: что больше всего съедает время у Михаила и у Дениса, где мы чаще всего ошибаемся, что хотим видеть каждое утро.
+Шаг 2. Оцени каждого кандидата от 1 до 5 по трём меркам: сколько часов в неделю сэкономит, насколько больно сейчас, можно ли собрать первую версию за час на учебных данных без наших файлов. Добавь до трёх своих идей, если увидишь их из ответов.
+Шаг 3. Покажи таблицу, топ-3 и посоветуй одну, с объяснением.
+Шаг 4. После нашего выбора напиши рыбу на одну страницу: замысел, для кого, боль, какие данные есть на руках, ядро первой версии в три действия, что не делаем, как проверяем на учебном наборе, когда считаем готовым, куда растём. Создай папку prilozhenie и сохрани рыбу в prilozhenie/РЫБА.md. Ничего не программируй и наших чертежей не открывай.</pre></div><div class="tip">Михаил и Денис отвечают каждый за себя: у собственника и директора разные боли. Чертежи и данные заказчиков не открываем: учебный набор сделает Codex.</div><h3 class="subh">Не выбрали: рыба по умолчанию</h3><div class="pr" id="ryba-default"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат штурма</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Не выбрали: рыба «Проверка расчёта перед КП»</div><pre>Берём тему «Проверка расчёта перед КП». Вот рыба, её подготовил Альберт. Создай папку prilozhenie и сохрани рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй.
+
+Название: «Проверка расчёта перед КП».
+Замысел: перед отправкой КП каждый расчёт стоимости детали проходит проверку за минуту: арифметика, пропуски, ставки по нашему правилу. Я вижу лист проверки, а не разбираю весь расчёт сам.
+Для кого: Михаил и Денис; потом тот, кто готовит расчёты и КП.
+Боль: из десяти расчётов три уходят с ошибками, пока Михаил лично не проверит каждый.
+Что меняется: ошибка ловится до личной проверки; на проверку уходит минута.
+Данные на руках: правило расчёта стоимости детали из урока 5 (металл, токарная, фрезерная, наладка, партия), ставки часа по операциям, расчёты в Excel. На уроке только учебные расчёты, наши файлы не открываем.
+Ядро первой версии, три действия:
+1. Читает расчёт из таблицы Excel или CSV: строки операций, количество, ставка, партия, итог.
+2. Пересчитывает каждую строку и итог, сверяет ставки с файлом «ставки», ищет пропуски: нет наладки, нет материала, нулевая масса, дробная партия.
+3. Выдаёт лист проверки: зелёное «сходится», красное «ошибка: что написано, что должно быть, как посчитано», жёлтое «уточнить».
+Что не делаем в первой версии: не пишем КП, не подключаемся к 1С, не открываем чертежи, сами расчёты не правим, цену за нас не назначаем.
+Как проверяем: учебный набор из 10 расчётов, у трёх ошибки (арифметика в строке, забыта наладка, ставка не та), ожидаемый результат записан заранее. Эталон урока 5: 39 400 ₽ за партию 10 шт., 3 940 ₽ за штуку.
+Готово, когда: на учебном наборе найдены все три ошибки и ни одной ложной; эталон 39 400 ₽ сходится; лист проверки открывается двойным щелчком; дома на пяти настоящих расчётах Михаил согласен с проверкой в каждом.
+Куда растём: сравнение с похожими прошлыми заказами; проверка КП целиком; выгрузка из 1С; навык «проверь расчёт» в Codex.</pre></div><button class="libbtn" type="button" data-lib="lib-orders" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span><b>Библиотека</b>14 готовых рыб: выбрали тему, копируете её рыбу</span><i>открыть поверх</i></button><div class="prac" id="praktika-2"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 2 · делаем сами</span><span class="prac-min">15 мин</span></div><h3>Штурм темы</h3><ol><li>Новый чат в рабочей папке, промпт «Штурм: какое приложение собираем».</li><li>Отвечаете на три вопроса по одному. Михаил и Денис говорят каждый за себя.</li><li>Смотрите таблицу оценок и выбираете одну тему. Не выбрали за 10 минут: берём «Проверка расчёта перед КП».</li><li>Codex пишет рыбу в prilozhenie/РЫБА.md.</li></ol><p class="prac-res"><b>Готово, когда:</b> В папке prilozhenie лежит РЫБА.md выбранного приложения.</p></div><a class="next" href="#step-3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><span>Дальше</span><b>Блок 3 · Заказ</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-3" data-n="3" style="--c:#82BDE0;--cbg:rgba(130,189,224,0.11);--cln:rgba(130,189,224,0.42)"><div class="st-band"><div class="num">3</div><div><div class="meta">Блок 3 из 8 · 20 мин · слайды 14–18</div><h2>Рыба, вопросы, заказ</h2></div></div><p class="intro">Рыба это черновик на страницу. Codex задаёт по ней 10–12 вопросов по одному и к каждому сразу даёт вариант ответа. Вы говорите «да», «нет» или поправляете. На выходе ЗАКАЗ.md из 10 разделов.</p><ol class="fl"><li><b>Рыба</b><span>Замысел, боль, ядро в три действия, как проверяем.</span></li><li><b>Вопросы</b><span>По одному, к каждому вариант ответа.</span></li><li><b>Заказ</b><span>Десять разделов вашими словами. По нему строим и принимаем.</span></li></ol><div class="pr" id="zakaz"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Рыба → вопросы → заказ</div><pre>Делаем рабочее приложение для нашего завода. Прочитай prilozhenie/РЫБА.md: это рыба, которую мы выбрали. Твоя задача: докрутить её с нами до заказа на приложение.
+
+Задай нам по одному 10–12 наводящих вопросов, которые проверяют рыбу: кто пользуется и как часто; в каком виде данные на входе и откуда они (Excel, выгрузка 1С, письмо, текст); какие правила и цифры нужны; что считаем ошибкой и что пропуском; что на выходе; где работает (на нашем компьютере, данные никуда не уходят); что не делаем в первой версии; как проверяем на учебном наборе; когда считаем, что заработало. К каждому вопросу сразу дай вариант ответа из рыбы, AGENTS.md и INDEX.md. Мы отвечаем «да», «нет» или поправляем. Если наш ответ ломает рыбу, скажи об этом прямо и предложи, как поправить. Можешь задать ещё до трёх своих вопросов, если видишь в рыбе дыру.
+
+Ничего не программируй и не устанавливай. Собери файл ЗАКАЗ.md из 10 разделов: 1. Замысел одной фразой. 2. Для кого. 3. Боль. 4. Что меняется (в часах, если можно оценить; цифр не выдумывай, где нет данных, пиши «уточнить»). 5. Данные на руках. 6. Ядро первой версии, три действия. 7. Правила и проверки так, как мы их подтвердили. 8. Что не делаем в первой версии (не меньше пяти пунктов). 9. Готово, когда (проверяемые пункты: сначала учебный набор, потом настоящие данные). 10. Куда растём.
+Сначала покажи текст и дождись нашего «да». Потом запиши его в prilozhenie/ЗАКАЗ.md.</pre></div><div class="tip">Сначала текст заказа в чате, в файл только после вашего «да». Раздел «Готово, когда» потом станет приёмкой.</div><div class="prac" id="praktika-3"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 3 · делаем сами</span><span class="prac-min">20 мин</span></div><h3>Рыба, вопросы, заказ</h3><ol><li>Тот же чат, промпт «Рыба → вопросы → заказ».</li><li>На каждый вопрос отвечаете «да», «нет» или поправляете вариант Codex.</li><li>Читаете ЗАКАЗ.md целиком и говорите «да».</li></ol><p class="prac-res"><b>Готово, когда:</b> В prilozhenie лежит ЗАКАЗ.md из 10 разделов, вы с ним согласны.</p></div><a class="next" href="#step-4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><span>Дальше</span><b>Блок 4 · Разведка</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-4" data-n="4" style="--c:#C2AFE7;--cbg:rgba(194,175,231,0.11);--cln:rgba(194,175,231,0.42)"><div class="st-band"><div class="num">4</div><div><div class="meta">Блок 4 из 8 · 10 мин · слайды 19–22</div><h2>Разведка: что уже есть в мире</h2></div></div><p class="intro">Смотрим, что уже сделали в мире: не меньше шести свежих решений на GitHub и 3–4 сервиса. Ничего не скачиваем, берём идеи в заказ.</p><div class="pr" id="razv"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Разведка и лучшее в заказ</div><pre>Разведка перед планом. Прочитай prilozhenie/ЗАКАЗ.md. Если у тебя есть навык deep-research, ищи им. Если нет, скажи об этом одной строкой и ищи своим поиском в интернете.
+
+1. Найди не меньше 6 открытых решений на GitHub, которые обновлялись в 2025–2026 году и делают похожее на наш заказ, плюс 3–4 готовых сервиса или программы, которыми пользуются российские производства для этой задачи.
+2. По каждому: название и ссылка, что умеет, звёзды и дата последнего обновления (для GitHub), лицензия или цена, работает ли с русским, что из него взять. Ссылки проверь, звёзды и даты бери со страницы, не по памяти. Ничего не скачивай, не устанавливай и чужой код не копируй.
+3. Сохрани таблицу в prilozhenie/razvedka.md и покажи нам топ-6, одной строкой почему каждое.
+4. Сведи с заказом: что из найденного берём в первую версию, что откладываем, что умеют почти все, а у нас этого нет, и что у нас уже сильнее. Предложи правки заказа. После нашего «да» обнови ЗАКАЗ.md и добавь раздел 11 «Что берём из готовых решений» со ссылками.</pre></div><div class="tip">Мало решений: «нужно не меньше шести свежих, ищи ещё». Ссылки, звёзды и даты Codex берёт со страницы, не по памяти.</div><div class="prac" id="praktika-4"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 4 · делаем сами</span><span class="prac-min">10 мин</span></div><h3>Разведка</h3><ol><li>Тот же чат, промпт «Разведка и лучшее в заказ».</li><li>Смотрите топ-6 и решаете, что берём в первую версию.</li></ol><p class="prac-res"><b>Готово, когда:</b> razvedka.md с шестью и больше свежими решениями, в заказе раздел 11.</p></div><a class="next" href="#step-5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><span>Дальше</span><b>Блок 5 · План</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-5" data-n="5" style="--c:#ECA773;--cbg:rgba(236,167,115,0.11);--cln:rgba(236,167,115,0.42)"><div class="st-band"><div class="num">5</div><div><div class="meta">Блок 5 из 8 · 10 мин · слайды 23–26</div><h2>План до кода</h2></div></div><p class="intro">Codex пересказывает, что строим, и пишет план. Кода ещё нет. Правила и цифры отдельными файлами: потом правите их без программиста.</p><div class="pr" id="plan"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">План до кода</div><pre>Сверка и план перед сборкой. Заказ в prilozhenie/ЗАКАЗ.md, разведка в prilozhenie/razvedka.md.
+
+1. Перескажи своими словами, что строим, для кого и что войдёт в первую версию. Задай не больше трёх вопросов, по одному, к каждому свой вариант ответа.
+2. После нашего «да» запиши план в prilozhenie/plan.md:
+- из каких частей приложение: чтение входа, проверки по правилам, результат на экране;
+- откуда берёт данные: папка «входящие», в каком формате;
+- папки: «входящие», «правила» (ставки, нормы, правила проверки), «учебный набор» (примеры и ожидаемый результат), «результат»;
+- правила и цифры отдельными файлами простым текстом или таблицей, чтобы мы правили их без программиста;
+- что на экране первым;
+- как запускать двойным щелчком: файл .command на Mac и .bat на Windows;
+- что пишется в журнал и что будет при ошибке: битый файл, пустой файл, лишние строки;
+- как проверяем по разделу «Готово, когда».
+3. Код не пиши, ничего не устанавливай и не создавай других файлов, кроме plan.md.</pre></div><div class="tip">Начал писать код: «Стоп. Сначала plan.md, код после моего «да»».</div><div class="prac" id="praktika-5"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 5 · делаем сами</span><span class="prac-min">10 мин</span></div><h3>План до кода</h3><ol><li>Тот же чат, промпт «План до кода».</li><li>Codex пересказывает, что строим. Поправляете, говорите «да».</li></ol><p class="prac-res"><b>Готово, когда:</b> plan.md в папке, кода ещё нет.</p></div><a class="next" href="#step-6" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><span>Дальше</span><b>Блок 6 · Сборка</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-6" data-n="6" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><div class="st-band"><div class="num">6</div><div><div class="meta">Блок 6 из 8 · 30 мин · слайды 27–30</div><h2>Сборка на учебном наборе</h2></div></div><p class="intro">Самая длинная часть. Codex ставит что нужно, собирает по плану, сам делает учебный набор с ошибками и проверяет себя по ожиданию.</p><ol class="fl"><li><b>10 примеров</b><span>Живые, как на заводе.</span></li><li><b>3 с ошибками</b><span>Разные ошибки, чтобы проверить каждое правило.</span></li><li><b>1 пропуск и 1 пограничный</b><span>Пограничный это расхождение на округлении: не ошибка.</span></li><li><b>ozhidaem.md</b><span>Правильный ответ записан заранее.</span></li></ol><div class="pr" id="build"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Сборка и учебный набор</div><pre>Собираем по плану. Прочитай prilozhenie/plan.md и prilozhenie/ЗАКАЗ.md. Я работаю в приложении, терминал не открываю, делай всё сам.
+
+1. Поставь всё, что нужно по плану, сам. Перед установкой скажи одной строкой, что ставишь и сколько это займёт.
+2. Собери приложение строго по плану. Если план чего-то не покрывает, спроси нас, а не додумывай.
+3. Правила и цифры из заказа положи в папку «правила». Наших настоящих цифр нет: поставь учебные и подпиши их «учебные».
+4. Учебный набор в папке «учебный набор»: 10 примеров, живых, как у нас на заводе, а не идеальных. Обязательно: три примера с разными ошибками, один с пропуском, один пограничный (расхождение на округлении), остальные правильные. Рядом файл ozhidaem.md: какой результат должен быть у каждого примера.
+5. Прогони приложение на учебном наборе. Покажи по каждому примеру результат и сверь с ozhidaem.md: где совпало, где нет и почему. Не совпало: поправь правило, а не ожидание.
+6. Открой результат на экране. Сделай запуск двойным щелчком: .command на Mac и .bat на Windows. Напиши, как мы запускаем это завтра на настоящих данных.</pre></div><div class="tip">Не совпало с ожиданием: правим правило, а не ожидание. Больше 10 минут без результата: «где ты сейчас, предложи вариант легче».</div><button class="libbtn" type="button" data-lib="lib-fix" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span><b>Библиотека</b>6 промптов, если застряли</span><i>открыть поверх</i></button><div class="prac" id="praktika-6"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 6 · делаем сами</span><span class="prac-min">30 мин</span></div><h3>Сборка на учебном наборе</h3><ol><li>Тот же чат, промпт «Сборка и учебный набор».</li><li>На установки отвечаете «да». Пока собирается, смотрим, что он делает.</li><li>Codex прогоняет приложение на учебном наборе и сверяет с ожиданием.</li></ol><p class="prac-res"><b>Готово, когда:</b> Приложение открывается двойным щелчком и на учебном наборе даёт ожидаемый результат.</p></div><a class="next" href="#step-7" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><span>Дальше</span><b>Блок 7 · Приёмка</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-7" data-n="7" style="--c:#DE8984;--cbg:rgba(222,137,132,0.11);--cln:rgba(222,137,132,0.42)"><div class="st-band"><div class="num">7</div><div><div class="meta">Блок 7 из 8 · 15 мин · слайды 31–34</div><h2>Приёмка</h2></div></div><p class="intro">Проверяем, как будем работать завтра: каждый пункт «Готово, когда», ваш ответ против ответа приложения и поломки.</p><div class="pr" id="check"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Приёмка</div><pre>Приёмка приложения. Работай с папкой prilozhenie.
+
+1. Пройди по разделу «Готово, когда» в ЗАКАЗ.md и проверь каждый пункт сам, как мы утром. Что без настоящих данных проверить нельзя, пометь «проверить на настоящих данных» и не засчитывай.
+2. Ни одной ложной тревоги на правильных примерах и ни одной пропущенной ошибки. Если есть, разберись почему и поправь правило, не подгоняя под один случай.
+3. Наш взгляд: покажи нам пять примеров из набора, каждый в три-четыре строки, и спроси наш ответ. Потом сравни с ответом приложения: где расходимся и почему.
+4. Поломки: сам сделай битый файл, пустой файл и файл с лишними строками. Приложение не падает, а пишет понятную ошибку в журнал.
+5. Нашёл ошибку: почини минимальной правкой и проверь ещё раз, не переписывай всё.
+
+В конце таблица: что проверил, как, результат, что починил.</pre></div><div class="tip">Что без настоящих данных не проверить, помечено «проверить на настоящих данных». Это дома.</div><div class="prac" id="praktika-7"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 7 · делаем сами</span><span class="prac-min">15 мин</span></div><h3>Приёмка</h3><ol><li>Тот же чат, промпт «Приёмка».</li><li>Codex показывает пять случаев, вы говорите свой ответ, сравниваете с приложением.</li></ol><p class="prac-res"><b>Готово, когда:</b> Таблица приёмки: что проверено, что починено, что проверить дома на настоящих данных.</p></div><a class="next" href="#step-8" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><span>Дальше</span><b>Блок 8 · v1.0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st" id="step-8" data-n="8" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><div class="st-band"><div class="num">8</div><div><div class="meta">Блок 8 из 8 · 10 мин · слайды 35–40</div><h2>Версия 1.0 и что дома</h2></div></div><p class="intro">Сохраняем версию 1.0 и пишем README. Настоящие данные дома.</p><div class="pr" id="v1"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Версия 1.0</div><pre>Сохраняем версию 1.0. Работай с папкой prilozhenie.
+1. Если в папке ещё нет git, заведи его. В .gitignore: папки «входящие» и «результат», журналы и всё, где могут быть наши настоящие данные. В историю уходят только код, правила и учебный набор. Проверь по git status, что настоящие данные не уходят.
+2. Коммит «Первая версия» и метка v1.0.
+3. Напиши prilozhenie/README.md простым языком: что это, как запускать, куда класть данные, где смотреть результат, что делать при ошибке.
+4. Если у меня есть аккаунт GitHub и вход настроен, предложи отправить копию в закрытый репозиторий и сделай это только после моего «да». Нет аккаунта: пропусти, всё останется на компьютере.</pre></div><h3 class="subh">Дома</h3><div class="pr" id="home-real"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат, папка prilozhenie</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Дома: настоящие данные</div><pre>Подключаем настоящие данные. Я положу в папку «входящие» приложения prilozhenie пять наших настоящих файлов. Ничего никуда не отправляй.
+1. Замени учебные цифры в «правилах» нашими. Чего не знаешь, спроси меня по одному вопросу.
+2. Прогони приложение на этих пяти файлах и покажи результат по каждому.
+3. Я скажу, согласен ли с каждым. Где не согласен, разберись и поправь правило.
+4. Учебный набор после правок прогони ещё раз: он должен совпасть с ожиданием.
+5. Коммит «Настоящие данные» и метка v1.1, настоящие данные в историю не уходят.</pre></div><div class="pr" id="home-daily"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат, папка prilozhenie</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Дома: само каждый день</div><pre>Сделай так, чтобы приложение запускалось само каждый рабочий день в 8:00 по Уфе: берёт всё новое из папки «входящие» и собирает результат.
+Если Codex умеет задачи по расписанию, поставь здесь. Если нет, предложи самый простой способ на моём компьютере и скажи, что должно быть включено.
+Первые три дня после запуска покажи мне, что собралось.</pre></div><div class="pr" id="home-screen"><div class="pr-head"><span class="pr-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Копируем</span><span class="pr-label">Codex · тот же чат, папка prilozhenie</span><button class="cp" type="button">Копировать</button></div><div class="pr-title">Дома: экран, который хочется открыть</div><pre>Сделай экран результата удобным и красивым. Если у тебя есть навык frontend-design, используй его.
+Первым экраном то, что требует решения сегодня: красное с объяснением. Дальше жёлтое «уточнить». Внизу то, что сходится. Сверху счётчики и фильтр.
+Данные и логику не ломай. Покажи, что поменял.</pre></div><button class="libbtn" type="button" data-lib="lib-grow" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span><b>Библиотека</b>10 промптов «куда растём» после версии 1.0</span><i>открыть поверх</i></button><div class="fix"><div><b>Код до плана</b><span>«Стоп. Сначала plan.md, код после нашего «да»».</span></div><div><b>Ушёл от заказа</b><span>«Держи ядро первой версии. Остальное в «Куда растём»».</span></div><div><b>Чат переполнен</b><span>Новый чат в той же папке: «прочитай РЫБА.md, ЗАКАЗ.md, plan.md, скажи, где остановились».</span></div></div><div class="prac" id="praktika-8"><div class="prac-top"><span class="prac-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15"/></svg>Практика 8 · делаем сами</span><span class="prac-min">10 мин</span></div><h3>Версия 1.0</h3><ol><li>Тот же чат, промпт «Версия 1.0».</li><li>Открываете README.md и читаете, как запускать завтра.</li></ol><p class="prac-res"><b>Готово, когда:</b> Коммит и метка v1.0, README простым языком. Настоящие данные дома.</p></div><a class="next" href="#links" style="--c:#E7E1D6"><span>Дальше</span><b>Все ссылки урока</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></section><section class="st links" id="links" style="--c:#E7E1D6"><h2>Материалы урока</h2><a class="go" href="presentation.html">Презентация урока 6 · Своё приложение</a><a class="go" href="https://chatgpt.com/codex" target="_blank" rel="noopener">Codex<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a><a class="go" href="https://github.com/" target="_blank" rel="noopener">GitHub: закрытая копия приложения<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a></section></main><button class="backpill" id="backpill" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Вернуться</span><b id="backto"></b></button><div class="lib" id="lib" hidden role="dialog" aria-modal="true" aria-label="Библиотека"><div class="lib-panel"><div class="lib-top"><button class="lib-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Назад к уроку</span></button><b class="lib-title">Библиотека</b></div><nav class="ltabs"><button class="ltab" type="button" data-tab="lib-orders" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><i>2</i>Рыбы: заказы и технология <em>5</em></button><button class="ltab" type="button" data-tab="lib-shop" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><i>2</i>Рыбы: цех и закупки <em>5</em></button><button class="ltab" type="button" data-tab="lib-owner" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><i>2</i>Рыбы: управление и деньги <em>4</em></button><button class="ltab" type="button" data-tab="lib-grow" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><i>8</i>Куда растём <em>10</em></button><button class="ltab" type="button" data-tab="lib-fix" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><i>6</i>Если застряли <em>6</em></button></nav><input id="q" type="search" placeholder="Найти тему: расчёт, чертёж, брак, закупки, станки…" aria-label="Поиск по библиотеке"><div class="lib-body" id="libbody"><section class="lsec" id="lib-orders" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><h2><i>2</i>Рыбы: заказы и технология · 5</h2><p class="lib-sub">Готовые рыбы приложений. Выбрали тему: скопируйте рыбу в чат, она ляжет в prilozhenie/РЫБА.md, дальше по уроку с блока 3.</p><article class="bot app" id="r-calc-check" data-s="Рыба · по умолчанию"><div class="bot-tag">Рыба · по умолчанию</div><h3>Проверка расчёта перед КП</h3><p class="io"><span>Когда</span>Три расчёта из десяти уходят с ошибками, пока Михаил не проверит каждый.</p><p class="io out"><span>Проверка</span>Три ошибки из трёх на учебном наборе, эталон 39 400 ₽ сходится.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Проверка расчёта перед КП».
+Замысел: перед отправкой КП каждый расчёт стоимости детали проходит проверку за минуту: арифметика, пропуски, ставки по нашему правилу. Я вижу лист проверки, а не разбираю весь расчёт сам.
+Для кого: Михаил и Денис; потом тот, кто готовит расчёты и КП.
+Боль: из десяти расчётов три уходят с ошибками, пока Михаил лично не проверит каждый.
+Что меняется: ошибка ловится до личной проверки; на проверку уходит минута.
+Данные на руках: правило расчёта стоимости детали из урока 5 (металл, токарная, фрезерная, наладка, партия), ставки часа по операциям, расчёты в Excel. На уроке только учебные расчёты, наши файлы не открываем.
+Ядро первой версии, три действия:
+1. Читает расчёт из таблицы Excel или CSV: строки операций, количество, ставка, партия, итог.
+2. Пересчитывает каждую строку и итог, сверяет ставки с файлом «ставки», ищет пропуски: нет наладки, нет материала, нулевая масса, дробная партия.
+3. Выдаёт лист проверки: зелёное «сходится», красное «ошибка: что написано, что должно быть, как посчитано», жёлтое «уточнить».
+Что не делаем в первой версии: не пишем КП, не подключаемся к 1С, не открываем чертежи, сами расчёты не правим, цену за нас не назначаем.
+Как проверяем: учебный набор из 10 расчётов, у трёх ошибки (арифметика в строке, забыта наладка, ставка не та), ожидаемый результат записан заранее. Эталон урока 5: 39 400 ₽ за партию 10 шт., 3 940 ₽ за штуку.
+Готово, когда: на учебном наборе найдены все три ошибки и ни одной ложной; эталон 39 400 ₽ сходится; лист проверки открывается двойным щелчком; дома на пяти настоящих расчётах Михаил согласен с проверкой в каждом.
+Куда растём: сравнение с похожими прошлыми заказами; проверка КП целиком; выгрузка из 1С; навык «проверь расчёт» в Codex.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Проверка расчёта перед КП».
+Замысел: перед отправкой КП каждый расчёт стоимости детали проходит проверку за минуту: арифметика, пропуски, ставки по нашему правилу. Я вижу лист проверки, а не разбираю весь расчёт сам.
+Для кого: Михаил и Денис; потом тот, кто готовит расчёты и КП.
+Боль: из десяти расчётов три уходят с ошибками, пока Михаил лично не проверит каждый.
+Что меняется: ошибка ловится до личной проверки; на проверку уходит минута.
+Данные на руках: правило расчёта стоимости детали из урока 5 (металл, токарная, фрезерная, наладка, партия), ставки часа по операциям, расчёты в Excel. На уроке только учебные расчёты, наши файлы не открываем.
+Ядро первой версии, три действия:
+1. Читает расчёт из таблицы Excel или CSV: строки операций, количество, ставка, партия, итог.
+2. Пересчитывает каждую строку и итог, сверяет ставки с файлом «ставки», ищет пропуски: нет наладки, нет материала, нулевая масса, дробная партия.
+3. Выдаёт лист проверки: зелёное «сходится», красное «ошибка: что написано, что должно быть, как посчитано», жёлтое «уточнить».
+Что не делаем в первой версии: не пишем КП, не подключаемся к 1С, не открываем чертежи, сами расчёты не правим, цену за нас не назначаем.
+Как проверяем: учебный набор из 10 расчётов, у трёх ошибки (арифметика в строке, забыта наладка, ставка не та), ожидаемый результат записан заранее. Эталон урока 5: 39 400 ₽ за партию 10 шт., 3 940 ₽ за штуку.
+Готово, когда: на учебном наборе найдены все три ошибки и ни одной ложной; эталон 39 400 ₽ сходится; лист проверки открывается двойным щелчком; дома на пяти настоящих расчётах Михаил согласен с проверкой в каждом.
+Куда растём: сравнение с похожими прошлыми заказами; проверка КП целиком; выгрузка из 1С; навык «проверь расчёт» в Codex.</pre></details></article><article class="bot app" id="r-calculator" data-s="Рыба · расчёты"><div class="bot-tag">Рыба · расчёты</div><h3>Калькулятор стоимости детали</h3><p class="io"><span>Когда</span>Расчёт делают руками в Excel, каждый по-своему.</p><p class="io out"><span>Проверка</span>Эталон урока 5: 39 400 ₽ за партию 10 шт., 3 940 ₽ за штуку.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Калькулятор стоимости детали».
+Замысел: ввожу металл, массу заготовки, операции и партию, получаю стоимость партии и детали по нашему правилу, с расшифровкой каждой строки.
+Для кого: тот, кто готовит КП; Михаил для быстрой оценки.
+Боль: расчёт каждый раз руками, у разных людей разный результат.
+Данные на руках: правило расчёта из урока 5 (металл, токарная, фрезерная, наладка, партия), ставки часа. На уроке учебные.
+Ядро первой версии: 1. Форма ввода: металл, масса, часы по операциям, партия. 2. Расчёт по правилу из файла «правила». 3. Итог с расшифровкой: каждая строка, партия, за штуку.
+Не делаем: КП целиком, 1С, чертежи, скидки, НДС.
+Как проверяем: 10 учебных деталей с заранее посчитанным ответом. Эталон: заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт.: 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽, 3 940 ₽ за штуку. Нулевая масса и дробная партия блокируют расчёт.
+Готово, когда: все 10 сходятся до рубля, эталон сходится, нулевая масса и дробная партия не считаются, а объясняются.
+Куда растём: сохранение расчётов, сравнение с прошлыми заказами, КП в один щелчок.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Калькулятор стоимости детали».
+Замысел: ввожу металл, массу заготовки, операции и партию, получаю стоимость партии и детали по нашему правилу, с расшифровкой каждой строки.
+Для кого: тот, кто готовит КП; Михаил для быстрой оценки.
+Боль: расчёт каждый раз руками, у разных людей разный результат.
+Данные на руках: правило расчёта из урока 5 (металл, токарная, фрезерная, наладка, партия), ставки часа. На уроке учебные.
+Ядро первой версии: 1. Форма ввода: металл, масса, часы по операциям, партия. 2. Расчёт по правилу из файла «правила». 3. Итог с расшифровкой: каждая строка, партия, за штуку.
+Не делаем: КП целиком, 1С, чертежи, скидки, НДС.
+Как проверяем: 10 учебных деталей с заранее посчитанным ответом. Эталон: заготовка 8 кг, токарная 0,5 ч, фрезерная 0,25 ч, партия 10 шт.: 14 400 + 12 000 + 7 000 + 6 000 = 39 400 ₽, 3 940 ₽ за штуку. Нулевая масса и дробная партия блокируют расчёт.
+Готово, когда: все 10 сходятся до рубля, эталон сходится, нулевая масса и дробная партия не считаются, а объясняются.
+Куда растём: сохранение расчётов, сравнение с прошлыми заказами, КП в один щелчок.</pre></details></article><article class="bot app" id="r-drawing" data-s="Рыба · технология"><div class="bot-tag">Рыба · технология</div><h3>Перевод иностранного чертежа</h3><p class="io"><span>Когда</span>Чертёж в дюймах от иностранного заказчика, перевод вручную.</p><p class="io out"><span>Проверка</span>1 1/4 дюйма = 31,75 мм, допуск ±0,005 дюйма = ±0,13 мм.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Перевод иностранного чертежа».
+Замысел: вставляю размеры и надписи с иностранного чертежа, получаю таблицу в миллиметрах и надписи на русском.
+Для кого: инженер и технолог.
+Боль: перевод дюймов и допусков руками, ошибка всплывает уже на станке.
+Данные на руках: текст размеров и примечаний. На уроке учебный чертёж из текста, настоящие чертежи заказчиков не открываем.
+Ядро первой версии: 1. Читает размеры и допуски в дюймах, дробные тоже (1 1/4). 2. Переводит в миллиметры до сотой, 1 дюйм = 25,4 мм. 3. Таблица: позиция, было, стало; надписи на русском.
+Не делаем: чтение картинок чертежа, подбор аналога материала, нормы времени, отправку заказчику.
+Как проверяем: учебный набор из 10 размеров с ответами. 1 1/4 дюйма = 31,75 мм; ±0,005 дюйма = ±0,13 мм.
+Готово, когда: все 10 сходятся, материал по иностранному стандарту помечен «подобрать аналог, проверить технологу».
+Куда растём: чтение PDF, словарь терминов завода, связка с калькулятором стоимости.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Перевод иностранного чертежа».
+Замысел: вставляю размеры и надписи с иностранного чертежа, получаю таблицу в миллиметрах и надписи на русском.
+Для кого: инженер и технолог.
+Боль: перевод дюймов и допусков руками, ошибка всплывает уже на станке.
+Данные на руках: текст размеров и примечаний. На уроке учебный чертёж из текста, настоящие чертежи заказчиков не открываем.
+Ядро первой версии: 1. Читает размеры и допуски в дюймах, дробные тоже (1 1/4). 2. Переводит в миллиметры до сотой, 1 дюйм = 25,4 мм. 3. Таблица: позиция, было, стало; надписи на русском.
+Не делаем: чтение картинок чертежа, подбор аналога материала, нормы времени, отправку заказчику.
+Как проверяем: учебный набор из 10 размеров с ответами. 1 1/4 дюйма = 31,75 мм; ±0,005 дюйма = ±0,13 мм.
+Готово, когда: все 10 сходятся, материал по иностранному стандарту помечен «подобрать аналог, проверить технологу».
+Куда растём: чтение PDF, словарь терминов завода, связка с калькулятором стоимости.</pre></details></article><article class="bot app" id="r-order-card" data-s="Рыба · заказы"><div class="bot-tag">Рыба · заказы</div><h3>Карточка заказа из переписки</h3><p class="io"><span>Когда</span>Договорённости с заказчиком разбросаны по письмам и мессенджерам.</p><p class="io out"><span>Проверка</span>Из учебной переписки собраны все договорённости, пустые поля помечены «не хватает».</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Карточка заказа из переписки».
+Замысел: вставляю переписку с заказчиком, получаю карточку заказа: что, сколько, к какому сроку, по какой цене, и чего не хватает до запуска.
+Для кого: Денис и менеджер по заказам.
+Боль: договорённости теряются в переписке, запуск задерживается из-за забытой мелочи.
+Данные на руках: письма и сообщения заказчиков. На уроке учебная переписка.
+Ядро первой версии: 1. Читает текст переписки. 2. Заполняет карточку: деталь, количество, материал, срок, цена, условия оплаты и отгрузки, контакт. 3. Список «не хватает до запуска» и вопрос заказчику.
+Не делаем: отправку писем, 1С, расчёт цены, чтение вложений-чертежей.
+Как проверяем: 10 учебных переписок, в трёх нет срока или количества, в одной цена меняется по ходу.
+Готово, когда: все поля из переписки на месте, пропуски найдены, взята последняя цена, а не первая.
+Куда растём: реестр всех заказов, напоминание о сроке, черновик письма заказчику.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Карточка заказа из переписки».
+Замысел: вставляю переписку с заказчиком, получаю карточку заказа: что, сколько, к какому сроку, по какой цене, и чего не хватает до запуска.
+Для кого: Денис и менеджер по заказам.
+Боль: договорённости теряются в переписке, запуск задерживается из-за забытой мелочи.
+Данные на руках: письма и сообщения заказчиков. На уроке учебная переписка.
+Ядро первой версии: 1. Читает текст переписки. 2. Заполняет карточку: деталь, количество, материал, срок, цена, условия оплаты и отгрузки, контакт. 3. Список «не хватает до запуска» и вопрос заказчику.
+Не делаем: отправку писем, 1С, расчёт цены, чтение вложений-чертежей.
+Как проверяем: 10 учебных переписок, в трёх нет срока или количества, в одной цена меняется по ходу.
+Готово, когда: все поля из переписки на месте, пропуски найдены, взята последняя цена, а не первая.
+Куда растём: реестр всех заказов, напоминание о сроке, черновик письма заказчику.</pre></details></article><article class="bot app" id="r-route" data-s="Рыба · технология"><div class="bot-tag">Рыба · технология</div><h3>Маршрут обработки по описанию</h3><p class="io"><span>Когда</span>Технолог каждый раз пишет маршрут с нуля.</p><p class="io out"><span>Проверка</span>На учебных деталях маршрут совпадает с ответом технолога в главном.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Маршрут обработки по описанию детали».
+Замысел: описываю деталь словами (материал, форма, размеры, точность), получаю черновик маршрута: операции по порядку, станок, инструмент.
+Для кого: технолог; Михаил для быстрой оценки трудоёмкости.
+Боль: маршрут пишется с нуля, опыт в головах.
+Данные на руках: список станков завода и инструмента. На уроке учебный список.
+Ядро первой версии: 1. Ввод описания детали. 2. Подбор операций по правилам из файла «правила» (какая форма, какой станок). 3. Черновик маршрута с пометкой «проверить технологу».
+Не делаем: управляющие программы, нормы времени до минуты, чтение чертежей.
+Как проверяем: 10 учебных деталей и маршрут, который написал бы технолог.
+Готово, когда: операции и станки совпадают в восьми из десяти, расхождения объяснены.
+Куда растём: нормы времени, связка с калькулятором, библиотека прошлых маршрутов.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Маршрут обработки по описанию детали».
+Замысел: описываю деталь словами (материал, форма, размеры, точность), получаю черновик маршрута: операции по порядку, станок, инструмент.
+Для кого: технолог; Михаил для быстрой оценки трудоёмкости.
+Боль: маршрут пишется с нуля, опыт в головах.
+Данные на руках: список станков завода и инструмента. На уроке учебный список.
+Ядро первой версии: 1. Ввод описания детали. 2. Подбор операций по правилам из файла «правила» (какая форма, какой станок). 3. Черновик маршрута с пометкой «проверить технологу».
+Не делаем: управляющие программы, нормы времени до минуты, чтение чертежей.
+Как проверяем: 10 учебных деталей и маршрут, который написал бы технолог.
+Готово, когда: операции и станки совпадают в восьми из десяти, расхождения объяснены.
+Куда растём: нормы времени, связка с калькулятором, библиотека прошлых маршрутов.</pre></details></article></section><section class="lsec" id="lib-shop" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><h2><i>2</i>Рыбы: цех и закупки · 5</h2><p class="lib-sub">Готовые рыбы для цеха и снабжения. Все на учебных данных, ваши файлы не нужны.</p><article class="bot app" id="r-morning" data-s="Рыба · цех"><div class="bot-tag">Рыба · цех</div><h3>Утренний экран заказов</h3><p class="io"><span>Когда</span>Где застрял заказ, узнают обзвоном.</p><p class="io out"><span>Проверка</span>На учебном списке видно все застрявшие заказы и у кого.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Утренний экран заказов».
+Замысел: каждое утро один экран: какие заказы где, что застряло, у кого и сколько дней.
+Для кого: Михаил и Денис.
+Боль: статус заказа выясняют звонками, застрявшее видно поздно.
+Данные на руках: таблица заказов с этапами. На уроке учебная.
+Ядро первой версии: 1. Читает таблицу заказов. 2. Считает дни на этапе, сравнивает с нормой из «правил». 3. Экран: красное «застрял», жёлтое «близко к сроку», зелёное «идёт».
+Не делаем: правку заказов, 1С, оповещения в мессенджер.
+Как проверяем: учебная таблица из 20 заказов, четыре застряли, два близко к сроку.
+Готово, когда: найдены все четыре и два, ложных нет, экран открывается двойным щелчком.
+Куда растём: запуск каждое утро сам, сводка Михаилу, история по каждому заказу.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Утренний экран заказов».
+Замысел: каждое утро один экран: какие заказы где, что застряло, у кого и сколько дней.
+Для кого: Михаил и Денис.
+Боль: статус заказа выясняют звонками, застрявшее видно поздно.
+Данные на руках: таблица заказов с этапами. На уроке учебная.
+Ядро первой версии: 1. Читает таблицу заказов. 2. Считает дни на этапе, сравнивает с нормой из «правил». 3. Экран: красное «застрял», жёлтое «близко к сроку», зелёное «идёт».
+Не делаем: правку заказов, 1С, оповещения в мессенджер.
+Как проверяем: учебная таблица из 20 заказов, четыре застряли, два близко к сроку.
+Готово, когда: найдены все четыре и два, ложных нет, экран открывается двойным щелчком.
+Куда растём: запуск каждое утро сам, сводка Михаилу, история по каждому заказу.</pre></details></article><article class="bot app" id="r-machines" data-s="Рыба · цех"><div class="bot-tag">Рыба · цех</div><h3>Загрузка станков на неделю</h3><p class="io"><span>Когда</span>Перегруз и простой видно уже по факту.</p><p class="io out"><span>Проверка</span>На учебных заказах видно перегруз и простой по дням.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Загрузка станков на неделю».
+Замысел: по заказам на неделю вижу загрузку каждого станка по дням: где перегруз, где простой.
+Для кого: Денис и мастер цеха.
+Боль: перегруз и простой станков видно поздно.
+Данные на руках: список станков, заказы с часами по операциям. На уроке учебные.
+Ядро первой версии: 1. Читает заказы и часы по станкам. 2. Раскладывает по дням с учётом смен из «правил». 3. Таблица: станок, день, загрузка в процентах, красное больше 100%.
+Не делаем: автоматическое расписание, перенос заказов, 1С.
+Как проверяем: учебная неделя, на одном станке перегруз в среду, другой простаивает в пятницу.
+Готово, когда: перегруз и простой найдены, проценты сходятся с ручным подсчётом.
+Куда растём: подсказка, какой заказ перенести; учёт ремонтов; месяц вперёд.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Загрузка станков на неделю».
+Замысел: по заказам на неделю вижу загрузку каждого станка по дням: где перегруз, где простой.
+Для кого: Денис и мастер цеха.
+Боль: перегруз и простой станков видно поздно.
+Данные на руках: список станков, заказы с часами по операциям. На уроке учебные.
+Ядро первой версии: 1. Читает заказы и часы по станкам. 2. Раскладывает по дням с учётом смен из «правил». 3. Таблица: станок, день, загрузка в процентах, красное больше 100%.
+Не делаем: автоматическое расписание, перенос заказов, 1С.
+Как проверяем: учебная неделя, на одном станке перегруз в среду, другой простаивает в пятницу.
+Готово, когда: перегруз и простой найдены, проценты сходятся с ручным подсчётом.
+Куда растём: подсказка, какой заказ перенести; учёт ремонтов; месяц вперёд.</pre></details></article><article class="bot app" id="r-otk" data-s="Рыба · цех"><div class="bot-tag">Рыба · цех</div><h3>Журнал брака ОТК</h3><p class="io"><span>Когда</span>Брак записывают, но не видят, где теряют больше всего.</p><p class="io out"><span>Проверка</span>На учебном журнале верно названы три главные причины брака.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Журнал брака ОТК».
+Замысел: из журнала брака вижу, на какой операции и почему теряем больше всего деталей и денег.
+Для кого: Михаил, Денис, ОТК.
+Боль: брак записан, но выводов нет.
+Данные на руках: журнал брака (дата, деталь, операция, причина, количество). На уроке учебный.
+Ядро первой версии: 1. Читает журнал. 2. Группирует по операции, станку и причине. 3. Топ-3 причин в штуках и рублях.
+Не делаем: поиск виновных, правку журнала, 1С.
+Как проверяем: учебный журнал из 40 записей, где три причины дают больше половины брака.
+Готово, когда: три причины найдены, суммы сходятся с ручным подсчётом.
+Куда растём: сравнение месяцев, подсказка, что проверить на операции, сводка собственнику.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Журнал брака ОТК».
+Замысел: из журнала брака вижу, на какой операции и почему теряем больше всего деталей и денег.
+Для кого: Михаил, Денис, ОТК.
+Боль: брак записан, но выводов нет.
+Данные на руках: журнал брака (дата, деталь, операция, причина, количество). На уроке учебный.
+Ядро первой версии: 1. Читает журнал. 2. Группирует по операции, станку и причине. 3. Топ-3 причин в штуках и рублях.
+Не делаем: поиск виновных, правку журнала, 1С.
+Как проверяем: учебный журнал из 40 записей, где три причины дают больше половины брака.
+Готово, когда: три причины найдены, суммы сходятся с ручным подсчётом.
+Куда растём: сравнение месяцев, подсказка, что проверить на операции, сводка собственнику.</pre></details></article><article class="bot app" id="r-purchase" data-s="Рыба · закупки"><div class="bot-tag">Рыба · закупки</div><h3>Контроль закупок</h3><p class="io"><span>Когда</span>Не видно, какие заявки снабжения висят и почему.</p><p class="io out"><span>Проверка</span>На учебных заявках найдены все просроченные и без счёта.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Контроль закупок».
+Замысел: один экран по заявкам снабжения: что заказали, есть ли счёт, когда поставка, что просрочено.
+Для кого: Михаил и Денис.
+Боль: закупщики тянут, просрочку видно только когда встал станок.
+Данные на руках: таблица заявок. На уроке учебная.
+Ядро первой версии: 1. Читает заявки. 2. Сверяет даты: заявка, счёт, обещанная поставка, сегодня. 3. Красное «просрочено», жёлтое «нет счёта больше трёх дней», зелёное «в срок».
+Не делаем: письма поставщикам, оплату, 1С, оценку людей.
+Как проверяем: 15 учебных заявок, три просрочены, две без счёта.
+Готово, когда: найдены все пять, ложных нет.
+Куда растём: напоминание закупщику, сводка по поставщикам, связка с загрузкой станков.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Контроль закупок».
+Замысел: один экран по заявкам снабжения: что заказали, есть ли счёт, когда поставка, что просрочено.
+Для кого: Михаил и Денис.
+Боль: закупщики тянут, просрочку видно только когда встал станок.
+Данные на руках: таблица заявок. На уроке учебная.
+Ядро первой версии: 1. Читает заявки. 2. Сверяет даты: заявка, счёт, обещанная поставка, сегодня. 3. Красное «просрочено», жёлтое «нет счёта больше трёх дней», зелёное «в срок».
+Не делаем: письма поставщикам, оплату, 1С, оценку людей.
+Как проверяем: 15 учебных заявок, три просрочены, две без счёта.
+Готово, когда: найдены все пять, ложных нет.
+Куда растём: напоминание закупщику, сводка по поставщикам, связка с загрузкой станков.</pre></details></article><article class="bot app" id="r-metal" data-s="Рыба · закупки"><div class="bot-tag">Рыба · закупки</div><h3>Сравнение счетов на металл</h3><p class="io"><span>Когда</span>Счета разных поставщиков сравнивают руками.</p><p class="io out"><span>Проверка</span>На учебных счетах выбран поставщик с лучшей ценой тонны с доставкой.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Сравнение счетов на металл».
+Замысел: кладу несколько счетов, получаю сравнение цены за тонну с доставкой и срока, и совет, у кого брать.
+Для кого: Михаил и снабжение.
+Боль: в счетах разные единицы, доставка отдельно, сравнение руками.
+Данные на руках: счета в PDF или Excel. На уроке учебные из текста.
+Ядро первой версии: 1. Читает позиции: марка, размер, количество, цена, доставка, срок. 2. Приводит к цене за тонну с доставкой. 3. Таблица и совет одной строкой.
+Не делаем: заказ и оплату, переписку с поставщиком, 1С.
+Как проверяем: пять учебных счетов, в одном цена за метр, в другом доставка отдельной строкой.
+Готово, когда: цены за тонну сходятся с ручным подсчётом, лучший поставщик выбран верно.
+Куда растём: история цен, предупреждение о росте цены, связка с калькулятором стоимости.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Сравнение счетов на металл».
+Замысел: кладу несколько счетов, получаю сравнение цены за тонну с доставкой и срока, и совет, у кого брать.
+Для кого: Михаил и снабжение.
+Боль: в счетах разные единицы, доставка отдельно, сравнение руками.
+Данные на руках: счета в PDF или Excel. На уроке учебные из текста.
+Ядро первой версии: 1. Читает позиции: марка, размер, количество, цена, доставка, срок. 2. Приводит к цене за тонну с доставкой. 3. Таблица и совет одной строкой.
+Не делаем: заказ и оплату, переписку с поставщиком, 1С.
+Как проверяем: пять учебных счетов, в одном цена за метр, в другом доставка отдельной строкой.
+Готово, когда: цены за тонну сходятся с ручным подсчётом, лучший поставщик выбран верно.
+Куда растём: история цен, предупреждение о росте цены, связка с калькулятором стоимости.</pre></details></article></section><section class="lsec" id="lib-owner" style="--c:#A6C58E;--cbg:rgba(166,197,142,0.11);--cln:rgba(166,197,142,0.42)"><h2><i>2</i>Рыбы: управление и деньги · 4</h2><p class="lib-sub">Готовые рыбы для Михаила и Дениса: неделя, поручения, долги, заявки.</p><article class="bot app" id="r-owner" data-s="Рыба · управление"><div class="bot-tag">Рыба · управление</div><h3>Сводка собственнику за неделю</h3><p class="io"><span>Когда</span>Михаил собирает картину недели по кусочкам.</p><p class="io out"><span>Проверка</span>Сводка в пять строк, каждая цифра со ссылкой на источник.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Сводка собственнику за неделю».
+Замысел: в пятницу Михаил получает пять строк: заказы, отгрузки, деньги, проблемы, что решить.
+Для кого: Михаил; готовит Денис.
+Боль: картина недели собирается звонками и сообщениями.
+Данные на руках: таблицы заказов, отгрузок и оплат. На уроке учебные.
+Ядро первой версии: 1. Читает три таблицы. 2. Считает итоги недели и сравнивает с прошлой. 3. Пять строк и одна строка «что решить».
+Не делаем: прогнозы, оценку людей, отправку в мессенджер.
+Как проверяем: учебная неделя, где отгрузки выросли, а оплаты отстают.
+Готово, когда: цифры сходятся с ручным подсчётом, отставание оплат заметно в первой строке.
+Куда растём: запуск по пятницам сам, график за месяц, связка с журналом брака и закупками.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Сводка собственнику за неделю».
+Замысел: в пятницу Михаил получает пять строк: заказы, отгрузки, деньги, проблемы, что решить.
+Для кого: Михаил; готовит Денис.
+Боль: картина недели собирается звонками и сообщениями.
+Данные на руках: таблицы заказов, отгрузок и оплат. На уроке учебные.
+Ядро первой версии: 1. Читает три таблицы. 2. Считает итоги недели и сравнивает с прошлой. 3. Пять строк и одна строка «что решить».
+Не делаем: прогнозы, оценку людей, отправку в мессенджер.
+Как проверяем: учебная неделя, где отгрузки выросли, а оплаты отстают.
+Готово, когда: цифры сходятся с ручным подсчётом, отставание оплат заметно в первой строке.
+Куда растём: запуск по пятницам сам, график за месяц, связка с журналом брака и закупками.</pre></details></article><article class="bot app" id="r-planerka" data-s="Рыба · управление"><div class="bot-tag">Рыба · управление</div><h3>Протокол планёрки и поручения</h3><p class="io"><span>Когда</span>Поручения с планёрки теряются, сроки не проверяют.</p><p class="io out"><span>Проверка</span>Поручения без срока помечены, просроченные видны первыми.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Протокол планёрки и поручения».
+Замысел: вставляю заметки или расшифровку планёрки, получаю таблицу поручений и через неделю вижу, что просрочено.
+Для кого: Денис.
+Боль: поручения расходятся и забываются, проверка сроков руками.
+Данные на руках: заметки или расшифровка. На уроке учебная.
+Ядро первой версии: 1. Достаёт поручения: кто, что, срок. 2. Срока нет: пишет «срок не назван», ничего не додумывает. 3. Реестр поручений и отметка «просрочено» на сегодня.
+Не делаем: отправку в чат, оценку людей, напоминания.
+Как проверяем: учебная планёрка с восемью поручениями, у двух нет срока, одно просрочено.
+Готово, когда: восемь из восьми найдены, пропуски сроков помечены, просроченное первым.
+Куда растём: текст для рабочего чата, сводка выполнения к следующей планёрке.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Протокол планёрки и поручения».
+Замысел: вставляю заметки или расшифровку планёрки, получаю таблицу поручений и через неделю вижу, что просрочено.
+Для кого: Денис.
+Боль: поручения расходятся и забываются, проверка сроков руками.
+Данные на руках: заметки или расшифровка. На уроке учебная.
+Ядро первой версии: 1. Достаёт поручения: кто, что, срок. 2. Срока нет: пишет «срок не назван», ничего не додумывает. 3. Реестр поручений и отметка «просрочено» на сегодня.
+Не делаем: отправку в чат, оценку людей, напоминания.
+Как проверяем: учебная планёрка с восемью поручениями, у двух нет срока, одно просрочено.
+Готово, когда: восемь из восьми найдены, пропуски сроков помечены, просроченное первым.
+Куда растём: текст для рабочего чата, сводка выполнения к следующей планёрке.</pre></details></article><article class="bot app" id="r-debts" data-s="Рыба · деньги"><div class="bot-tag">Рыба · деньги</div><h3>Кто должен заводу</h3><p class="io"><span>Когда</span>Дебиторку смотрят, когда денег уже не хватает.</p><p class="io out"><span>Проверка</span>На учебных отгрузках и оплатах найдены все долги и их возраст.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Кто должен заводу».
+Замысел: сверка отгрузок и оплат: кто сколько должен и сколько дней.
+Для кого: Михаил и Денис.
+Боль: долги видно поздно, звонки заказчикам вразнобой.
+Данные на руках: выгрузка отгрузок и оплат. На уроке учебная.
+Ядро первой версии: 1. Читает две таблицы. 2. Сверяет по заказчику и счёту. 3. Таблица долгов по возрасту: до 30 дней, до 60, больше 60.
+Не делаем: письма заказчикам, 1С напрямую, штрафы.
+Как проверяем: 20 учебных отгрузок, пять не оплачены, одна оплачена частично.
+Готово, когда: все шесть найдены, суммы и дни сходятся.
+Куда растём: черновик вежливого напоминания, сводка собственнику, история по заказчику.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Кто должен заводу».
+Замысел: сверка отгрузок и оплат: кто сколько должен и сколько дней.
+Для кого: Михаил и Денис.
+Боль: долги видно поздно, звонки заказчикам вразнобой.
+Данные на руках: выгрузка отгрузок и оплат. На уроке учебная.
+Ядро первой версии: 1. Читает две таблицы. 2. Сверяет по заказчику и счёту. 3. Таблица долгов по возрасту: до 30 дней, до 60, больше 60.
+Не делаем: письма заказчикам, 1С напрямую, штрафы.
+Как проверяем: 20 учебных отгрузок, пять не оплачены, одна оплачена частично.
+Готово, когда: все шесть найдены, суммы и дни сходятся.
+Куда растём: черновик вежливого напоминания, сводка собственнику, история по заказчику.</pre></details></article><article class="bot app" id="r-requests" data-s="Рыба · продажи"><div class="bot-tag">Рыба · продажи</div><h3>Заявки заказчиков: что ответить первым</h3><p class="io"><span>Когда</span>Входящие заявки разбирают по порядку, а не по важности.</p><p class="io out"><span>Проверка</span>На учебных заявках самые выгодные и срочные стоят первыми.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Заявки заказчиков: что ответить первым».
+Замысел: входящие заявки за день разложены по важности: что можем сделать, что выгодно, что срочно, и что ответить.
+Для кого: Денис и менеджер.
+Боль: важная заявка ждёт, пока разбирают мелкие.
+Данные на руках: тексты заявок. На уроке учебные.
+Ядро первой версии: 1. Читает заявки. 2. Оценивает по правилам из файла: наш профиль, партия, срок. 3. Список по важности и черновик первого ответа на каждую.
+Не делаем: отправку ответов, расчёт цены, чтение чертежей.
+Как проверяем: 10 учебных заявок, две не наш профиль, одна срочная и крупная.
+Готово, когда: срочная и крупная первая, две чужие помечены «не наш профиль».
+Куда растём: связка с калькулятором стоимости и карточкой заказа.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Создай папку prilozhenie, если её нет, и сохрани эту рыбу как есть в prilozhenie/РЫБА.md. Ничего не программируй. Потом скажи: «Рыба на месте, идём в блок 3».
+
+Название: «Заявки заказчиков: что ответить первым».
+Замысел: входящие заявки за день разложены по важности: что можем сделать, что выгодно, что срочно, и что ответить.
+Для кого: Денис и менеджер.
+Боль: важная заявка ждёт, пока разбирают мелкие.
+Данные на руках: тексты заявок. На уроке учебные.
+Ядро первой версии: 1. Читает заявки. 2. Оценивает по правилам из файла: наш профиль, партия, срок. 3. Список по важности и черновик первого ответа на каждую.
+Не делаем: отправку ответов, расчёт цены, чтение чертежей.
+Как проверяем: 10 учебных заявок, две не наш профиль, одна срочная и крупная.
+Готово, когда: срочная и крупная первая, две чужие помечены «не наш профиль».
+Куда растём: связка с калькулятором стоимости и карточкой заказа.</pre></details></article></section><section class="lsec" id="lib-grow" style="--c:#E7E1D6;--cbg:rgba(231,225,214,0.11);--cln:rgba(231,225,214,0.42)"><h2><i>8</i>Куда растём · 10</h2><p class="lib-sub">После версии 1.0. Каждый промпт в тот же чат, учебный набор после правки должен пройти, как раньше.</p><article class="bot app" id="g-history" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Сравнение с прошлыми заказами</h3><p class="io"><span>Когда</span>После версии 1.0, тот же чат.</p><p class="io out"><span>Проверка</span>Рядом с результатом похожие прошлые случаи.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Добавь в приложение prilozhenie сравнение с прошлым: рядом с каждым результатом покажи до трёх похожих прошлых случаев из папки «архив» и чем они отличаются. Папку «архив» создай, наполню сам. Сначала план в двух абзацах, код после моего «да». Учебный набор после правки должен пройти, как раньше.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Добавь в приложение prilozhenie сравнение с прошлым: рядом с каждым результатом покажи до трёх похожих прошлых случаев из папки «архив» и чем они отличаются. Папку «архив» создай, наполню сам. Сначала план в двух абзацах, код после моего «да». Учебный набор после правки должен пройти, как раньше.</pre></details></article><article class="bot app" id="g-excel" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Результат в Excel</h3><p class="io"><span>Когда</span>Результат нужно переслать или распечатать.</p><p class="io out"><span>Проверка</span>Рядом с экраном появляется файл Excel с тем же результатом.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Сделай, чтобы приложение prilozhenie кроме экрана сохраняло результат в Excel в папку «результат»: те же строки и цвета, имя файла с датой. Учебный набор прогони ещё раз и покажи файл.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Сделай, чтобы приложение prilozhenie кроме экрана сохраняло результат в Excel в папку «результат»: те же строки и цвета, имя файла с датой. Учебный набор прогони ещё раз и покажи файл.</pre></details></article><article class="bot app" id="g-1c" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Выгрузка из 1С вместо ручного файла</h3><p class="io"><span>Когда</span>Данные уже есть в 1С.</p><p class="io out"><span>Проверка</span>Приложение читает выгрузку 1С так же, как учебный файл.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Я сделаю выгрузку из 1С в Excel и положу в «входящие». Посмотри её, скажи, какие колонки нам нужны и как они называются, и научи приложение prilozhenie её читать. В 1С напрямую не подключайся и ничего туда не пиши. Учебный набор должен пройти, как раньше.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Я сделаю выгрузку из 1С в Excel и положу в «входящие». Посмотри её, скажи, какие колонки нам нужны и как они называются, и научи приложение prilozhenie её читать. В 1С напрямую не подключайся и ничего туда не пиши. Учебный набор должен пройти, как раньше.</pre></details></article><article class="bot app" id="g-skill" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Навык «запусти приложение»</h3><p class="io"><span>Когда</span>Хочется звать приложение словами в Codex.</p><p class="io out"><span>Проверка</span>В новом чате фраза запускает приложение и показывает результат.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Сделай навык в .agents/skills, который запускает приложение prilozhenie и показывает результат, когда я пишу его название или «проверь» с названием темы. В описании (description) перечисли мои фразы. Проверь в новом чате.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Сделай навык в .agents/skills, который запускает приложение prilozhenie и показывает результат, когда я пишу его название или «проверь» с названием темы. В описании (description) перечисли мои фразы. Проверь в новом чате.</pre></details></article><article class="bot app" id="g-explain" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Объяснение каждого красного</h3><p class="io"><span>Когда</span>Сотруднику непонятно, почему красное.</p><p class="io out"><span>Проверка</span>У каждого красного одна строка «почему» и «что сделать».</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">В приложении prilozhenie к каждой красной и жёлтой строке добавь объяснение одной строкой простым языком: почему так и что сделать. Без новых правил, только объяснение существующих. Покажи на учебном наборе.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>В приложении prilozhenie к каждой красной и жёлтой строке добавь объяснение одной строкой простым языком: почему так и что сделать. Без новых правил, только объяснение существующих. Покажи на учебном наборе.</pre></details></article><article class="bot app" id="g-rules" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Правила правлю сам</h3><p class="io"><span>Когда</span>Поменялась ставка или норма.</p><p class="io out"><span>Проверка</span>Правка таблицы правил сразу меняет результат, учебный набор проходит.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Покажи мне, где в приложении prilozhenie лежат правила и цифры, и как их править без тебя. Сделай файл ПРАВИЛА-КАК-МЕНЯТЬ.md на одну страницу. Потом поменяй одну цифру для примера, прогони учебный набор и верни цифру обратно.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Покажи мне, где в приложении prilozhenie лежат правила и цифры, и как их править без тебя. Сделай файл ПРАВИЛА-КАК-МЕНЯТЬ.md на одну страницу. Потом поменяй одну цифру для примера, прогони учебный набор и верни цифру обратно.</pre></details></article><article class="bot app" id="g-second" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Второй пользователь</h3><p class="io"><span>Когда</span>Приложением будет пользоваться сотрудник.</p><p class="io out"><span>Проверка</span>Сотрудник запускает по README без вопросов.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Приложением prilozhenie будет пользоваться сотрудник, который не видел этот урок. Прочитай README.md его глазами: что непонятно, где он застрянет. Перепиши README, добавь раздел «Частые вопросы» из пяти пунктов.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Приложением prilozhenie будет пользоваться сотрудник, который не видел этот урок. Прочитай README.md его глазами: что непонятно, где он застрянет. Перепиши README, добавь раздел «Частые вопросы» из пяти пунктов.</pre></details></article><article class="bot app" id="g-load" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Проверка на большом объёме</h3><p class="io"><span>Когда</span>Настоящих файлов будет сотни.</p><p class="io out"><span>Проверка</span>На 300 учебных файлах приложение отрабатывает и не падает.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Сгенерируй 300 учебных файлов в отдельную папку «нагрузка» по образцу учебного набора и прогони приложение prilozhenie. Скажи, сколько заняло времени и где тормозит. Если дольше минуты, предложи, как ускорить, код после моего «да».</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Сгенерируй 300 учебных файлов в отдельную папку «нагрузка» по образцу учебного набора и прогони приложение prilozhenie. Скажи, сколько заняло времени и где тормозит. Если дольше минуты, предложи, как ускорить, код после моего «да».</pre></details></article><article class="bot app" id="g-mail" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Черновик письма по результату</h3><p class="io"><span>Когда</span>По результату нужно написать заказчику или сотруднику.</p><p class="io out"><span>Проверка</span>Черновик письма рядом с результатом, ничего не отправлено.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Добавь в приложение prilozhenie кнопку «черновик письма»: по красным строкам собирает вежливый черновик письма, кому нужно, и сохраняет его в папку «результат». Ничего не отправляй, только черновик.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Добавь в приложение prilozhenie кнопку «черновик письма»: по красным строкам собирает вежливый черновик письма, кому нужно, и сохраняет его в папку «результат». Ничего не отправляй, только черновик.</pre></details></article><article class="bot app" id="g-next" data-s="Куда растём"><div class="bot-tag">Куда растём</div><h3>Следующее приложение из штурма</h3><p class="io"><span>Когда</span>Первое работает, хочется второе.</p><p class="io out"><span>Проверка</span>Новая рыба в prilozhenie-2/РЫБА.md.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Посмотри таблицу штурма из этого чата или список двенадцати кандидатов. Какое второе приложение даст больше всего пользы рядом с первым и сможет взять у него данные? Предложи два варианта, после моего выбора напиши рыбу в prilozhenie-2/РЫБА.md. Ничего не программируй.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Посмотри таблицу штурма из этого чата или список двенадцати кандидатов. Какое второе приложение даст больше всего пользы рядом с первым и сможет взять у него данные? Предложи два варианта, после моего выбора напиши рыбу в prilozhenie-2/РЫБА.md. Ничего не программируй.</pre></details></article></section><section class="lsec" id="lib-fix" style="--c:#8FD0C1;--cbg:rgba(143,208,193,0.11);--cln:rgba(143,208,193,0.42)"><h2><i>6</i>Если застряли · 6</h2><p class="lib-sub">Короткие промпты, когда Codex свернул не туда или чат переполнен.</p><article class="bot app" id="f-code-early" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Начал писать код до плана</h3><p class="io"><span>Когда</span>Codex сразу программирует.</p><p class="io out"><span>Проверка</span>Код остановлен, есть plan.md.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Стоп. Код пока не пиши. Сначала plan.md по заказу prilozhenie/ЗАКАЗ.md, код после моего «да». То, что уже написал, не удаляй, но и не продолжай.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Стоп. Код пока не пиши. Сначала plan.md по заказу prilozhenie/ЗАКАЗ.md, код после моего «да». То, что уже написал, не удаляй, но и не продолжай.</pre></details></article><article class="bot app" id="f-scope" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Ушёл от заказа</h3><p class="io"><span>Когда</span>Codex добавляет то, чего не просили.</p><p class="io out"><span>Проверка</span>Лишнее убрано или перенесено в «Куда растём».</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Держи ядро первой версии из prilozhenie/ЗАКАЗ.md. Всё, что сверх ядра, не делай, а допиши строкой в раздел «Куда растём». Покажи, что убрал.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Держи ядро первой версии из prilozhenie/ЗАКАЗ.md. Всё, что сверх ядра, не делай, а допиши строкой в раздел «Куда растём». Покажи, что убрал.</pre></details></article><article class="bot app" id="f-install" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Не ставится нужная программа</h3><p class="io"><span>Когда</span>Установка висит или падает.</p><p class="io out"><span>Проверка</span>Codex нашёл вариант без этой установки.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Установка не идёт. Скажи одной строкой, что именно не ставится и почему. Предложи вариант, который работает без этой программы, даже если он попроще. Делай после моего «да».</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Установка не идёт. Скажи одной строкой, что именно не ставится и почему. Предложи вариант, который работает без этой программы, даже если он попроще. Делай после моего «да».</pre></details></article><article class="bot app" id="f-open" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Двойной щелчок не открывает</h3><p class="io"><span>Когда</span>Файл запуска не срабатывает.</p><p class="io out"><span>Проверка</span>Приложение открывается двойным щелчком.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Файл запуска приложения prilozhenie не открывается двойным щелчком. Проверь права на запуск и путь к папке, почини и объясни, что нажать, если Mac спросит про разработчика.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Файл запуска приложения prilozhenie не открывается двойным щелчком. Проверь права на запуск и путь к папке, почини и объясни, что нажать, если Mac спросит про разработчика.</pre></details></article><article class="bot app" id="f-mismatch" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Результат не совпадает с ожиданием</h3><p class="io"><span>Когда</span>На учебном наборе есть расхождения.</p><p class="io out"><span>Проверка</span>Учебный набор совпадает с ozhidaem.md.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">На учебном наборе есть расхождения с ozhidaem.md. По каждому: пример, что ждали, что получили, почему. Поправь правило, а не ожидание. Если считаешь, что ошибка в ожидании, скажи и дождись моего решения.</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>На учебном наборе есть расхождения с ozhidaem.md. По каждому: пример, что ждали, что получили, почему. Поправь правило, а не ожидание. Если считаешь, что ошибка в ожидании, скажи и дождись моего решения.</pre></details></article><article class="bot app" id="f-new-chat" data-s="Если застряли"><div class="bot-tag">Если застряли</div><h3>Чат переполнен или кончился лимит</h3><p class="io"><span>Когда</span>Codex забывает начало или ответы короче.</p><p class="io out"><span>Проверка</span>Новый чат продолжает с того же места.</p><button class="cp big" type="button">Копировать промпт</button><pre class="hid">Продолжаем приложение в новом чате. Прочитай в папке prilozhenie файлы РЫБА.md, ЗАКАЗ.md, razvedka.md и plan.md и посмотри, что уже собрано. Скажи одним абзацем, где мы остановились и какой следующий шаг. Ничего не делай до моего «да».</pre><details class="peekd"><summary>Текст промпта целиком</summary><pre>Продолжаем приложение в новом чате. Прочитай в папке prilozhenie файлы РЫБА.md, ЗАКАЗ.md, razvedka.md и plan.md и посмотри, что уже собрано. Скажи одним абзацем, где мы остановились и какой следующий шаг. Ничего не делай до моего «да».</pre></details></article></section><p class="nores" hidden>Ничего не нашлось. Попробуйте другое слово: «расчёт», «заказ», «цех».</p></div></div></div><script>'use strict';
+// Браузер не восстанавливает прокрутку сам: место на странице держим мы (17.10: «назад» на телефоне уводил к старому якорю).
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// ---------- копирование: одна функция на все кнопки
+const copyState = new WeakMap();
+function copyText(text, button, label) {
+  const state = copyState.get(button) || {original: button.innerHTML};
+  copyState.set(button, state);
+  function feedback(message, success) {
+    clearTimeout(state.timer);
+    button.classList.toggle('ok', success);
+    button.textContent = message;
+    state.timer = setTimeout(() => {
+      button.classList.remove('ok');
+      button.innerHTML = state.original;
+    }, 2500);
+  }
+  const done = () => feedback(label || 'Скопировано', true);
+  const fallback = () => {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(temp);
+    temp.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    temp.remove();
+    if (copied) {
+      done();
+      return;
+    }
+    const visibleText = button.closest('.pr, .bot')?.querySelector('pre:not(.hid)');
+    if (visibleText) {
+      const details = visibleText.closest('details');
+      if (details) details.open = true;
+      const range = document.createRange();
+      range.selectNodeContents(visibleText);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback('Текст выделен. Скопируйте вручную', false);
+    } else {
+      feedback('Выделите текст и скопируйте вручную', false);
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+document.querySelectorAll('.pr .cp').forEach(b => b.onclick = () => copyText(b.closest('.pr').querySelector('pre').textContent, b, 'Скопировано'));
+document.querySelectorAll('.bot button.cp.big').forEach(b => b.onclick = () => {
+  const card = b.closest('.bot'); copyText(card.querySelector('pre.hid').textContent, b, 'Скопировано');
+  const d = card.querySelector('details.peekd'); if (d) d.open = true;
+});
+document.querySelectorAll('.ask').forEach(b => b.onclick = () => copyText(b.textContent, b));
+
+// ---------- где мы сейчас: панель-маршрут
+const bar = document.getElementById('bar'), now = document.getElementById('now');
+const word = bar.dataset.word || 'Блок';
+const secs = [...document.querySelectorAll('main section.st[data-n]')];
+const chips = [...document.querySelectorAll('.rt')];
+const names = {}; chips.forEach(c => names[c.dataset.n] = c.title);
+let cur = null;
+const route = document.querySelector('.route');
+// Только горизонтальная прокрутка своей ленты. scrollIntoView здесь нельзя: он обрывает плавную прокрутку страницы
+// (17.10: номера блоков 3, 4, 5 «не давали прокрутиться»).
+function centerIn(box, el) { box.scrollLeft = el.offsetLeft - box.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; }
+function setBarH() { document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
+function spy() {
+  const line = bar.offsetHeight + 60; let s = null;
+  for (const x of secs) { if (x.getBoundingClientRect().top <= line) s = x; }
+  const n = s ? s.dataset.n : null;
+  if (n === cur) return; cur = n;
+  chips.forEach(c => { c.classList.toggle('on', c.dataset.n === n); c.classList.toggle('done', n !== null && +c.dataset.n < +n); });
+  if (n) {
+    const col = getComputedStyle(s).getPropertyValue('--c').trim();
+    bar.style.setProperty('--c', col); document.querySelector('.bar-now').style.setProperty('--c', col);
+    now.textContent = `${word} ${n} из ${secs.length} · ${names[n]}`;
+    const on = chips.find(c => c.dataset.n === n); if (on) centerIn(route, on);
+  } else { bar.style.removeProperty('--c'); document.querySelector('.bar-now').style.removeProperty('--c'); now.textContent = bar.dataset.start || 'Начало урока · маршрут ниже'; }
+}
+window.addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+window.addEventListener('resize', () => { setBarH(); spy(); });
+setBarH(); spy();
+
+// ---------- вернуться: после любого перехода по ссылке внутри страницы
+const pill = document.getElementById('backpill'), backto = document.getElementById('backto');
+let backY = null, pillTimer = null;
+function hereLabel() { return cur ? `${word.toLowerCase()} ${cur} · ${names[cur].split(':')[0]}` : 'к началу'; }
+function rememberHere() {
+  backY = window.scrollY; backto.textContent = hereLabel(); pill.hidden = false;
+  clearTimeout(pillTimer); pillTimer = setTimeout(() => { pill.hidden = true; }, 15000);
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href^="#"]'); if (!a || a.closest('#lib')) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1)); const el = id && document.getElementById(id); if (!el) return;
+  ev.preventDefault(); rememberHere();
+  goTo(el);
+});
+// Переход мгновенный: длинная плавная прокрутка на телефоне не доезжала до места. Куда приехали, показывает вспышка.
+function jump(y) { window.scrollTo(0, Math.max(0, Math.round(y))); }
+function goTo(el) {
+  const target = () => el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8;
+  jump(target()); requestAnimationFrame(() => { if (Math.abs(el.getBoundingClientRect().top - bar.offsetHeight - 8) > 4) jump(target()); });
+  const band = el.querySelector('.st-band') || el; band.classList.remove('flash'); void band.offsetWidth; band.classList.add('flash');
+}
+pill.onclick = () => { const yb = backY; if (yb !== null) { jump(yb); requestAnimationFrame(() => jump(yb)); } pill.hidden = true; backY = null; };
+
+// ---------- библиотека поверх страницы: открыли, закрыли, вы на том же месте
+const lib = document.getElementById('lib'), body = document.getElementById('libbody'), q = document.getElementById('q');
+const tabs = [...document.querySelectorAll('.ltab')], lsecs = [...document.querySelectorAll('.lsec')];
+const cards = [...lib.querySelectorAll('.bot')];
+let savedY = 0;
+const ltabs = document.querySelector('.ltabs');
+function markTab(id) { tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === id)); const on = tabs.find(t => t.dataset.tab === id); if (on) centerIn(ltabs, on); }
+function goInside(id) {
+  const el = document.getElementById(id); if (!el || !lib.contains(el)) return;
+  const sec = el.closest('.lsec'); if (sec) markTab(sec.id);
+  body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - (el === sec ? 4 : 10);
+  if (el.classList.contains('bot')) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2200); }
+}
+function clearFilter() {
+  if (q.value) { q.value = ''; filter(); }
+}
+function openLib(id, push = true) {
+  clearFilter();
+  if (lib.hidden) { savedY = window.scrollY; lib.hidden = false; document.documentElement.classList.add('lib-open'); if (push) history.pushState({ lib: 1 }, '', '#' + id); }
+  requestAnimationFrame(() => goInside(id));
+}
+function hideLib() { lib.hidden = true; document.documentElement.classList.remove('lib-open'); jump(savedY); requestAnimationFrame(() => jump(savedY)); setTimeout(() => jump(savedY), 60); }
+function closeLib() {
+  if (history.state && history.state.lib) { history.back(); return; }
+  hideLib(); history.replaceState(null, '', location.pathname + location.search);
+}
+document.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => openLib(b.dataset.lib));
+lib.querySelector('.lib-close').onclick = closeLib;
+lib.addEventListener('click', ev => { if (ev.target === lib) closeLib(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !lib.hidden) closeLib(); });
+let skipHash = false;
+window.addEventListener('popstate', () => { if (!lib.hidden) { skipHash = true; hideLib(); } });
+tabs.forEach(t => t.onclick = () => { clearFilter(); goInside(t.dataset.tab); });
+body.addEventListener('scroll', () => { let s = lsecs[0]; for (const x of lsecs) { if (x.offsetTop - 40 <= body.scrollTop) s = x; } if (s && !q.value) markTab(s.id); }, { passive: true });
+function filter() {
+  const v = q.value.trim().toLowerCase(); let shown = 0;
+  cards.forEach(c => { const hit = !v || c.textContent.toLowerCase().includes(v); c.hidden = !hit; if (hit) shown++; });
+  lib.querySelectorAll('.grp').forEach(g => { let n = g.nextElementSibling, vis = false; while (n && !n.classList.contains('grp')) { if (n.classList.contains('bot') && !n.hidden) vis = true; n = n.nextElementSibling; } g.hidden = !!v && !vis; const s = g.nextElementSibling; if (s && s.classList.contains('grp-sub')) s.hidden = g.hidden; });
+  lsecs.forEach(s => { s.hidden = !!v && !s.querySelector('.bot:not([hidden])'); });
+  lib.querySelector('.nores').hidden = shown > 0;
+}
+q.addEventListener('input', filter);
+
+// ---------- ссылки со слайдов: #id промпта на странице или карточки в библиотеке
+function openHash() {
+  let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  if (!id) { if (!lib.hidden) hideLib(); return; }
+  const el = document.getElementById(id); if (!el) return;
+  if (lib.contains(el)) { openLib(id, false); history.replaceState({ lib: 0 }, '', location.pathname + location.search); return; }
+  if (!lib.hidden) hideLib();
+  el.querySelectorAll('details').forEach(d => d.open = true);
+  setTimeout(() => goTo(el), 40);
+}
+// ссылка с #якорем в уже открытой шпаргалке; после закрытия библиотеки «назад» место не трогаем
+window.addEventListener('hashchange', () => { if (skipHash) { skipHash = false; return; } openHash(); });
+openHash();
+</script></body></html>
