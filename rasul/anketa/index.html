@@ -186,8 +186,10 @@
 </div>
 
 <script>
-  var TG_BOT_TOKEN='8710283046:AAEX7RcTj0AfQNRm-yssusvvqyHqAPSHQns';
-  var TG_CHAT_ID='329280773';
+  // Ответы уходят на наш сервер, он сам пишет Альберту. Ключа бота в коде
+  // страницы нет (утечка 21.12.2026).
+  var NOTIFY_URL='https://api.neovida.ai/ref/notify';
+  var NOTIFY_SOURCE='anketa-rasul';
   var LS='rasul_anketa_v1';
 
   var fields=['q_name','q_company','q_directions','q_role','q_clients','q_site','q_links','q_usage','q_vpn'];
@@ -254,11 +256,10 @@
     var name=(document.getElementById('q_name').value||'').trim();
     if(!name){ st.className='status err'; st.textContent='Напиши хотя бы имя в первом вопросе.'; window.scrollTo({top:0,behavior:'smooth'}); return; }
     btn.disabled=true; st.className='status'; st.textContent='Отправляю...';
-    var fd=new FormData();
-    fd.append('chat_id',TG_CHAT_ID); fd.append('parse_mode','HTML');
-    fd.append('text',buildText()); fd.append('disable_web_page_preview','true');
-    fetch('https://api.telegram.org/bot'+TG_BOT_TOKEN+'/sendMessage',{method:'POST',body:fd})
-      .then(function(r){ return r.json(); })
+    var body=collectPlain().split('\n').slice(1).join('\n').trim();
+    fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({source:NOTIFY_SOURCE,text:body})})
+      .then(function(r){ if(!r.ok) throw new Error('server '+r.status); return r.json(); })
       .then(function(j){
         if(j && j.ok){
           try{ localStorage.removeItem(LS); }catch(e){}
