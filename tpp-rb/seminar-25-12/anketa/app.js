@@ -70,7 +70,7 @@
     const list = make('div', {className: 'choices' + (short ? ' compact' : '')});
     Object.entries(field.options).forEach(([code, text]) => {
       const input = make('input', {type: field.type === 'one' ? 'radio' : 'checkbox', name: field.id, value: code});
-      list.append(make('label', {className: 'choice'}, [input, make('span', {text: text})]));
+      list.append(make('label', {className: 'choice'}, [input, make('span', {text: text.replace(/(\d) (\d{3})/g, '$1\u00a0$2').replace(/ ₽/g, '\u00a0₽')})]));  // «1 000» и «000 ₽» не рвём на строки
     });
     set.append(list);
     if (field.max) set.append(make('p', {className: 'count', id: 'count-' + field.id, 'aria-live': 'polite'}));
