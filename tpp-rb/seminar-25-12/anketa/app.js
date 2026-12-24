@@ -2,7 +2,8 @@
 
 /* Заявка на обучение сотрудников «Первый уровень», семинар ТПП РБ 25.12.2026. Поля рисуются из schema.js,
    проверка та же, что в приёмнике. Строки группы и цена из config.js.
-   На широком экране одна страница, на телефоне два шага. Успех только после ответа таблицы {status:'ok'} с нашим номером. */
+   На широком экране одна страница, на телефоне два шага. Успех только после ответа таблицы {status:'ok'} с нашим номером.
+   Отправка с version 2: руководители, причины «Сейчас не получается», «Что хотите отдать ИИ». */
 (function () {
   const S = TPPZ;
   const G = typeof TPPZ_GROUP === 'object' && TPPZ_GROUP ? TPPZ_GROUP : null;
@@ -13,8 +14,8 @@
   const WIDE = window.matchMedia('(min-width: 900px)');
   const STEP_COUNT = S.STEPS.length;
   const SUCCESS = {
-    go: ['Спасибо! Заявка принята.', 'Договор и счёт пришлём на почту, место в группе закрепляется после оплаты.'],
-    later: ['Спасибо!', 'Пришлём программу и свяжемся с вами в январе.']
+    go: ['Спасибо! Заявка принята.', 'Договор и счёт пришлём на почту, место в группе закрепляется после оплаты или гарантийного письма.'],
+    later: ['Спасибо! Ответ записали.', 'Свяжемся с вами в январе.']
   };
   const byId = id => document.getElementById(id);
   const form = byId('zayavka');
@@ -22,7 +23,10 @@
   const back = byId('back');
   const message = byId('form-message');
   const owner = {};
-  S.FIELDS.forEach(field => { owner[field.id] = field; });
+  S.FIELDS.forEach(field => {
+    owner[field.id] = field;
+    if (field.other) owner[field.other.id] = field;
+  });
   owner[S.PEOPLE.id] = {id: S.PEOPLE.id, step: S.PEOPLE.step, type: 'rule'};
   const state = {step: 0, single: WIDE.matches, responseId: '', ref: '', busy: false, storage: true, done: false};
   const sections = [byId('step-0'), byId('step-1')];
@@ -30,7 +34,7 @@
   /* «55 000 ₽», «5 февраля», «8 занятий», «Маркса, 3», «с 5», «в зале» не рвём на строки. */
   function nb(text) {
     return String(text).replace(/(\d) (?=[\d\u0400-\u04ff₽])/g, '$1\u00a0').replace(/ ₽/g, '\u00a0₽').replace(/, (\d)/g, ',\u00a0$1')
-      .replace(/(^|[\s\u00a0(])([а-яё]) /gi, '$1$2\u00a0').replace(/ул\. Карла Маркса/g, 'ул.\u00a0Карла\u00a0Маркса')
+      .replace(/(^|[\s\u00a0(])([а-яё]) /gi, '$1$2\u00a0').replace(/ул\. Карла Маркса/g, 'ул.\u00a0Карла\u00a0Маркса').replace(/ТПП РБ/g, 'ТПП\u00a0РБ')
       .replace(/([а-яё]) (\d{4})(?!\d)/gi, '$1\u00a0$2');
   }
 
@@ -106,23 +110,53 @@
     return wrap;
   }
 
+  function renderMany(field, extraClass) {
+    const list = make('div', {className: 'choices'});
+    Object.entries(field.options).forEach(([code, label]) => {
+      const input = make('input', {type: 'checkbox', name: field.id, value: code, 'aria-describedby': 'err-' + field.id});
+      /* Вариант с длинным словом («документация», «Бухгалтерия») на телефоне занимает всю строку, слово не рвётся. */
+      const long = Math.max(...label.split(/\s+/).map(word => word.length)) >= 11;
+      list.append(make('label', {className: 'choice' + (long ? ' long' : '')}, [input, make('span', {text: nb(label)})]));
+    });
+    const legend = make('legend', {text: field.label});
+    if (!field.required && field.id === 'wants') legend.append(make('span', {className: 'optional', text: ' (по желанию)'}));
+    const set = make('fieldset', {className: 'field many ' + (extraClass || ''), 'data-field': field.id}, [legend, list]);
+    if (field.other) {
+      set.append(make('div', {className: 'sub-field', id: 'box-' + field.other.id, hidden: true}, [
+        make('label', {for: 'f-' + field.other.id, text: field.other.label}),
+        make('input', {id: 'f-' + field.other.id, name: field.other.id, type: 'text', maxlength: String(field.other.limit),
+          autocomplete: 'off', 'aria-describedby': 'err-' + field.id})
+      ]));
+    }
+    set.append(errorBox(field.id));
+    return set;
+  }
+
   function render() {
     renderGroup();
     const counts = byId('counts');
     const company = byId('company-fields');
     S.FIELDS.forEach(field => {
       if (field.type === 'count') counts.append(renderCount(field));
-      else if (field.id === 'not_ready') byId('not-ready-box').append(renderCheck(field, 'not-ready-field'));
+      else if (field.id === 'leaders') byId('leaders-box').append(renderCheck(field, 'leaders-field'));
+      else if (field.id === 'not_now') byId('not-now-box').append(renderMany(field, 'reasons'));
+      else if (field.type === 'many') company.append(renderMany(field, 'wide wants'));
       else if (field.type === 'check' || field.type === 'consent') company.append(renderCheck(field, 'wide check-field'));
       else company.append(renderText(field));
     });
+  }
+
+  function boxes(field) {
+    return [...form.querySelectorAll('input[name="' + field.id + '"]')];
   }
 
   function answers() {
     const out = {};
     S.FIELDS.forEach(field => {
       if (field.type === 'check' || field.type === 'consent') out[field.id] = control(field.id).checked;
+      else if (field.type === 'many') out[field.id] = boxes(field).filter(input => input.checked).map(input => input.value);
       else out[field.id] = control(field.id).value;
+      if (field.other) out[field.other.id] = control(field.other.id).value;
     });
     return out;
   }
@@ -131,8 +165,10 @@
     S.FIELDS.forEach(field => {
       const value = saved[field.id];
       if (field.type === 'check' || field.type === 'consent') control(field.id).checked = value === true;
+      else if (field.type === 'many') boxes(field).forEach(input => { input.checked = Array.isArray(value) && value.includes(input.value); });
       else if (field.type === 'count' && (typeof value === 'string' || typeof value === 'number')) control(field.id).value = String(value).slice(0, 3);
       else if (typeof value === 'string') control(field.id).value = value.slice(0, field.limit);
+      if (field.other && typeof saved[field.other.id] === 'string') control(field.other.id).value = saved[field.other.id].slice(0, field.other.limit);
     });
     S.FIELDS.forEach(refresh);
   }
@@ -140,45 +176,64 @@
   function refresh(field) {
     if (field.type === 'check' || field.type === 'consent') {
       control(field.id).closest('.choice').classList.toggle('is-checked', control(field.id).checked);
-    } else if (field.type === 'textarea') {
-      byId('counter-' + field.id).textContent = control(field.id).value.length + ' из ' + field.limit;
+    } else if (field.type === 'many') {
+      boxes(field).forEach(input => input.closest('.choice').classList.toggle('is-checked', input.checked));
+      if (field.other) {
+        const show = boxes(field).some(input => input.value === S.OTHER && input.checked);
+        byId('box-' + field.other.id).hidden = !show;
+        control(field.other.id).disabled = !show;
+      }
     }
+  }
+
+  /* Ошибка поля «Другое» показывается в рамке своего вопроса. */
+  function errId(id) {
+    const field = owner[id];
+    return field && field.other && field.other.id === id ? field.id : id;
   }
 
   function problemText(problem) {
     const field = owner[problem.id];
+    const sub = field.other && field.other.id === problem.id;
     switch (problem.reason) {
-      case 'people': return 'Впишите число сотрудников очно или онлайн. Если пока не готовы, отметьте галочку ниже.';
+      case 'people': return 'Впишите число сотрудников или отметьте группу для руководителей. Если сейчас не получается, отметьте причину ниже.';
       case 'range': return 'Впишите целое число от 0 до ' + field.max + '.';
       case 'required': return 'Заполните это поле.';
       case 'phone': return 'Укажите телефон полностью, не меньше ' + field.minDigits + ' цифр.';
       case 'inn': return 'ИНН из 10 цифр у компании или из 12 цифр у ИП. Если не помните, оставьте поле пустым.';
       case 'email': return 'Проверьте почту, например name@company.ru. Можно оставить поле пустым.';
       case 'consent': return 'Отметьте согласие, без него заявку не отправить.';
-      case 'limit': return 'Слишком длинный ответ: не больше ' + field.limit + ' знаков.';
-      default: return 'Проверьте это поле.';
+      case 'limit': return 'Слишком длинный ответ: не больше ' + (sub ? field.other.limit : field.limit) + ' знаков.';
+      default: return field.type === 'many' && !sub ? 'Выберите варианты из списка.' : 'Проверьте это поле.';
     }
   }
 
   function targets(problem) {
     if (problem.id === S.PEOPLE.id) return [control('offline'), control('online')];
+    const field = owner[problem.id];
+    if (field && field.type === 'many' && field.id === problem.id) return boxes(field).slice(0, 1);
     return [control(problem.id)];
   }
 
+  function frame(error) {
+    return error.closest('.count-row') || error.closest('.field');
+  }
+
   function showProblem(problem) {
-    const error = byId('err-' + problem.id);
+    const error = byId('err-' + errId(problem.id));
     error.textContent = problemText(problem);
     error.hidden = false;
-    (error.closest('.count-row') || error.closest('.field')).classList.add('has-error');
+    frame(error).classList.add('has-error');
     targets(problem).forEach(node => node && node.setAttribute('aria-invalid', 'true'));
   }
 
   function clearProblem(id) {
-    const error = byId('err-' + id);
+    const error = byId('err-' + errId(id));
     if (!error || error.hidden) return;
     error.hidden = true;
     error.textContent = '';
-    (error.closest('.count-row') || error.closest('.field')).classList.remove('has-error');
+    frame(error).classList.remove('has-error');
+    frame(error).querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
     targets({id: id}).forEach(node => node && node.removeAttribute('aria-invalid'));
   }
 
@@ -188,7 +243,7 @@
 
   function focusProblem(problem) {
     const target = targets(problem)[0];
-    const box = byId('err-' + problem.id).closest('.count-row') || byId('err-' + problem.id).closest('.field');
+    const box = frame(byId('err-' + errId(problem.id)));
     if (target) target.focus({preventScroll: true});
     box.scrollIntoView({block: 'center'});
   }
@@ -349,7 +404,7 @@
     let payload;
     try {
       payload = S.normalize(Object.assign(answers(), {course_id: S.COURSE, cohort_id: S.COHORT, form: S.FORM,
-        response_id: state.responseId, source: 'electronic', ref: state.ref, offer: offerText()}));
+        version: S.VERSION, response_id: state.responseId, source: 'electronic', ref: state.ref, offer: offerText()}));
     } catch (error) {
       alertMessage('Заявку не удалось подготовить к отправке. Обновите страницу: заполненное сохранено на этом устройстве.');
       return;
@@ -401,7 +456,7 @@
     if (!field) return;
     refresh(field);
     clearProblem(field.id);
-    if (field.type === 'count' || field.id === 'not_ready') {
+    if (field.type === 'count' || field.id === 'leaders' || field.id === 'not_now') {
       if (!S.problems(answers()).some(problem => problem.id === S.PEOPLE.id)) clearProblem(S.PEOPLE.id);
     }
     if (!message.hidden && !state.busy) alertMessage('');
