@@ -3,7 +3,7 @@
 /* Заявка на обучение сотрудников «Первый уровень», семинар ТПП РБ 25.12.2026. Поля рисуются из schema.js,
    проверка та же, что в приёмнике. Строки группы и цена из config.js.
    На широком экране одна страница, на телефоне два шага. Успех только после ответа таблицы {status:'ok'} с нашим номером.
-   Отправка с version 2: руководители, причины «Сейчас не получается», «Что хотите отдать ИИ». */
+   Отправка с version 2: карточка «Собственнику и руководителю», причины «Сейчас не получается», «Что хотите отдать ИИ». */
 (function () {
   const S = TPPZ;
   const G = typeof TPPZ_GROUP === 'object' && TPPZ_GROUP ? TPPZ_GROUP : null;
@@ -13,10 +13,16 @@
   const ID_RE = /^[a-f0-9]{32}$/;
   const WIDE = window.matchMedia('(min-width: 900px)');
   const STEP_COUNT = S.STEPS.length;
+  const PAYMENT = 'Договор и счёт пришлём на почту, место в группе закрепляется после оплаты или гарантийного письма.';
   const SUCCESS = {
-    go: ['Спасибо! Заявка принята.', 'Договор и счёт пришлём на почту, место в группе закрепляется после оплаты или гарантийного письма.'],
+    go: ['Спасибо! Заявка принята.', PAYMENT],
+    goLeaders: ['Спасибо! Заявка принята.', PAYMENT + ' Предложение для руководителей пришлём отдельно.'],
+    leaders: ['Спасибо! Заявка принята.', 'Пришлём предложение для собственников и руководителей.'],
     later: ['Спасибо! Ответ записали.', 'Свяжемся с вами в январе.']
   };
+  /* Экран после отправки: люди (и руководители), только руководители (с причинами или без), только причины. */
+  const branchOf = data => S.people(data) > 0 ? (data.leaders === true ? 'goLeaders' : 'go')
+    : data.leaders === true ? 'leaders' : 'later';
   const byId = id => document.getElementById(id);
   const form = byId('zayavka');
   const next = byId('next');
@@ -82,12 +88,14 @@
 
   function renderCheck(field, extraClass) {
     const input = make('input', {type: 'checkbox', name: field.id, id: 'f-' + field.id, 'aria-describedby': 'err-' + field.id});
-    const text = make('span', {}, field.lead
+    const text = make('span', {className: field.title ? 'card-text' : null}, field.lead
       ? [make('b', {text: field.lead}), document.createTextNode(' ' + nb(field.label))]
       : [document.createTextNode(nb(field.label))]);
     if (field.required) text.append(make('span', {className: 'req', 'aria-hidden': 'true', text: ' *'}));
     return make('div', {className: 'field ' + (extraClass || ''), 'data-field': field.id}, [
-      make('label', {className: 'choice'}, [input, text]), errorBox(field.id)
+      make('label', {className: 'choice'}, field.title
+        ? [make('span', {className: 'card-title', text: nb(field.title)}), input, text] : [input, text]),
+      errorBox(field.id)
     ]);
   }
 
@@ -196,7 +204,7 @@
     const field = owner[problem.id];
     const sub = field.other && field.other.id === problem.id;
     switch (problem.reason) {
-      case 'people': return 'Впишите число сотрудников или отметьте группу для руководителей. Если сейчас не получается, отметьте причину ниже.';
+      case 'people': return 'Впишите число сотрудников или отметьте «Хочу обучиться лично». Если сейчас не получается, отметьте причину ниже.';
       case 'range': return 'Впишите целое число от 0 до ' + field.max + '.';
       case 'required': return 'Заполните это поле.';
       case 'phone': return 'Укажите телефон полностью, не меньше ' + field.minDigits + ' цифр.';
@@ -432,7 +440,7 @@
     }
     setBusy(false);
     if (outcome === 'ok') {
-      finish(payload.response_id, S.people(payload) > 0 ? 'go' : 'later');
+      finish(payload.response_id, branchOf(payload));
       return;
     }
     if (outcome === 'refused') {
