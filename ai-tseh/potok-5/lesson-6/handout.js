@@ -116,7 +116,8 @@ function openHash() {
   const el = document.getElementById(id); if (!el) return;
   if (lib.contains(el)) { openLib(id, false); history.replaceState({ lib: 0 }, '', location.pathname + location.search); return; }
   if (!lib.hidden) hideLib();
-  el.querySelectorAll('details').forEach(d => d.open = true);
+  if (el.matches('.pr')) el.querySelectorAll('details').forEach(d => d.open = true);
+  const outer = el.closest('details'); if (outer) outer.open = true;
   setTimeout(() => goTo(el), 40);
 }
 // ссылка с #якорем в уже открытой шпаргалке; после закрытия библиотеки «назад» место не трогаем
